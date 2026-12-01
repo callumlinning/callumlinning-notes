@@ -428,6 +428,10 @@
     exit() {
       close();
     },
+    // not listed in help or tab completion; there for those who guess it
+    home() {
+      location.href = {{ '/' | relative_url | jsonify }};
+    },
     run() {
       if (run) return line([["already running", true]]);
       startRun();

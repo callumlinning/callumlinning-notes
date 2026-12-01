@@ -99,6 +99,7 @@ A handful, all lower case. Anything else prints
 | `colophon` | How the site is made: an intro line, then type, colour and build as label/value rows (label in muted), then a line on scripts. This replaced the old `/colophon/` page, so it is the only place this lives |
 | `clear` | Empties the output |
 | `exit` | Closes the terminal |
+| `home` | Goes to the home page. Hidden: not in `help` and not offered by Tab completion |
 
 Up/down arrows step through this session's history, except straight after
 `ls` (below).
@@ -181,7 +182,7 @@ Rules:
 
 ## Out of scope
 
-Navigation beyond opening a note from `ls` (no `cd` or `open`), themes, a dark mode, sound,
+Navigation beyond opening a note from `ls` and `home` (no `cd` or `open`), themes, a dark mode, sound,
 and anything that would make the terminal a way to use the site.
 
 ## Done when
