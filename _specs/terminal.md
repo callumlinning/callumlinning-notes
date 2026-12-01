@@ -1,8 +1,11 @@
-# Terminal easter egg
+# Terminal
 
-A hidden terminal that slides up from the bottom of the page. It does nothing
-useful: nothing on the site depends on it, nothing links to it, and the site
-behaves exactly the same if it never loads. It is a toy.
+A small terminal that slides up from the bottom of the page. It started as a
+hidden easter egg and is now part of the site, opened from a button in the
+home page footer as well as by its shortcut. Nothing on the site depends on
+it: every note is still on the home page, and the site works the same if it
+never loads. LinkedIn, which used to be the footer link, is now the
+`linkedin` command.
 
 (`_specs/` starts with an underscore, so Jekyll leaves it out of the built site.)
 
@@ -11,6 +14,7 @@ behaves exactly the same if it never loads. It is a toy.
 | Action | Result |
 | --- | --- |
 | Press <kbd>`</kbd> (backtick) | Toggle the terminal |
+| Click the terminal button in the home page footer | Toggle the terminal |
 | Press <kbd>Esc</kbd>, type `exit`, or click the × | Close it |
 | Click anywhere outside it | Close it |
 
@@ -19,9 +23,27 @@ behaves exactly the same if it never loads. It is a toy.
   of games and is free in every browser.
 - Ignore the key when focus is in an input, textarea or `contenteditable`, and
   when Ctrl, Alt or Meta is held, so it never eats real typing.
-- **Phones:** there is no keyboard shortcut to find, so the egg is opened by
-  tapping the `h1` (your name) five times within two seconds. Nothing about
-  the heading changes; no cursor, no hint.
+- **Phones:** there is no keyboard shortcut, so the footer button is the way
+  in. Tapping the `h1` (your name) five times within two seconds also opens
+  it, as a hidden extra; nothing about the heading changes.
+
+### The footer button
+
+It replaces "Find me on LinkedIn" as the only thing in the home page footer.
+
+- A real `<button aria-label="Open terminal" aria-controls="term">` holding a
+  16px `>_` prompt icon (inline SVG, 1.5px stroke) in `var(--muted)`. No text
+  on the button.
+- At rest it sits on a `var(--hover)` square, 32×32px with a 6px radius, so
+  it reads as a button. Its left edge lines up with the text column.
+- On hover (mouse only) the square goes a step darker (`#ebebe9`), the icon
+  goes to `var(--text)`, and a muted `or press `` ` fades and slides 4px in
+  beside it, so people learn the shortcut. The hint is `aria-hidden`.
+- While the terminal is open the button keeps the darker square and
+  `aria-expanded="true"`; clicking it again closes the terminal.
+- On touch screens it is 44×44px with an 8px radius and there is no hint.
+- It is rendered `hidden` and only shown by the terminal's script, so there is
+  never a button that does nothing without JavaScript.
 - Opening focuses the input. Closing returns focus to whatever had it.
 - Every open starts from a clean slate, as if for the first time: the output
   is emptied, the command history is forgotten, and only the hint line shows.
@@ -108,6 +130,7 @@ A handful, all lower case. Anything else prints
 | `exit` | Closes the terminal |
 | `pace <time> [distance]` | Works out the pace for a race time and predicts the other distances (below). Hidden: not in `help` and not offered by Tab completion |
 | `stats` | Numbers about the notes as label/value rows: how many notes, total words, roughly how long they take to read, and when the first and latest notes went up. Counted when the site builds, except "days ago", which is worked out in the browser |
+| `linkedin` | Prints `opening linkedin.com/in/callumlinning` and opens the LinkedIn profile in a new tab |
 | `random` | Prints `opening <title>` and opens a random note, never the one you are on (unless it is the only note) |
 | `home` | Goes to the home page. Hidden: not in `help` and not offered by Tab completion |
 | `sudo …` | Any `sudo` command prints `nice try.` Hidden |
@@ -115,7 +138,7 @@ A handful, all lower case. Anything else prints
 
 Commands are matched on their first word, so `pace 25:00` runs `pace` with
 `25:00` as its argument. The `help` list, in order: `run`, `ls`, `random`,
-`stats`, `whoami`, `colophon`, `clear`, `exit`. The hidden commands are
+`stats`, `whoami`, `colophon`, `linkedin`, `clear`, `exit`. The hidden commands are
 `pace`, `home`, `sudo` and `hello`.
 
 ### `pace`
@@ -218,9 +241,8 @@ Rules:
   input and an `aria-live="polite"` output region.
 - The `ls` list comes from Liquid at build time (`site.posts`), written into
   the script as a small JSON array.
-- Keep the script under about 5KB unminified. Until the first key press or
-  tap it does nothing except attach one `keydown` listener and one `click`
-  listener on the `h1`.
+- Until the first key press or click it does nothing except attach a
+  `keydown` listener and `click` listeners on the `h1` and the footer button.
 - No analytics, no storage, no network requests.
 
 ## Out of scope
@@ -234,6 +256,8 @@ and anything that would make the terminal a way to use the site.
   Edge, Safari and Firefox.
 - The × closes it with the same close animation as Esc, on desktop and on
   phones.
+- The footer button opens and closes it, shows the hint on hover with a
+  mouse, and is 44px with no hint on a phone.
 - Five taps on the name open it on an iPhone and an Android phone, the page
   does not zoom when the input is focused, and the prompt stays visible above
   the keyboard.
@@ -243,4 +267,5 @@ and anything that would make the terminal a way to use the site.
 - After `help` or `ls`, the arrows and Tab/Shift+Tab move the highlight,
   Enter runs the command or opens the note, a click or tap does the same for
   any row, and after typing or Esc the arrows step through the history again.
-- With JavaScript disabled the site looks and works exactly as it does today.
+- With JavaScript disabled the site works as before and the footer shows no
+  button.

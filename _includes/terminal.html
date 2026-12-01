@@ -306,6 +306,7 @@
     ["stats", "numbers about the notes"],
     ["whoami", "who runs this site"],
     ["colophon", "how this site is made"],
+    ["linkedin", "open my linkedin profile"],
     ["clear", "clear the screen"],
     ["exit", "close the terminal"],
   ];
@@ -346,6 +347,9 @@
   const form = term.querySelector(".term-line");
   const input = term.querySelector(".term-input");
   const closeButton = term.querySelector(".term-close");
+  // the footer's terminal button; it starts hidden so it never shows
+  // without this script
+  const openButton = document.getElementById("terminal-button");
 
   const touch = window.matchMedia("(pointer: coarse)");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -408,6 +412,10 @@
       const [, title, url] = pool[Math.floor(Math.random() * pool.length)];
       line([["opening ", true], title]);
       location.href = url;
+    },
+    linkedin() {
+      line([["opening ", true], "linkedin.com/in/callumlinning"]);
+      window.open("https://www.linkedin.com/in/callumlinning/", "_blank", "noopener");
     },
     // hidden, like home
     pace(args) {
@@ -679,6 +687,7 @@
     // nothing to transition from
     void term.offsetWidth;
     term.classList.add("is-open");
+    openButton?.setAttribute("aria-expanded", "true");
     input.focus({ preventScroll: true });
   }
 
@@ -689,6 +698,7 @@
     leavePicker();
 
     term.classList.remove("is-open");
+    openButton?.setAttribute("aria-expanded", "false");
     // stay rendered until the close transition is done; a reopen before then
     // just reverses it
     hideTimer = setTimeout(() => {
@@ -793,8 +803,14 @@
 
   // a click anywhere outside the panel closes it
   document.addEventListener("pointerdown", (event) => {
-    if (isOpen && !term.contains(event.target)) close();
+    // the footer button toggles on its own click, so leave it out of this
+    if (isOpen && !term.contains(event.target) && !openButton?.contains(event.target)) close();
   });
+
+  if (openButton) {
+    openButton.hidden = false;
+    openButton.addEventListener("click", () => (isOpen ? close() : open()));
+  }
 
   // phones: five taps on the page heading within two seconds
   const heading = document.querySelector("main h1");

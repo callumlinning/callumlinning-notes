@@ -237,18 +237,16 @@ a {
   margin: 0 0 24px;
 }
 
-/* Article and footer links */
+/* Article links */
 
-.post-content a,
-.site-footer a {
+.post-content a {
   text-decoration: underline;
   text-decoration-color: #c7c7c7;
   text-decoration-thickness: 1px;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .post-content a:hover,
-  .site-footer a:hover {
+  .post-content a:hover {
     color: var(--text);
     text-decoration-color: var(--text);
   }
@@ -513,15 +511,94 @@ a {
 /* Footer */
 
 .site-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-top: 96px;
-  padding-top: 24px;
+  padding-top: 16px;
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
 }
 
-.site-footer a {
+/* the one way into the terminal that isn't a secret */
+.terminal-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--hover);
   color: var(--muted);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.terminal-button[hidden] {
+  display: none;
+}
+
+.terminal-button:active,
+.terminal-button[aria-expanded="true"] {
+  background: #ebebe9;
+  color: var(--text);
+}
+
+.terminal-button:focus-visible {
+  outline: 1px solid var(--muted);
+  outline-offset: 2px;
+}
+
+/* the shortcut, shown beside the button on hover; mouse only, and only
+   once the button itself is showing */
+.terminal-hint {
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 160ms ease, transform 160ms ease;
+  pointer-events: none;
+}
+
+.terminal-button[hidden] + .terminal-hint {
+  display: none;
+}
+
+.terminal-hint kbd {
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .terminal-button:hover {
+    background: #ebebe9;
+    color: var(--text);
+  }
+
+  .terminal-button:hover + .terminal-hint {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .terminal-button {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+  }
+
+  .terminal-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-hint {
+    transform: none;
+  }
 }
 
 /* 404 */
