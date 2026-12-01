@@ -312,7 +312,6 @@
     ["stats", "numbers about the notes"],
     ["whoami", "who runs this site"],
     ["colophon", "how this site is made"],
-    ["linkedin", "open my linkedin profile"],
     ["clear", "clear the screen"],
     ["exit", "close the terminal"],
   ];
@@ -418,10 +417,6 @@
       const [, title, url] = pool[Math.floor(Math.random() * pool.length)];
       line([["opening ", true], title]);
       location.href = url;
-    },
-    linkedin() {
-      line([["opening ", true], "linkedin.com/in/callumlinning"]);
-      window.open("https://www.linkedin.com/in/callumlinning/", "_blank", "noopener");
     },
     // hidden, like home
     pace(args) {

@@ -5,7 +5,7 @@ hidden easter egg and is now part of the site, opened from a button in the
 home page footer as well as by its shortcut. Nothing on the site depends on
 it: every note is still on the home page, and the site works the same if it
 never loads. LinkedIn, which used to be a text link in the footer, is now a
-second footer button and the `linkedin` command.
+second footer button.
 
 (`_specs/` starts with an underscore, so Jekyll leaves it out of the built site.)
 
@@ -141,7 +141,6 @@ A handful, all lower case. Anything else prints
 | `exit` | Closes the terminal |
 | `pace <time> [distance]` | Works out the pace for a race time and predicts the other distances (below). Hidden: not in `help` and not offered by Tab completion |
 | `stats` | Numbers about the notes as label/value rows: how many notes, total words, roughly how long they take to read, and when the first and latest notes went up. Counted when the site builds, except "days ago", which is worked out in the browser |
-| `linkedin` | Prints `opening linkedin.com/in/callumlinning` and opens the LinkedIn profile in a new tab |
 | `random` | Prints `opening <title>` and opens a random note, never the one you are on (unless it is the only note) |
 | `home` | Goes to the home page. Hidden: not in `help` and not offered by Tab completion |
 | `sudo …` | Any `sudo` command prints `nice try.` Hidden |
@@ -149,7 +148,7 @@ A handful, all lower case. Anything else prints
 
 Commands are matched on their first word, so `pace 25:00` runs `pace` with
 `25:00` as its argument. The `help` list, in order: `run`, `ls`, `random`,
-`stats`, `whoami`, `colophon`, `linkedin`, `clear`, `exit`. The hidden commands are
+`stats`, `whoami`, `colophon`, `clear`, `exit`. The hidden commands are
 `pace`, `home`, `sudo` and `hello`.
 
 ### `pace`
