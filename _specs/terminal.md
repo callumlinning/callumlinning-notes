@@ -99,7 +99,7 @@ A handful, all lower case. Anything else prints
 
 | Command | Output |
 | --- | --- |
-| `help` | The list of commands, name in text colour, one-line description in muted |
+| `help` | The list of commands, name in text colour, one-line description in muted. The list can be moved through and run (below) |
 | `run` | Runs a 5K in the console (below) |
 | `ls` | The notes, newest first: date in muted, then the title. The list can be moved through and opened (below) |
 | `whoami` | `Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.` |
@@ -108,34 +108,41 @@ A handful, all lower case. Anything else prints
 | `exit` | Closes the terminal |
 | `home` | Goes to the home page. Hidden: not in `help` and not offered by Tab completion |
 
-Up/down arrows step through this session's history, except straight after
-`ls` (below).
+Up/down arrows step through this session's history, except while a list
+from `help` or `ls` is active (below). Outside a list, Tab completes a
+command name if there is one match. History lasts only until the terminal is
+closed and is not saved anywhere.
 
-### Opening a note from `ls`
+### Choosing from `help` and `ls`
 
-- `ls` hands the terminal over to the list: the `~ $` prompt line hides, so
-  the three notes are the last thing in the panel, and the newest note is
-  highlighted straight away. Up and down move through the list instead of
-  the history, and the selection stops at the ends rather than wrapping.
-- The input keeps focus while hidden. Leaving the list (below) brings the
-  prompt back; if it was left by typing, the typed character is already in
-  it.
-- The highlighted row gets the `var(--hover)` background with a 4px radius,
-  the same grey as a note on the home page under the pointer. No marker,
-  arrow or colour change.
-- Enter opens the highlighted note in the same tab.
-- Clicking or tapping a row opens it too (the only way on phones). On a fine
-  pointer, rows show the same hover background.
-- Typing anything, Esc, or running another command leaves the list, and the
-  arrows go back to the history. While the list is active, the first Esc only
-  leaves it; the next one closes the terminal.
-- Accessibility: the list is `role="listbox"` with each note a
-  `role="option"`. While the list is active the input is `role="combobox"`
-  with `aria-controls` pointing at the list and `aria-activedescendant` at
-  the highlighted row, so screen readers announce each note as it is
-  reached.
-- The highlighted row is scrolled into view if the output has scrolled. Tab completes a command
-name if there is one match. History lasts only until the terminal is closed and is not saved anywhere.
+`help` and `ls` both print a list you can choose from, and both work the same
+way (one shared piece of code drives them).
+
+- The list takes over the terminal: the `~ $` prompt line hides, so the list
+  is the last thing in the panel, and its first row is highlighted straight
+  away (`run` in `help`, the newest note in `ls`).
+- Up/down and Tab/Shift+Tab move the highlight. It stops at the ends rather
+  than wrapping.
+- Enter chooses the highlighted row:
+  - in `help`, it runs that command as if it had been typed: `~ $ run` is
+    echoed, added to the history, and the command runs. Choosing `exit`
+    closes the terminal and `clear` empties it, as typing them would;
+  - in `ls`, it opens that note in the same tab.
+- Clicking or tapping a row chooses it too (the only way on phones). On a
+  fine pointer, rows show the hover background.
+- The highlighted row has a `#ebebe9` background with a 4px radius (the
+  page's `--hover` grey all but disappears on the white panel, so the
+  terminal uses one step darker). No marker, arrow or colour change.
+- The input keeps focus while hidden. Typing anything, Esc, or running
+  another command leaves the list and brings the prompt back; if it was left
+  by typing, the typed character is already in it. While a list is active,
+  the first Esc only leaves it; the next one closes the terminal.
+- Accessibility: the list is `role="listbox"` (labelled "Commands" or
+  "Notes") with each row a `role="option"`. While it is active the input is
+  `role="combobox"` with `aria-controls` pointing at the list and
+  `aria-activedescendant` at the highlighted row, so screen readers announce
+  each row as it is reached.
+- The highlighted row is scrolled into view if the output has scrolled.
 
 ## `run`
 
@@ -204,7 +211,7 @@ and anything that would make the terminal a way to use the site.
 - `run` shows five splits and a filling bar over about 6 seconds, the numbers
   change each time and always add up, and reduced motion prints the result
   straight away.
-- After `ls`, the arrows move the highlight through the notes, Enter opens
-  the highlighted one, a click or tap opens any row, and after typing or Esc
-  the arrows step through the history again.
+- After `help` or `ls`, the arrows and Tab/Shift+Tab move the highlight,
+  Enter runs the command or opens the note, a click or tap does the same for
+  any row, and after typing or Esc the arrows step through the history again.
 - With JavaScript disabled the site looks and works exactly as it does today.

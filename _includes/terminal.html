@@ -102,8 +102,8 @@
     --cols: 104px;
   }
 
-  /* ls rows: pulled out by their padding so the text stays on the column */
-  .term-note {
+  /* list rows: pulled out by their padding so the text stays on the column */
+  .term-option {
     margin: 0 -6px;
     padding: 0 6px;
     border-radius: 4px;
@@ -111,13 +111,13 @@
     transition: background-color 120ms ease;
   }
 
-  .term-note.is-active,
-  .term-note:active {
+  .term-option.is-active,
+  .term-option:active {
     background: var(--term-hover);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .term-note:hover {
+    .term-option:hover {
       background: var(--term-hover);
     }
   }
@@ -369,36 +369,18 @@
 
   const actions = {
     help() {
-      for (const [name, about] of COMMANDS) line([name, [about, true]], "term-cols");
+      showList(
+        "Commands",
+        COMMANDS.map(([name, about]) => [name, [about, true]]),
+        (i) => runCommand(COMMANDS[i][0])
+      );
     },
     ls() {
-      const list = document.createElement("div");
-      list.id = "term-notes-" + ++listCount;
-      list.setAttribute("role", "listbox");
-      list.setAttribute("aria-label", "Notes");
-
-      const rows = NOTES.map(([date, title, url], i) => {
-        const row = document.createElement("div");
-        row.id = list.id + "-" + i;
-        row.className = "term-cols term-note";
-        row.setAttribute("role", "option");
-        row.setAttribute("aria-selected", "false");
-        row.innerHTML = '<span class="term-m"></span><span></span>';
-        row.children[0].textContent = date;
-        row.children[1].textContent = title;
-        row.addEventListener("click", () => (location.href = url));
-        list.appendChild(row);
-        return row;
-      });
-
-      out.appendChild(list);
-      out.scrollTop = out.scrollHeight;
-      picker = { list, rows, urls: NOTES.map((note) => note[2]), index: -1 };
-
-      // the list takes over: the prompt hides and the newest note is
-      // highlighted, so the arrows and Enter clearly belong to the list
-      term.classList.add("is-picking");
-      pick(0);
+      showList(
+        "Notes",
+        NOTES.map(([date, title]) => [[date, true], title]),
+        (i) => (location.href = NOTES[i][2])
+      );
     },
     whoami() {
       line("Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.");
@@ -437,7 +419,44 @@
     },
   };
 
-  /* ---- moving through the ls list -------------------------------------- */
+  /* ---- lists you can choose from: help and ls --------------------------- */
+
+  // rows: one array of parts per row, in the same shape line() takes.
+  // choose(i) is called for Enter on the highlighted row or a click on any.
+  function showList(label, rows, choose) {
+    const list = document.createElement("div");
+    list.id = "term-list-" + ++listCount;
+    list.setAttribute("role", "listbox");
+    list.setAttribute("aria-label", label);
+    // keep focus in the input when a row is clicked, so the keys still work
+    list.addEventListener("mousedown", (event) => event.preventDefault());
+
+    const options = rows.map((parts, i) => {
+      const row = document.createElement("div");
+      row.id = list.id + "-" + i;
+      row.className = "term-cols term-option";
+      row.setAttribute("role", "option");
+      row.setAttribute("aria-selected", "false");
+      for (const [text, muted] of parts.map((part) => (Array.isArray(part) ? part : [part, false]))) {
+        const span = document.createElement("span");
+        span.textContent = text;
+        if (muted) span.className = "term-m";
+        row.appendChild(span);
+      }
+      row.addEventListener("click", () => choose(i));
+      list.appendChild(row);
+      return row;
+    });
+
+    out.appendChild(list);
+    out.scrollTop = out.scrollHeight;
+    picker = { list, rows: options, choose, index: -1 };
+
+    // the list takes over: the prompt hides and the first row is
+    // highlighted, so the arrows, Tab and Enter clearly belong to the list
+    term.classList.add("is-picking");
+    pick(0);
+  }
 
   function pick(index) {
     if (!picker) return;
@@ -465,6 +484,13 @@
     for (const name of ["role", "aria-expanded", "aria-controls", "aria-activedescendant"]) {
       input.removeAttribute(name);
     }
+  }
+
+  // run a command as if it had been typed at the prompt
+  function runCommand(raw) {
+    if (raw.trim()) history.push(raw.trim());
+    historyAt = history.length;
+    execute(raw);
   }
 
   function execute(raw) {
@@ -617,22 +643,22 @@
     event.preventDefault();
 
     if (picker && picker.index >= 0 && !input.value) {
-      location.href = picker.urls[picker.index];
+      picker.choose(picker.index);
       return;
     }
 
     const value = input.value;
     input.value = "";
-    if (value.trim()) history.push(value.trim());
-    historyAt = history.length;
-    execute(value);
+    runCommand(value);
   });
 
   input.addEventListener("keydown", (event) => {
-    if (picker && !input.value && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+    // in a list, up/down and Tab/Shift+Tab move the highlight
+    const listKey = event.key === "ArrowUp" || event.key === "ArrowDown" || event.key === "Tab";
+    if (picker && !input.value && listKey) {
       event.preventDefault();
       const last = picker.rows.length - 1;
-      const down = event.key === "ArrowDown";
+      const down = event.key === "ArrowDown" || (event.key === "Tab" && !event.shiftKey);
       if (picker.index < 0) return pick(down ? 0 : last);
       return pick(Math.max(0, Math.min(last, picker.index + (down ? 1 : -1))));
     }
