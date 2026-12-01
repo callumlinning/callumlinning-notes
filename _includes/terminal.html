@@ -148,6 +148,15 @@
     margin: 8px 0 0;
   }
 
+  /* while the ls list is active the prompt is hidden, but the input keeps
+     focus underneath so the arrows, Enter, Esc and typing still reach it */
+  .term.is-picking .term-line {
+    height: 0;
+    margin: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+
   .term-input {
     flex: 1;
     min-width: 0;
@@ -386,6 +395,11 @@
       out.appendChild(list);
       out.scrollTop = out.scrollHeight;
       picker = { list, rows, urls: NOTES.map((note) => note[2]), index: -1 };
+
+      // the list takes over: the prompt hides and the newest note is
+      // highlighted, so the arrows and Enter clearly belong to the list
+      term.classList.add("is-picking");
+      pick(0);
     },
     whoami() {
       line("Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.");
@@ -444,6 +458,7 @@
     picker.rows[picker.index]?.classList.remove("is-active");
     picker.rows[picker.index]?.setAttribute("aria-selected", "false");
     picker = null;
+    term.classList.remove("is-picking");
     for (const name of ["role", "aria-expanded", "aria-controls", "aria-activedescendant"]) {
       input.removeAttribute(name);
     }

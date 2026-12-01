@@ -105,10 +105,13 @@ Up/down arrows step through this session's history, except straight after
 
 ### Opening a note from `ls`
 
-- Straight after `ls`, while the prompt is empty, up and down move through
-  the list instead of the history. Nothing is highlighted until the first
-  press: down starts at the newest note, up at the oldest. The selection stops
-  at the ends rather than wrapping.
+- `ls` hands the terminal over to the list: the `~ $` prompt line hides, so
+  the three notes are the last thing in the panel, and the newest note is
+  highlighted straight away. Up and down move through the list instead of
+  the history, and the selection stops at the ends rather than wrapping.
+- The input keeps focus while hidden. Leaving the list (below) brings the
+  prompt back; if it was left by typing, the typed character is already in
+  it.
 - The highlighted row gets the `var(--hover)` background with a 4px radius,
   the same grey as a note on the home page under the pointer. No marker,
   arrow or colour change.
@@ -116,8 +119,8 @@ Up/down arrows step through this session's history, except straight after
 - Clicking or tapping a row opens it too (the only way on phones). On a fine
   pointer, rows show the same hover background.
 - Typing anything, Esc, or running another command leaves the list, and the
-  arrows go back to the history. With a row highlighted, the first Esc only
-  leaves the list; the next one closes the terminal.
+  arrows go back to the history. While the list is active, the first Esc only
+  leaves it; the next one closes the terminal.
 - Accessibility: the list is `role="listbox"` with each note a
   `role="option"`. While the list is active the input is `role="combobox"`
   with `aria-controls` pointing at the list and `aria-activedescendant` at
