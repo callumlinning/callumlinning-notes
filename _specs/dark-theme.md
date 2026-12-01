@@ -20,7 +20,9 @@ once chosen it is remembered on that browser.
   element gets its own colour transition (a fade on every element at once
   looks muddy and costs frames). With reduced motion turned on, or in a
   browser without View Transitions, the switch is instant. Loading a page
-  in dark never animates.
+  in dark never animates by itself; going from one page to another
+  crossfades the same way, whatever the theme (the fade's timing lives in
+  `main.css`, shared by both).
 - Arguments are ignored (`theme dark` just switches). One word, one job.
 
 ## The footer button

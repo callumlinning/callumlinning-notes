@@ -974,6 +974,23 @@ a {
 
 /* Reduced motion */
 
+/* Crossfades: going from one page to another on the site, and the theme
+   switch, fade the whole page from the old look to the new. The browser
+   snapshots the page before and after, so no element needs its own
+   transition. Browsers without view transitions just change at once */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+  animation-timing-function: ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .image-lightbox,
   .lightbox-image,
