@@ -415,8 +415,6 @@
     ["theme", "switch themes"],
     ["certs", "my certifications"],
     ["colophon", "how this site is made"],
-    ["clear", "clear the screen"],
-    ["exit", "close the terminal"],
   ];
 
   {% assign words = 0 %}{% for post in site.posts %}{% assign post_words = post.content | strip_html | number_of_words %}{% assign words = words | plus: post_words %}{% endfor %}
@@ -580,12 +578,6 @@
         else for (const [label, value] of body) labelled(label, value);
       }
     },
-    clear() {
-      stopRun();
-      stopCoffee();
-      out.textContent = "";
-    },
-    exit: close,
     help() {
       showList(
         "Commands",
@@ -595,6 +587,12 @@
     },
 
     // hidden: they work, but aren't listed
+    clear() {
+      stopRun();
+      stopCoffee();
+      out.textContent = "";
+    },
+    exit: close,
     pace,
     whoami() {
       line("Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.");

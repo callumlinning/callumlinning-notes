@@ -150,8 +150,8 @@ A handful, all lower case. Anything else prints
 | `whoami` | `Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.` Hidden: not in `help` and not offered by Tab completion |
 | `certs` | My certifications, newest first: the name in text colour with the issuer muted under it, and the month earned (`Nov 2026`) muted on the right, like `ls`. Starts reading from the command, like `colophon`. Read at build time from `_data/certifications.csv`: LinkedIn's Certifications export trimmed to its `Name`, `Authority` and `Started On` columns (links and licence numbers stay out of the repo). To update it, replace the rows with a fresh export's, keeping those three columns |
 | `colophon` | How the site is made: an intro line, then type, colour and build as label/value rows (label in muted), then a line on scripts. This replaced the old `/colophon/` page, so it is the only place this lives |
-| `clear` | Empties the output |
-| `exit` | Closes the terminal |
+| `clear` | Empties the output. Hidden: not in `help` and not offered by Tab completion |
+| `exit` | Closes the terminal. Hidden, like `clear`; the close button, Esc and the footer button close it too |
 | `pace <time> [distance]` | Works out the pace for a race time and predicts the other distances (below). Hidden: not in `help` and not offered by Tab completion |
 | `stats` | Numbers about the notes as label/value rows: how many notes, total words, roughly how long they take to read (`≈ 15 minutes for all of them`, at 230 words a minute), and the dates the first and latest notes went up. All counted when the site builds |
 | `theme` | Switches the site between light and dark and prints `dark` or `light`. Arguments are ignored. Spec: `_specs/dark-theme.md` |
@@ -164,7 +164,7 @@ A handful, all lower case. Anything else prints
 
 Commands are matched on their first word, so `pace 25:00` runs `pace` with
 `25:00` as its argument. The `help` list, in order: `run`, `ls`, `tags`, `stats`,
-`theme`, `certs`, `colophon`, `clear`, `exit`. The hidden commands are
+`theme`, `certs`, `colophon`. The hidden commands are `clear`, `exit`,
 `pace`, `whoami`, `random`, `home`, `sudo`, `hello` and `coffee`, plus `start`,
 `commands`, `menu` and `?`, which show the `help` list.
 
