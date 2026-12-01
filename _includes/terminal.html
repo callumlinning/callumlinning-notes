@@ -373,8 +373,8 @@
   const STATS = {
     notes: {{ site.posts.size }},
     words: {{ words }},
-    first: [{{ site.posts.last.date | date: "%-d %b %Y" | jsonify }}, {{ site.posts.last.date | date_to_xmlschema | jsonify }}],
-    latest: [{{ site.posts.first.date | date: "%-d %b %Y" | jsonify }}, {{ site.posts.first.date | date_to_xmlschema | jsonify }}],
+    first: {{ site.posts.last.date | date: "%-d %b %Y" | jsonify }},
+    latest: {{ site.posts.first.date | date: "%-d %b %Y" | jsonify }},
   };
 
   // how the site is made; this used to be the /colophon/ page
@@ -472,13 +472,12 @@
       );
     },
     stats() {
-      const days = Math.max(0, Math.floor((Date.now() - new Date(STATS.first[1])) / 86400000));
       const rows = [
         ["notes", String(STATS.notes)],
         ["words", STATS.words.toLocaleString("en-GB")],
-        ["reading", "about " + Math.max(1, Math.round(STATS.words / 230)) + " minutes for all of them"],
-        ["first", STATS.first[0] + " (" + (days === 1 ? "1 day" : days + " days") + " ago)"],
-        ["latest", STATS.latest[0]],
+        ["reading", "≈ " + Math.max(1, Math.round(STATS.words / 230)) + " minutes for all of them"],
+        ["first", STATS.first],
+        ["latest", STATS.latest],
       ];
       for (const [label, value] of rows) line([[label, true], value], "term-cols term-kv");
     },
