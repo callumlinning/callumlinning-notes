@@ -631,9 +631,9 @@ a {
 
 .not-found-log {
   margin: 0 0 32px;
-  padding: 16px 0;
+  /* no line underneath: the footer's line comes next */
+  padding: 16px 0 0;
   border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
   color: var(--muted);
   font-family: var(--mono);
   font-size: 0.875rem;
