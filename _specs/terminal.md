@@ -23,6 +23,10 @@ behaves exactly the same if it never loads. It is a toy.
   tapping the `h1` (your name) five times within two seconds. Nothing about
   the heading changes; no cursor, no hint.
 - Opening focuses the input. Closing returns focus to whatever had it.
+- Every open starts from a clean slate, as if for the first time: the output
+  is emptied, the command history is forgotten, and only the hint line shows.
+  The reset happens on open, not on close, so the old output stays visible
+  while the close animation plays.
 
 ## Look
 
@@ -42,7 +46,7 @@ A quiet panel that floats over the page, not a dark IDE window.
   `var(--text)`, the prompt and hints in `var(--muted)`.
 - Prompt: `~ $` in muted, then the input. Use the browser's own caret with
   `caret-color: var(--text)`; no custom block caret.
-- One muted hint line at the top on first open: `type help, esc to close`
+- One muted hint line at the top on every open: `type help, esc to close`
   (`type help to start` on touch screens, which have no Esc).
 - Close button: a real `<button aria-label="Close terminal">` in the top
   right, 8px from the corner, 32×32px (44×44px on touch screens, 4px from the
@@ -128,7 +132,7 @@ Up/down arrows step through this session's history, except straight after
   the highlighted row, so screen readers announce each note as it is
   reached.
 - The highlighted row is scrolled into view if the output has scrolled. Tab completes a command
-name if there is one match. History is not saved anywhere.
+name if there is one match. History lasts only until the terminal is closed and is not saved anywhere.
 
 ## `run`
 

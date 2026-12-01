@@ -335,7 +335,6 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   let isOpen = false;
-  let started = false;
   let lastFocused = null;
   let hideTimer = 0;
   let history = [];
@@ -553,10 +552,15 @@
     lastFocused = document.activeElement;
     window.getSelection()?.removeAllRanges();
 
-    if (!started) {
-      started = true;
-      line([[touch.matches ? "type help to start" : "type help, esc to close", true]]);
-    }
+    // every open is a clean slate: no output, no history, just the hint.
+    // Done here rather than on close so the old output stays visible while
+    // the close animation plays.
+    leavePicker();
+    out.textContent = "";
+    input.value = "";
+    history = [];
+    historyAt = 0;
+    line([[touch.matches ? "type help to start" : "type help, esc to close", true]]);
 
     term.hidden = false;
     fitToKeyboard();
