@@ -102,6 +102,12 @@
     --cols: 104px;
   }
 
+  /* ls: the title takes the room and the date sits after it */
+  .term-cols.term-notes {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 16px;
+  }
+
   /* list rows: pulled out by their padding so the text stays on the column */
   .term-option {
     margin: 0 -6px;
@@ -431,8 +437,9 @@
     ls() {
       showList(
         "Notes",
-        NOTES.map(([date, title]) => [[date, true], title]),
-        (i) => (location.href = NOTES[i][2])
+        NOTES.map(([date, title]) => [title, [date, true]]),
+        (i) => (location.href = NOTES[i][2]),
+        "term-notes"
       );
     },
     whoami() {
@@ -476,7 +483,7 @@
 
   // rows: one array of parts per row, in the same shape line() takes.
   // choose(i) is called for Enter on the highlighted row or a click on any.
-  function showList(label, rows, choose) {
+  function showList(label, rows, choose, className = "") {
     const list = document.createElement("div");
     list.id = "term-list-" + ++listCount;
     list.setAttribute("role", "listbox");
@@ -487,7 +494,7 @@
     const options = rows.map((parts, i) => {
       const row = document.createElement("div");
       row.id = list.id + "-" + i;
-      row.className = "term-cols term-option";
+      row.className = ("term-cols term-option " + className).trim();
       row.setAttribute("role", "option");
       row.setAttribute("aria-selected", "false");
       for (const [text, muted] of parts.map((part) => (Array.isArray(part) ? part : [part, false]))) {

@@ -123,7 +123,7 @@ A handful, all lower case. Anything else prints
 | --- | --- |
 | `help` | The list of commands, name in text colour, one-line description in muted. The list can be moved through and run (below) |
 | `run` | Runs a 5K in the console (below) |
-| `ls` | The notes, newest first: date in muted, then the title. The list can be moved through and opened (below) |
+| `ls` | The notes, newest first: the title, then the date in muted. The list can be moved through and opened (below) |
 | `whoami` | `Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.` |
 | `colophon` | How the site is made: an intro line, then type, colour and build as label/value rows (label in muted), then a line on scripts. This replaced the old `/colophon/` page, so it is the only place this lives |
 | `clear` | Empties the output |
