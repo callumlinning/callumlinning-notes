@@ -23,6 +23,17 @@ once chosen it is remembered on that browser.
   in dark never animates.
 - Arguments are ignored (`theme dark` just switches). One word, one job.
 
+## The footer button
+
+A third button in the home page footer, after the terminal and LinkedIn
+buttons, does the same switch with the same crossfade. It's the same grey
+`.icon-button` square with a sun icon (a circle with eight short rays, 1.5px
+stroke like the `>_`). It is a toggle button: `aria-label="Dark theme"` and
+`aria-pressed` true while dark. Like the terminal button it stays hidden
+until the terminal's script runs, so it never shows without JavaScript.
+Clicking it while the terminal is open closes the terminal, like any click
+outside it.
+
 ## Default and memory
 
 - **Light by default, on every device.** The site ignores the device's
@@ -136,7 +147,7 @@ in both themes rather than a dark copy.
 ## Out of scope
 
 Following the device's dark-mode setting, a toggle anywhere but the
-terminal, more than two themes, and dark versions of images.
+terminal and the footer button, more than two themes, and dark versions of images.
 
 ## Done when
 

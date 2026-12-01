@@ -69,7 +69,15 @@
   .term-out {
     flex: 1;
     min-height: 0;
+    /* the list rows' highlight reaches 6px past the text (.term-option);
+       widening the scroll area by the same 6px keeps it inside, so the
+       output never scrolls sideways */
+    margin: 0 -6px;
+    padding: 0 6px;
+    overflow-x: hidden;
     overflow-y: auto;
+    /* a finger drag only ever scrolls up and down */
+    touch-action: pan-y;
     /* scrolling to the end of the output stops there instead of dragging
        the page behind the panel along */
     overscroll-behavior: contain;
@@ -430,6 +438,7 @@
   // the footer's terminal button; it starts hidden so it never shows
   // without this script
   const openButton = document.getElementById("terminal-button");
+  const themeButton = document.getElementById("theme-button");
 
   const touch = window.matchMedia("(pointer: coarse)");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -511,16 +520,7 @@
       labelled("latest", STATS.latest);
     },
     theme() {
-      const dark = document.documentElement.dataset.theme !== "dark";
-      const swap = () => {
-        setTheme(dark);
-        line(dark ? "dark" : "light");
-      };
-
-      // crossfade where the browser can and motion is welcome; otherwise
-      // the switch is instant
-      if (document.startViewTransition && !reduceMotion.matches) document.startViewTransition(swap);
-      else swap();
+      switchTheme((dark) => line(dark ? "dark" : "light"));
     },
     certs() {
       readFromCommand();
@@ -587,8 +587,22 @@
 
   // dark sets data-theme on <html>, which swaps the colour tokens; the head
   // script in default.html reads the saved choice on the next page load
+  // flips the theme, then runs after(dark) as part of the same change.
+  // Crossfades where the browser can and motion is welcome; otherwise
+  // the switch is instant
+  function switchTheme(after) {
+    const dark = document.documentElement.dataset.theme !== "dark";
+    const swap = () => {
+      setTheme(dark);
+      after?.(dark);
+    };
+    if (document.startViewTransition && !reduceMotion.matches) document.startViewTransition(swap);
+    else swap();
+  }
+
   function setTheme(dark) {
     const root = document.documentElement;
+    themeButton?.setAttribute("aria-pressed", String(dark));
     if (dark) root.dataset.theme = "dark";
     else delete root.dataset.theme;
     document.querySelector('meta[name="theme-color"]').content = dark ? "#0b0b0c" : "#fafafa";
@@ -912,6 +926,12 @@
   document.addEventListener("pointerdown", (event) => {
     if (isOpen && !term.contains(event.target) && !openButton?.contains(event.target)) close();
   });
+
+  if (themeButton) {
+    themeButton.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === "dark"));
+    themeButton.hidden = false;
+    themeButton.addEventListener("click", () => switchTheme());
+  }
 
   if (openButton) {
     openButton.hidden = false;
