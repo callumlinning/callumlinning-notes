@@ -82,7 +82,7 @@ A quiet panel that floats over the page, not a dark IDE window.
 - Prompt: `~ $` in muted, then the input. Use the browser's own caret with
   `caret-color: var(--text)`; no custom block caret.
 - One muted hint line at the top on every open, the same on every device:
-  `type help to get started`. The word `help` is a `<button>` styled like
+  `type help to see what it can do`. The word `help` is a `<button>` styled like
   inline code: `var(--text)`, a 1px `var(--border)` box with a 4px radius
   and an off-white (`#fafafa`) fill, which goes to `--term-hover` on hover
   (mouse only) and press. Clicking it runs `help` exactly as if typed; it
