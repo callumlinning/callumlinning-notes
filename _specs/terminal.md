@@ -148,15 +148,15 @@ A handful, all lower case. Anything else prints
 | `pace <time> [distance]` | Works out the pace for a race time and predicts the other distances (below). Hidden: not in `help` and not offered by Tab completion |
 | `stats` | Numbers about the notes as label/value rows: how many notes, total words, roughly how long they take to read (`≈ 15 minutes for all of them`, at 230 words a minute), and the dates the first and latest notes went up. All counted when the site builds |
 | `theme` | Switches the site between light and dark and prints `dark` or `light`. Arguments are ignored. Spec: `_specs/dark-theme.md` |
-| `random` | Prints `opening <title>` and opens a random note, never the one you are on (unless it is the only note) |
+| `random` | Prints `opening <title>` and opens a random note, never the one you are on (unless it is the only note). Hidden: not in `help` and not offered by Tab completion |
 | `home` | Goes to the home page. Hidden: not in `help` and not offered by Tab completion |
 | `sudo …` | Any `sudo` command prints `nice try.` Hidden |
 | `hello` | Prints `hello.` and a muted `thanks for finding the terminal.`, matching the hello in the browser console. Hidden |
 
 Commands are matched on their first word, so `pace 25:00` runs `pace` with
-`25:00` as its argument. The `help` list, in order: `run`, `ls`, `random`,
-`stats`, `theme`, `whoami`, `colophon`, `clear`, `exit`. The hidden commands are
-`pace`, `home`, `sudo` and `hello`.
+`25:00` as its argument. The `help` list, in order: `run`, `ls`, `stats`,
+`theme`, `whoami`, `colophon`, `clear`, `exit`. The hidden commands are
+`pace`, `random`, `home`, `sudo` and `hello`.
 
 ### `pace`
 

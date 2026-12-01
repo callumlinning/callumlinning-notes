@@ -355,7 +355,6 @@
   const HELP = [
     ["run", "go for a quick 5k"],
     ["ls", "list the notes"],
-    ["random", "open a random note"],
     ["stats", "numbers about the notes"],
     ["theme", "switch between light and dark"],
     ["whoami", "who runs this site"],
@@ -477,13 +476,6 @@
         "term-notes"
       );
     },
-    random() {
-      const others = NOTES.filter((note) => note.url !== location.pathname);
-      const pool = others.length ? others : NOTES;
-      const note = pool[Math.floor(Math.random() * pool.length)];
-      line([["opening ", true], note.title]);
-      location.href = note.url;
-    },
     stats() {
       labelled("notes", String(STATS.notes));
       labelled("words", STATS.words.toLocaleString("en-GB"));
@@ -528,6 +520,13 @@
 
     // hidden: they work, but aren't listed
     pace,
+    random() {
+      const others = NOTES.filter((note) => note.url !== location.pathname);
+      const pool = others.length ? others : NOTES;
+      const note = pool[Math.floor(Math.random() * pool.length)];
+      line([["opening ", true], note.title]);
+      location.href = note.url;
+    },
     home() {
       location.href = {{ '/' | relative_url | jsonify }};
     },
