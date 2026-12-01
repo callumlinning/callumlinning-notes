@@ -94,6 +94,10 @@
     grid-template-columns: var(--cols, 72px) minmax(0, 1fr);
   }
 
+  .term-kv {
+    --cols: 104px;
+  }
+
   .term-splits {
     display: grid;
     grid-template-columns: 64px 64px minmax(0, 1fr);
@@ -208,7 +212,11 @@
     }
 
     .term-cols {
-      --cols: 76px;
+      --cols: 92px;
+    }
+
+    .term-kv {
+      --cols: 112px;
     }
   }
 
@@ -257,8 +265,31 @@
     ["run", "go for a quick 5k"],
     ["ls", "list the notes"],
     ["whoami", "who runs this site"],
+    ["colophon", "how this site is made"],
     ["clear", "clear the screen"],
     ["exit", "close the terminal"],
+  ];
+
+  // how the site is made; this used to be the /colophon/ page
+  const COLOPHON = [
+    ["", "This site is plain HTML and CSS, generated from Markdown files by a small Jekyll setup. There are no frameworks, no analytics, no cookies and no third-party requests. I built it with Claude, starting in November 2026."],
+    ["type", [
+      ["typeface", "Geist, self-hosted as a single variable font file"],
+      ["code", "The system monospace: SF Mono, Consolas or Liberation Mono"],
+    ]],
+    ["colour", [
+      ["background", "#fafafa"],
+      ["text", "#333333"],
+      ["muted", "#6f6f6f"],
+      ["lines", "#e8e8e8"],
+    ]],
+    ["build", [
+      ["writing", "Markdown, one file per note"],
+      ["generator", "Jekyll, with kramdown and Rouge for code"],
+      ["hosting", "GitHub Pages, deployed by GitHub Actions on every push"],
+      ["schedule", "A daily rebuild at 06:00 so notes dated in the future go live on the day"],
+    ]],
+    ["scripts", "There's a little JavaScript, mostly on notes: image zoom, copy buttons on code blocks and links to section headings. Every page also says hello in the browser console, and has this terminal. Everything still reads fine without it."],
   ];
 
   const term = document.getElementById("term");
@@ -311,6 +342,23 @@
     },
     whoami() {
       line("Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.");
+    },
+    colophon() {
+      // it is taller than the panel, so start reading from the command
+      // rather than landing on the last line
+      const command = out.lastElementChild;
+      requestAnimationFrame(() => {
+        out.scrollTop = command.offsetTop - out.offsetTop;
+      });
+
+      for (const [heading, body] of COLOPHON) {
+        if (heading) line(heading, "term-gap");
+        if (typeof body === "string") {
+          line(body);
+          continue;
+        }
+        for (const [label, value] of body) line([[label, true], value], "term-cols term-kv");
+      }
     },
     clear() {
       stopRun();

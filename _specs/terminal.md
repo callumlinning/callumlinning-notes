@@ -96,6 +96,7 @@ A handful, all lower case. Anything else prints
 | `run` | Runs a 5K in the console (below) |
 | `ls` | The notes, newest first: date in muted, then the title. Plain text, not links |
 | `whoami` | `Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.` |
+| `colophon` | How the site is made: an intro line, then type, colour and build as label/value rows (label in muted), then a line on scripts. This replaced the old `/colophon/` page, so it is the only place this lives |
 | `clear` | Empties the output |
 | `exit` | Closes the terminal |
 
