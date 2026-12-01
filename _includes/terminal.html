@@ -375,7 +375,6 @@
     ["ls", "list the notes"],
     ["stats", "numbers about the notes"],
     ["theme", "switch between light and dark"],
-    ["whoami", "who runs this site"],
     ["certs", "my certifications"],
     ["colophon", "how this site is made"],
     ["clear", "clear the screen"],
@@ -507,9 +506,6 @@
       setTheme(dark);
       line(dark ? "dark" : "light");
     },
-    whoami() {
-      line("Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.");
-    },
     certs() {
       readFromCommand();
       CERTS.forEach((cert, i) => {
@@ -545,6 +541,9 @@
 
     // hidden: they work, but aren't listed
     pace,
+    whoami() {
+      line("Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.");
+    },
     random() {
       const others = NOTES.filter((note) => note.url !== location.pathname);
       const pool = others.length ? others : NOTES;
