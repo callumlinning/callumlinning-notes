@@ -301,7 +301,6 @@
 
   const COMMANDS = [
     ["run", "go for a quick 5k"],
-    ["pace", "work out a pace, e.g. pace 25:00"],
     ["ls", "list the notes"],
     ["random", "open a random note"],
     ["stats", "numbers about the notes"],
@@ -389,20 +388,8 @@
       showList(
         "Commands",
         COMMANDS.map(([name, about]) => [name, [about, true]]),
-        (i) => {
-          const name = COMMANDS[i][0];
-          // pace needs a time, so set it up in the prompt rather than run it bare
-          if (name === "pace") {
-            leavePicker();
-            input.value = "pace ";
-            return input.focus({ preventScroll: true });
-          }
-          runCommand(name);
-        }
+        (i) => runCommand(COMMANDS[i][0])
       );
-    },
-    pace(args) {
-      pace(args);
     },
     stats() {
       const days = Math.max(0, Math.floor((Date.now() - new Date(STATS.first[1])) / 86400000));
@@ -423,6 +410,9 @@
       location.href = url;
     },
     // hidden, like home
+    pace(args) {
+      pace(args);
+    },
     sudo() {
       line("nice try.");
     },

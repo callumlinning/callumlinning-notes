@@ -106,7 +106,7 @@ A handful, all lower case. Anything else prints
 | `colophon` | How the site is made: an intro line, then type, colour and build as label/value rows (label in muted), then a line on scripts. This replaced the old `/colophon/` page, so it is the only place this lives |
 | `clear` | Empties the output |
 | `exit` | Closes the terminal |
-| `pace <time> [distance]` | Works out the pace for a race time and predicts the other distances (below). Chosen from `help`, it puts `pace ` in the prompt ready for a time instead of running |
+| `pace <time> [distance]` | Works out the pace for a race time and predicts the other distances (below). Hidden: not in `help` and not offered by Tab completion |
 | `stats` | Numbers about the notes as label/value rows: how many notes, total words, roughly how long they take to read, and when the first and latest notes went up. Counted when the site builds, except "days ago", which is worked out in the browser |
 | `random` | Prints `opening <title>` and opens a random note, never the one you are on (unless it is the only note) |
 | `home` | Goes to the home page. Hidden: not in `help` and not offered by Tab completion |
@@ -114,8 +114,9 @@ A handful, all lower case. Anything else prints
 | `hello` | Prints `hello.` and a muted `thanks for finding the terminal.`, matching the hello in the browser console. Hidden |
 
 Commands are matched on their first word, so `pace 25:00` runs `pace` with
-`25:00` as its argument. The `help` list, in order: `run`, `pace`, `ls`,
-`random`, `stats`, `whoami`, `colophon`, `clear`, `exit`.
+`25:00` as its argument. The `help` list, in order: `run`, `ls`, `random`,
+`stats`, `whoami`, `colophon`, `clear`, `exit`. The hidden commands are
+`pace`, `home`, `sudo` and `hello`.
 
 ### `pace`
 
