@@ -1,5 +1,6 @@
-<!-- Terminal easter egg: press ` (or tap the page heading five times on a
-     phone). Nothing on the site depends on it. Spec: _specs/terminal.md -->
+<!-- The terminal: opened by the footer button, the ` key, or five taps on the
+     page heading. Nothing on the site depends on it. Spec and how to add a
+     command: _specs/terminal.md -->
 <style>
   .term {
     /* the page's --hover is made for the off-white page and all but
@@ -211,7 +212,7 @@
     margin: 8px 0 0;
   }
 
-  /* while the ls list is active the prompt is hidden, but the input keeps
+  /* while the help or ls list is active the prompt is hidden, but the input keeps
      focus underneath so the arrows, Enter, Esc and typing still reach it */
   .term.is-picking .term-line {
     height: 0;
@@ -231,15 +232,6 @@
     color: var(--text);
     caret-color: var(--text);
     font: inherit;
-  }
-
-  .term-vh {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
   }
 
   .term-close {
@@ -344,20 +336,23 @@
     <div class="term-out" aria-live="polite"></div>
     <form class="term-line" autocomplete="off">
       <span class="term-m" aria-hidden="true">~ $</span>
-      <label class="term-vh" for="term-input">Command</label>
-      <input class="term-input" id="term-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <input class="term-input" type="text" aria-label="Command" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
     </form>
   </div>
 </div>
 
 <script>
 (() => {
+  /* ---- content, written in when the site builds ------------------------ */
+
   const NOTES = [
-    {% for post in site.posts %}[{{ post.date | date: "%d %b" | jsonify }}, {{ post.title | jsonify }}, {{ post.url | relative_url | jsonify }}]{% unless forloop.last %},{% endunless %}
+    {% for post in site.posts %}{ date: {{ post.date | date: "%d %b" | jsonify }}, title: {{ post.title | jsonify }}, url: {{ post.url | relative_url | jsonify }} },
     {% endfor %}
   ];
 
-  const COMMANDS = [
+  // the help list, in order. A command in `actions` but not here is hidden:
+  // it works, but help doesn't list it and Tab doesn't complete it.
+  const HELP = [
     ["run", "go for a quick 5k"],
     ["ls", "list the notes"],
     ["random", "open a random note"],
@@ -368,7 +363,6 @@
     ["exit", "close the terminal"],
   ];
 
-  // counted when the site builds
   {% assign words = 0 %}{% for post in site.posts %}{% assign post_words = post.content | strip_html | number_of_words %}{% assign words = words | plus: post_words %}{% endfor %}
   const STATS = {
     notes: {{ site.posts.size }},
@@ -377,7 +371,8 @@
     latest: {{ site.posts.first.date | date: "%-d %b %Y" | jsonify }},
   };
 
-  // how the site is made; this used to be the /colophon/ page
+  // how the site is made; this used to be the /colophon/ page.
+  // Each entry is a heading with either a paragraph or label/value rows.
   const COLOPHON = [
     ["", "This site is plain HTML and CSS, generated from Markdown files by a small Jekyll setup. There are no frameworks, no analytics, no cookies and no third-party requests. I built it with Claude, starting in November 2026."],
     ["type", [
@@ -399,11 +394,12 @@
     ["scripts", "There's a little JavaScript, mostly on notes: image zoom, copy buttons on code blocks and links to section headings. Every page also says hello in the browser console, and has this terminal. Everything still reads fine without it."],
   ];
 
+  /* ---- state ----------------------------------------------------------- */
+
   const term = document.getElementById("term");
   const out = term.querySelector(".term-out");
   const form = term.querySelector(".term-line");
   const input = term.querySelector(".term-input");
-  const closeButton = term.querySelector(".term-close");
   // the footer's terminal button; it starts hidden so it never shows
   // without this script
   const openButton = document.getElementById("terminal-button");
@@ -416,96 +412,83 @@
   let hideTimer = 0;
   let history = [];
   let historyAt = 0;
-  let run = null;
-  let picker = null; // the ls list while the arrows are moving through it
+  let runTimer = 0;
+  let picker = null; // the help or ls list while it has the arrow keys
   let listCount = 0;
 
   /* ---- output ---------------------------------------------------------- */
 
-  // parts: strings, or [text, true] for muted text
-  function line(parts, className) {
-    const row = document.createElement("div");
-    if (className) row.className = className;
+  // adds parts to an element: strings, or [text, true] for muted text
+  function fill(element, parts) {
     for (const part of [].concat(parts)) {
-      const span = document.createElement("span");
       const [text, muted] = Array.isArray(part) ? part : [part, false];
+      const span = document.createElement("span");
       span.textContent = text;
       if (muted) span.className = "term-m";
-      row.appendChild(span);
+      element.append(span);
     }
-    out.appendChild(row);
+    return element;
+  }
+
+  // a row of output, at the end unless `before` is given
+  function line(parts, className, before = null) {
+    const row = document.createElement("div");
+    if (className) row.className = className;
+    out.insertBefore(fill(row, parts), before);
     out.scrollTop = out.scrollHeight;
     return row;
   }
 
-  function echo(command) {
-    line([["~ $", true], " " + command], "term-gap");
-  }
+  // a muted label and its value, lined up with the rows around it
+  const labelled = (label, value) => line([[label, true], value], "term-cols term-kv");
 
-  // the first line on every open: "type help to get started", where help is
-  // a button that runs help as if it had been typed
+  // the hint's help and the list rows keep focus in the input when clicked,
+  // so the list's keys keep working and a phone keyboard doesn't open or close
+  const keepFocus = (event) => event.preventDefault();
+
+  // the first line on every open; help in it runs help as if typed
   function hint() {
+    const help = document.createElement("button");
+    help.type = "button";
+    help.className = "term-help";
+    help.textContent = "help";
+    help.addEventListener("mousedown", keepFocus);
+    help.addEventListener("click", () => runCommand("help"));
+
     const row = line([["type ", true]]);
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "term-help";
-    button.textContent = "help";
-    // keep focus in the input, so the help list's arrows and Enter still work
-    // and a phone keyboard doesn't open or close because of the tap
-    button.addEventListener("mousedown", (event) => event.preventDefault());
-    button.addEventListener("click", () => runCommand("help"));
-    row.appendChild(button);
-    row.appendChild(Object.assign(document.createElement("span"), {
-      className: "term-m",
-      textContent: " to get started",
-    }));
+    row.append(help);
+    fill(row, [[" to get started", true]]);
   }
 
   /* ---- commands -------------------------------------------------------- */
 
   const actions = {
-    help() {
-      showList(
-        "Commands",
-        COMMANDS.map(([name, about]) => [name, [about, true]]),
-        (i) => runCommand(COMMANDS[i][0])
-      );
-    },
-    stats() {
-      const rows = [
-        ["notes", String(STATS.notes)],
-        ["words", STATS.words.toLocaleString("en-GB")],
-        ["reading", "≈ " + Math.max(1, Math.round(STATS.words / 230)) + " minutes for all of them"],
-        ["first", STATS.first],
-        ["latest", STATS.latest],
-      ];
-      for (const [label, value] of rows) line([[label, true], value], "term-cols term-kv");
-    },
-    random() {
-      const others = NOTES.filter((note) => note[2] !== location.pathname);
-      const pool = others.length ? others : NOTES;
-      const [, title, url] = pool[Math.floor(Math.random() * pool.length)];
-      line([["opening ", true], title]);
-      location.href = url;
-    },
-    // hidden, like home
-    pace(args) {
-      pace(args);
-    },
-    sudo() {
-      line("nice try.");
-    },
-    hello() {
-      line("hello.");
-      line([["thanks for finding the terminal.", true]]);
+    // in the help list, in its order
+    run() {
+      if (runTimer) return line([["already running", true]]);
+      startRun();
     },
     ls() {
       showList(
         "Notes",
-        NOTES.map(([date, title]) => [title, [date, true]]),
-        (i) => (location.href = NOTES[i][2]),
+        NOTES.map((note) => [note.title, [note.date, true]]),
+        (i) => (location.href = NOTES[i].url),
         "term-notes"
       );
+    },
+    random() {
+      const others = NOTES.filter((note) => note.url !== location.pathname);
+      const pool = others.length ? others : NOTES;
+      const note = pool[Math.floor(Math.random() * pool.length)];
+      line([["opening ", true], note.title]);
+      location.href = note.url;
+    },
+    stats() {
+      labelled("notes", String(STATS.notes));
+      labelled("words", STATS.words.toLocaleString("en-GB"));
+      labelled("reading", "≈ " + Math.max(1, Math.round(STATS.words / 230)) + " minutes for all of them");
+      labelled("first", STATS.first);
+      labelled("latest", STATS.latest);
     },
     whoami() {
       line("Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.");
@@ -520,90 +503,102 @@
 
       for (const [heading, body] of COLOPHON) {
         if (heading) line(heading, "term-gap");
-        if (typeof body === "string") {
-          line(body);
-          continue;
-        }
-        for (const [label, value] of body) line([[label, true], value], "term-cols term-kv");
+        if (typeof body === "string") line(body);
+        else for (const [label, value] of body) labelled(label, value);
       }
     },
     clear() {
       stopRun();
       out.textContent = "";
     },
-    exit() {
-      close();
+    exit: close,
+    help() {
+      showList(
+        "Commands",
+        HELP.map(([name, about]) => [name, [about, true]]),
+        (i) => runCommand(HELP[i][0])
+      );
     },
-    // not listed in help or tab completion; there for those who guess it
+
+    // hidden: they work, but aren't listed
+    pace,
     home() {
       location.href = {{ '/' | relative_url | jsonify }};
     },
-    run() {
-      if (run) return line([["already running", true]]);
-      startRun();
+    sudo() {
+      line("nice try.");
+    },
+    hello() {
+      line("hello.");
+      line([["thanks for finding the terminal.", true]]);
     },
   };
 
+  // run a command as if it had been typed at the prompt
+  function runCommand(raw) {
+    raw = raw.trim();
+    if (raw) history.push(raw);
+    historyAt = history.length;
+
+    leavePicker();
+    line([["~ $", true], " " + raw], "term-gap");
+    const [command, ...args] = raw.toLowerCase().split(/\s+/);
+    if (!command) return;
+
+    if (Object.hasOwn(actions, command)) return actions[command](args);
+    line("command not found: " + command);
+    line([["try help", true]]);
+  }
+
   /* ---- lists you can choose from: help and ls --------------------------- */
 
-  // rows: one array of parts per row, in the same shape line() takes.
-  // choose(i) is called for Enter on the highlighted row or a click on any.
+  // rows: one array of parts per row, in the shape fill() takes.
+  // choose(i) runs for Enter on the highlighted row or a click on any row.
   function showList(label, rows, choose, className = "") {
     const list = document.createElement("div");
     list.id = "term-list-" + ++listCount;
     list.setAttribute("role", "listbox");
     list.setAttribute("aria-label", label);
-    // keep focus in the input when a row is clicked, so the keys still work
-    list.addEventListener("mousedown", (event) => event.preventDefault());
+    list.addEventListener("mousedown", keepFocus);
 
     const options = rows.map((parts, i) => {
-      const row = document.createElement("div");
+      const row = fill(document.createElement("div"), parts);
       row.id = list.id + "-" + i;
-      row.className = ("term-cols term-option " + className).trim();
+      row.className = "term-cols term-option " + className;
       row.setAttribute("role", "option");
-      row.setAttribute("aria-selected", "false");
-      for (const [text, muted] of parts.map((part) => (Array.isArray(part) ? part : [part, false]))) {
-        const span = document.createElement("span");
-        span.textContent = text;
-        if (muted) span.className = "term-m";
-        row.appendChild(span);
-      }
       row.addEventListener("click", () => choose(i));
-      list.appendChild(row);
       return row;
     });
-
-    out.appendChild(list);
-    out.scrollTop = out.scrollHeight;
-    picker = { list, rows: options, choose, index: -1 };
+    list.append(...options);
+    out.append(list);
 
     // the list takes over: the prompt hides and the first row is
     // highlighted, so the arrows, Tab and Enter clearly belong to the list
+    picker = { list, rows: options, choose, index: 0 };
     term.classList.add("is-picking");
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-expanded", "true");
+    input.setAttribute("aria-controls", list.id);
     pick(0);
   }
 
-  function pick(index) {
-    if (!picker) return;
-    picker.rows[picker.index]?.classList.remove("is-active");
-    picker.rows[picker.index]?.setAttribute("aria-selected", "false");
+  function mark(row, on) {
+    row.classList.toggle("is-active", on);
+    row.setAttribute("aria-selected", String(on));
+  }
 
+  function pick(index) {
+    mark(picker.rows[picker.index], false);
     picker.index = index;
     const row = picker.rows[index];
-    row.classList.add("is-active");
-    row.setAttribute("aria-selected", "true");
+    mark(row, true);
     row.scrollIntoView({ block: "nearest" });
-
-    input.setAttribute("role", "combobox");
-    input.setAttribute("aria-expanded", "true");
-    input.setAttribute("aria-controls", picker.list.id);
     input.setAttribute("aria-activedescendant", row.id);
   }
 
   function leavePicker() {
     if (!picker) return;
-    picker.rows[picker.index]?.classList.remove("is-active");
-    picker.rows[picker.index]?.setAttribute("aria-selected", "false");
+    mark(picker.rows[picker.index], false);
     picker = null;
     term.classList.remove("is-picking");
     for (const name of ["role", "aria-expanded", "aria-controls", "aria-activedescendant"]) {
@@ -611,23 +606,23 @@
     }
   }
 
-  // run a command as if it had been typed at the prompt
-  function runCommand(raw) {
-    if (raw.trim()) history.push(raw.trim());
-    historyAt = history.length;
-    execute(raw);
+  /* ---- times: shared by pace and run ------------------------------------ */
+
+  // "25:00" or "1:55:17" to seconds; NaN if it can't be read
+  function seconds(text) {
+    if (!/^\d{1,2}(:\d{2}){1,2}$/.test(text || "")) return NaN;
+    const parts = text.split(":").map(Number);
+    if (parts.slice(1).some((part) => part > 59)) return NaN;
+    return parts.reduce((total, part) => total * 60 + part, 0);
   }
 
-  function execute(raw) {
-    leavePicker();
-    const [command, ...args] = raw.trim().toLowerCase().split(/\s+/);
-    echo(raw.trim());
-    if (!command) return;
-
-    if (Object.hasOwn(actions, command)) return actions[command](args);
-
-    line("command not found: " + command);
-    line([["try help", true]]);
+  // seconds to "4:52" or "1:55:17"
+  function duration(total) {
+    total = Math.round(total);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = String(total % 60).padStart(2, "0");
+    return h ? h + ":" + String(m).padStart(2, "0") + ":" + s : m + ":" + s;
   }
 
   /* ---- pace: a race time and what it predicts --------------------------- */
@@ -639,28 +634,10 @@
     ["marathon", 42.195],
   ];
 
-  // "25:00" or "1:55:17" to seconds; NaN if it can't be read
-  function seconds(text) {
-    if (!/^\d{1,2}(:\d{2}){1,2}$/.test(text || "")) return NaN;
-    const parts = text.split(":").map(Number);
-    if (parts.slice(1).some((part) => part > 59)) return NaN;
-    return parts.reduce((total, part) => total * 60 + part, 0);
-  }
-
-  function duration(total) {
-    total = Math.round(total);
-    const h = Math.floor(total / 3600);
-    const m = Math.floor((total % 3600) / 60);
-    const s = String(total % 60).padStart(2, "0");
-    return h ? h + ":" + String(m).padStart(2, "0") + ":" + s : m + ":" + s;
-  }
-
   function pace([time, distance = "5k"]) {
     const given = RACES.find(([name]) => name === distance);
     const total = seconds(time);
-    if (!given || !total) {
-      return line([["try pace 25:00, or pace 52:00 10k", true]]);
-    }
+    if (!given || !total) return line([["try pace 25:00, or pace 52:00 10k", true]]);
 
     for (const [name, km] of RACES) {
       // Riegel: T2 = T1 × (D2 / D1)^1.06
@@ -675,35 +652,23 @@
   const KM_MS = 1200;
   const BAR = 30;
 
-  const clock = (seconds) =>
-    Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
-
   function startRun() {
     // whole seconds between 4:30 and 6:00 per km, so the totals always add up
     const splits = Array.from({ length: 5 }, () => 270 + Math.floor(Math.random() * 91));
 
-    const bar = line([""], "term-bar");
+    const bar = line([], "term-bar term-gap");
     bar.setAttribute("aria-hidden", "true");
-    bar.innerHTML = '<span><span class="term-bar-done"></span><span class="term-bar-left"></span></span><span class="term-m"></span>';
-    const [done, left, distance] = bar.querySelectorAll(".term-bar-done, .term-bar-left, .term-m");
-    bar.classList.add("term-gap");
+    bar.innerHTML = '<span><span></span><span class="term-bar-left"></span></span><span class="term-m"></span>';
+    const [done, left] = bar.firstChild.children;
+    const distance = bar.lastChild;
 
     let shown = 0;
     let total = 0;
 
     function draw(km) {
-      while (shown < Math.floor(km)) {
+      for (; shown < Math.floor(km); shown++) {
         total += splits[shown];
-        const split = document.createElement("div");
-        split.className = "term-splits";
-        for (const [text, muted] of [[shown + 1 + " km", true], [clock(splits[shown])], [clock(total), true]]) {
-          const span = document.createElement("span");
-          span.textContent = text;
-          if (muted) span.className = "term-m";
-          split.appendChild(span);
-        }
-        out.insertBefore(split, bar);
-        shown += 1;
+        line([[shown + 1 + " km", true], duration(splits[shown]), [duration(total), true]], "term-splits", bar);
       }
 
       const filled = Math.round((km / 5) * BAR);
@@ -714,23 +679,20 @@
 
       if (km >= 5) {
         stopRun();
-        line("5.00 km · " + clock(total) + " · " + clock(Math.round(total / 5)) + " /km", "term-gap");
+        line("5.00 km · " + duration(total) + " · " + duration(total / 5) + " /km", "term-gap");
       }
     }
 
-    if (reduceMotion.matches) {
-      run = {};
-      return draw(5);
-    }
+    if (reduceMotion.matches) return draw(5);
 
     const startedAt = performance.now();
-    run = { timer: setInterval(() => draw(Math.min(5, (performance.now() - startedAt) / KM_MS)), 100) };
+    runTimer = setInterval(() => draw(Math.min(5, (performance.now() - startedAt) / KM_MS)), 100);
     draw(0);
   }
 
   function stopRun() {
-    if (run && run.timer) clearInterval(run.timer);
-    run = null;
+    clearInterval(runTimer);
+    runTimer = 0;
   }
 
   /* ---- opening and closing --------------------------------------------- */
@@ -785,6 +747,8 @@
     lastFocused = null;
   }
 
+  const toggle = () => (isOpen ? close() : open());
+
   // phones: with the keyboard up, fill the visible space above it
   function fitToKeyboard() {
     const viewport = window.visualViewport;
@@ -808,11 +772,7 @@
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-
-    if (picker && picker.index >= 0 && !input.value) {
-      picker.choose(picker.index);
-      return;
-    }
+    if (picker && !input.value) return picker.choose(picker.index);
 
     const value = input.value;
     input.value = "";
@@ -820,28 +780,27 @@
   });
 
   input.addEventListener("keydown", (event) => {
+    const { key, shiftKey } = event;
+
     // in a list, up/down and Tab/Shift+Tab move the highlight
-    const listKey = event.key === "ArrowUp" || event.key === "ArrowDown" || event.key === "Tab";
-    if (picker && !input.value && listKey) {
+    if (picker && !input.value && (key === "ArrowUp" || key === "ArrowDown" || key === "Tab")) {
       event.preventDefault();
-      const last = picker.rows.length - 1;
-      const down = event.key === "ArrowDown" || (event.key === "Tab" && !event.shiftKey);
-      if (picker.index < 0) return pick(down ? 0 : last);
-      return pick(Math.max(0, Math.min(last, picker.index + (down ? 1 : -1))));
+      const step = key === "ArrowUp" || (key === "Tab" && shiftKey) ? -1 : 1;
+      return pick(Math.max(0, Math.min(picker.rows.length - 1, picker.index + step)));
     }
 
-    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-      if (!history.length) return;
+    // otherwise up/down step through the commands typed since opening
+    if ((key === "ArrowUp" || key === "ArrowDown") && history.length) {
       event.preventDefault();
-      historyAt += event.key === "ArrowUp" ? -1 : 1;
-      historyAt = Math.max(0, Math.min(history.length, historyAt));
+      historyAt = Math.max(0, Math.min(history.length, historyAt + (key === "ArrowUp" ? -1 : 1)));
       input.value = history[historyAt] || "";
       return;
     }
 
-    if (event.key === "Tab" && input.value) {
+    // Tab completes a listed command once only one matches
+    if (key === "Tab" && input.value) {
       const typed = input.value.trim().toLowerCase();
-      const matches = COMMANDS.map(([name]) => name).concat("help").filter((name) => name.startsWith(typed));
+      const matches = HELP.map(([name]) => name).concat("help").filter((name) => name.startsWith(typed));
       if (matches.length === 1) {
         event.preventDefault();
         input.value = matches[0];
@@ -852,14 +811,13 @@
   // typing anything leaves the list, so the arrows go back to the history
   input.addEventListener("input", leavePicker);
 
-  closeButton.addEventListener("click", close);
+  term.querySelector(".term-close").addEventListener("click", close);
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && isOpen) {
       event.preventDefault();
-      // with a note highlighted, the first Esc only leaves the list
-      if (picker && picker.index >= 0) return leavePicker();
-      return close();
+      // in a list, the first Esc only leaves the list
+      return picker ? leavePicker() : close();
     }
 
     if (event.key !== "`" || event.ctrlKey || event.altKey || event.metaKey) return;
@@ -870,24 +828,23 @@
     if (typing) return;
 
     event.preventDefault();
-    isOpen ? close() : open();
+    toggle();
   });
 
-  // a click anywhere outside the panel closes it
+  // a click anywhere outside the panel closes it; the footer button is left
+  // out because it toggles on its own click
   document.addEventListener("pointerdown", (event) => {
-    // the footer button toggles on its own click, so leave it out of this
     if (isOpen && !term.contains(event.target) && !openButton?.contains(event.target)) close();
   });
 
   if (openButton) {
     openButton.hidden = false;
-    openButton.addEventListener("click", () => (isOpen ? close() : open()));
+    openButton.addEventListener("click", toggle);
   }
 
   // phones: five taps on the page heading within two seconds
-  const heading = document.querySelector("main h1");
   let taps = [];
-  heading?.addEventListener("click", () => {
+  document.querySelector("main h1")?.addEventListener("click", () => {
     const now = Date.now();
     taps = taps.filter((at) => now - at < 2000);
     taps.push(now);

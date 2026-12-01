@@ -253,10 +253,16 @@ Rules:
   block and a `<script>`, added to `_layouts/default.html` before `</body>`.
   No new files in `assets/`, no libraries, no build step.
 - The terminal markup is a `<div role="dialog" aria-label="Terminal"
-  aria-modal="false" hidden>` with a `<label class="visually-hidden">` for the
-  input and an `aria-live="polite"` output region.
-- The `ls` list comes from Liquid at build time (`site.posts`), written into
-  the script as a small JSON array.
+  aria-modal="false" hidden>` with an `aria-label="Command"` on the input and
+  an `aria-live="polite"` output region.
+- The notes, word count and dates come from Liquid at build time
+  (`site.posts`), written into the script as `NOTES` and `STATS`.
+- **Adding a command:** add a method to `actions` (it gets the words after the
+  command as an array). To list it in `help` and let Tab complete it, also
+  add it to `HELP`; leave it out to keep it hidden. Print with
+  `line(parts, className)`, where parts are strings or `[text, true]` for
+  muted text, `labelled(label, value)` for label/value rows, or
+  `showList(label, rows, choose)` for a list people can move through.
 - Until the first key press or click it does nothing except attach a
   `keydown` listener and `click` listeners on the `h1` and the footer button.
 - No analytics, no storage, no network requests.
