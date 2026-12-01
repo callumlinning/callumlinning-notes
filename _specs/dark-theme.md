@@ -14,9 +14,13 @@ once chosen it is remembered on that browser.
 
 - Listed in `help` as `theme  switch between light and dark`, after `stats`.
   Tab completes it.
-- The change is instant and the terminal stays open, so you see the page
-  change behind it. No transition on the colours: a fade on every element
-  at once looks muddy and costs frames.
+- The terminal stays open, so you see the page change behind it. The whole
+  page crossfades to the new theme over 300ms (`ease`), using the browser's
+  View Transitions API: it snapshots the page before and after, so no
+  element gets its own colour transition (a fade on every element at once
+  looks muddy and costs frames). With reduced motion turned on, or in a
+  browser without View Transitions, the switch is instant. Loading a page
+  in dark never animates.
 - Arguments are ignored (`theme dark` just switches). One word, one job.
 
 ## Default and memory

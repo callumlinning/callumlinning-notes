@@ -319,6 +319,15 @@
     touch-action: manipulation;
   }
 
+  /* theme: the whole page crossfades from one theme to the other. The
+     browser snapshots the page before and after, so no element needs its
+     own colour transition */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 300ms;
+    animation-timing-function: ease;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .term,
     .term.is-open,
@@ -503,8 +512,15 @@
     },
     theme() {
       const dark = document.documentElement.dataset.theme !== "dark";
-      setTheme(dark);
-      line(dark ? "dark" : "light");
+      const swap = () => {
+        setTheme(dark);
+        line(dark ? "dark" : "light");
+      };
+
+      // crossfade where the browser can and motion is welcome; otherwise
+      // the switch is instant
+      if (document.startViewTransition && !reduceMotion.matches) document.startViewTransition(swap);
+      else swap();
     },
     certs() {
       readFromCommand();
