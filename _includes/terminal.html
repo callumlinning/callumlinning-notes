@@ -122,6 +122,11 @@
     }
   }
 
+  .term-pace {
+    display: grid;
+    grid-template-columns: 88px 88px minmax(0, 1fr);
+  }
+
   .term-splits {
     display: grid;
     grid-template-columns: 64px 64px minmax(0, 1fr);
@@ -296,12 +301,24 @@
 
   const COMMANDS = [
     ["run", "go for a quick 5k"],
+    ["pace", "work out a pace, e.g. pace 25:00"],
     ["ls", "list the notes"],
+    ["random", "open a random note"],
+    ["stats", "numbers about the notes"],
     ["whoami", "who runs this site"],
     ["colophon", "how this site is made"],
     ["clear", "clear the screen"],
     ["exit", "close the terminal"],
   ];
+
+  // counted when the site builds
+  {% assign words = 0 %}{% for post in site.posts %}{% assign post_words = post.content | strip_html | number_of_words %}{% assign words = words | plus: post_words %}{% endfor %}
+  const STATS = {
+    notes: {{ site.posts.size }},
+    words: {{ words }},
+    first: [{{ site.posts.last.date | date: "%-d %b %Y" | jsonify }}, {{ site.posts.last.date | date_to_xmlschema | jsonify }}],
+    latest: [{{ site.posts.first.date | date: "%-d %b %Y" | jsonify }}, {{ site.posts.first.date | date_to_xmlschema | jsonify }}],
+  };
 
   // how the site is made; this used to be the /colophon/ page
   const COLOPHON = [
@@ -372,8 +389,46 @@
       showList(
         "Commands",
         COMMANDS.map(([name, about]) => [name, [about, true]]),
-        (i) => runCommand(COMMANDS[i][0])
+        (i) => {
+          const name = COMMANDS[i][0];
+          // pace needs a time, so set it up in the prompt rather than run it bare
+          if (name === "pace") {
+            leavePicker();
+            input.value = "pace ";
+            return input.focus({ preventScroll: true });
+          }
+          runCommand(name);
+        }
       );
+    },
+    pace(args) {
+      pace(args);
+    },
+    stats() {
+      const days = Math.max(0, Math.floor((Date.now() - new Date(STATS.first[1])) / 86400000));
+      const rows = [
+        ["notes", String(STATS.notes)],
+        ["words", STATS.words.toLocaleString("en-GB")],
+        ["reading", "about " + Math.max(1, Math.round(STATS.words / 230)) + " minutes for all of them"],
+        ["first", STATS.first[0] + " (" + (days === 1 ? "1 day" : days + " days") + " ago)"],
+        ["latest", STATS.latest[0]],
+      ];
+      for (const [label, value] of rows) line([[label, true], value], "term-cols term-kv");
+    },
+    random() {
+      const others = NOTES.filter((note) => note[2] !== location.pathname);
+      const pool = others.length ? others : NOTES;
+      const [, title, url] = pool[Math.floor(Math.random() * pool.length)];
+      line([["opening ", true], title]);
+      location.href = url;
+    },
+    // hidden, like home
+    sudo() {
+      line("nice try.");
+    },
+    hello() {
+      line("hello.");
+      line([["thanks for finding the terminal.", true]]);
     },
     ls() {
       showList(
@@ -495,14 +550,54 @@
 
   function execute(raw) {
     leavePicker();
-    const command = raw.trim().toLowerCase();
+    const [command, ...args] = raw.trim().toLowerCase().split(/\s+/);
     echo(raw.trim());
     if (!command) return;
 
-    if (actions[command]) return actions[command]();
+    if (Object.hasOwn(actions, command)) return actions[command](args);
 
-    line("command not found: " + command.split(/\s+/)[0]);
+    line("command not found: " + command);
     line([["try help", true]]);
+  }
+
+  /* ---- pace: a race time and what it predicts --------------------------- */
+
+  const RACES = [
+    ["5k", 5],
+    ["10k", 10],
+    ["half", 21.0975],
+    ["marathon", 42.195],
+  ];
+
+  // "25:00" or "1:55:17" to seconds; NaN if it can't be read
+  function seconds(text) {
+    if (!/^\d{1,2}(:\d{2}){1,2}$/.test(text || "")) return NaN;
+    const parts = text.split(":").map(Number);
+    if (parts.slice(1).some((part) => part > 59)) return NaN;
+    return parts.reduce((total, part) => total * 60 + part, 0);
+  }
+
+  function duration(total) {
+    total = Math.round(total);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = String(total % 60).padStart(2, "0");
+    return h ? h + ":" + String(m).padStart(2, "0") + ":" + s : m + ":" + s;
+  }
+
+  function pace([time, distance = "5k"]) {
+    const given = RACES.find(([name]) => name === distance);
+    const total = seconds(time);
+    if (!given || !total) {
+      return line([["try pace 25:00, or pace 52:00 10k", true]]);
+    }
+
+    for (const [name, km] of RACES) {
+      // Riegel: T2 = T1 × (D2 / D1)^1.06
+      const predicted = total * Math.pow(km / given[1], 1.06);
+      // the distance that was given keeps its label in text colour
+      line([[name, name !== given[0]], duration(predicted), [duration(predicted / km) + " /km", true]], "term-pace");
+    }
   }
 
   /* ---- run: a 5k in splits --------------------------------------------- */
