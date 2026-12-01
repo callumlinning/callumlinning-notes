@@ -94,13 +94,36 @@ A handful, all lower case. Anything else prints
 | --- | --- |
 | `help` | The list of commands, name in text colour, one-line description in muted |
 | `run` | Runs a 5K in the console (below) |
-| `ls` | The notes, newest first: date in muted, then the title. Plain text, not links |
+| `ls` | The notes, newest first: date in muted, then the title. The list can be moved through and opened (below) |
 | `whoami` | `Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.` |
 | `colophon` | How the site is made: an intro line, then type, colour and build as label/value rows (label in muted), then a line on scripts. This replaced the old `/colophon/` page, so it is the only place this lives |
 | `clear` | Empties the output |
 | `exit` | Closes the terminal |
 
-Up/down arrows step through this session's history. Tab completes a command
+Up/down arrows step through this session's history, except straight after
+`ls` (below).
+
+### Opening a note from `ls`
+
+- Straight after `ls`, while the prompt is empty, up and down move through
+  the list instead of the history. Nothing is highlighted until the first
+  press: down starts at the newest note, up at the oldest. The selection stops
+  at the ends rather than wrapping.
+- The highlighted row gets the `var(--hover)` background with a 4px radius,
+  the same grey as a note on the home page under the pointer. No marker,
+  arrow or colour change.
+- Enter opens the highlighted note in the same tab.
+- Clicking or tapping a row opens it too (the only way on phones). On a fine
+  pointer, rows show the same hover background.
+- Typing anything, Esc, or running another command leaves the list, and the
+  arrows go back to the history. With a row highlighted, the first Esc only
+  leaves the list; the next one closes the terminal.
+- Accessibility: the list is `role="listbox"` with each note a
+  `role="option"`. While the list is active the input is `role="combobox"`
+  with `aria-controls` pointing at the list and `aria-activedescendant` at
+  the highlighted row, so screen readers announce each note as it is
+  reached.
+- The highlighted row is scrolled into view if the output has scrolled. Tab completes a command
 name if there is one match. History is not saved anywhere.
 
 ## `run`
@@ -155,7 +178,7 @@ Rules:
 
 ## Out of scope
 
-Real navigation from the terminal (`cd`, `open`), themes, a dark mode, sound,
+Navigation beyond opening a note from `ls` (no `cd` or `open`), themes, a dark mode, sound,
 and anything that would make the terminal a way to use the site.
 
 ## Done when
@@ -170,4 +193,7 @@ and anything that would make the terminal a way to use the site.
 - `run` shows five splits and a filling bar over about 6 seconds, the numbers
   change each time and always add up, and reduced motion prints the result
   straight away.
+- After `ls`, the arrows move the highlight through the notes, Enter opens
+  the highlighted one, a click or tap opens any row, and after typing or Esc
+  the arrows step through the history again.
 - With JavaScript disabled the site looks and works exactly as it does today.

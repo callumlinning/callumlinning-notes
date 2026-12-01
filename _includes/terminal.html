@@ -98,6 +98,26 @@
     --cols: 104px;
   }
 
+  /* ls rows: pulled out by their padding so the text stays on the column */
+  .term-note {
+    margin: 0 -6px;
+    padding: 0 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+
+  .term-note.is-active,
+  .term-note:active {
+    background: var(--hover);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .term-note:hover {
+      background: var(--hover);
+    }
+  }
+
   .term-splits {
     display: grid;
     grid-template-columns: 64px 64px minmax(0, 1fr);
@@ -257,7 +277,7 @@
 <script>
 (() => {
   const NOTES = [
-    {% for post in site.posts %}[{{ post.date | date: "%d %b" | jsonify }}, {{ post.title | jsonify }}]{% unless forloop.last %},{% endunless %}
+    {% for post in site.posts %}[{{ post.date | date: "%d %b" | jsonify }}, {{ post.title | jsonify }}, {{ post.url | relative_url | jsonify }}]{% unless forloop.last %},{% endunless %}
     {% endfor %}
   ];
 
@@ -308,6 +328,8 @@
   let history = [];
   let historyAt = 0;
   let run = null;
+  let picker = null; // the ls list while the arrows are moving through it
+  let listCount = 0;
 
   /* ---- output ---------------------------------------------------------- */
 
@@ -338,7 +360,28 @@
       for (const [name, about] of COMMANDS) line([name, [about, true]], "term-cols");
     },
     ls() {
-      for (const [date, title] of NOTES) line([[date, true], title], "term-cols");
+      const list = document.createElement("div");
+      list.id = "term-notes-" + ++listCount;
+      list.setAttribute("role", "listbox");
+      list.setAttribute("aria-label", "Notes");
+
+      const rows = NOTES.map(([date, title, url], i) => {
+        const row = document.createElement("div");
+        row.id = list.id + "-" + i;
+        row.className = "term-cols term-note";
+        row.setAttribute("role", "option");
+        row.setAttribute("aria-selected", "false");
+        row.innerHTML = '<span class="term-m"></span><span></span>';
+        row.children[0].textContent = date;
+        row.children[1].textContent = title;
+        row.addEventListener("click", () => (location.href = url));
+        list.appendChild(row);
+        return row;
+      });
+
+      out.appendChild(list);
+      out.scrollTop = out.scrollHeight;
+      picker = { list, rows, urls: NOTES.map((note) => note[2]), index: -1 };
     },
     whoami() {
       line("Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.");
@@ -373,7 +416,37 @@
     },
   };
 
+  /* ---- moving through the ls list -------------------------------------- */
+
+  function pick(index) {
+    if (!picker) return;
+    picker.rows[picker.index]?.classList.remove("is-active");
+    picker.rows[picker.index]?.setAttribute("aria-selected", "false");
+
+    picker.index = index;
+    const row = picker.rows[index];
+    row.classList.add("is-active");
+    row.setAttribute("aria-selected", "true");
+    row.scrollIntoView({ block: "nearest" });
+
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-expanded", "true");
+    input.setAttribute("aria-controls", picker.list.id);
+    input.setAttribute("aria-activedescendant", row.id);
+  }
+
+  function leavePicker() {
+    if (!picker) return;
+    picker.rows[picker.index]?.classList.remove("is-active");
+    picker.rows[picker.index]?.setAttribute("aria-selected", "false");
+    picker = null;
+    for (const name of ["role", "aria-expanded", "aria-controls", "aria-activedescendant"]) {
+      input.removeAttribute(name);
+    }
+  }
+
   function execute(raw) {
+    leavePicker();
     const command = raw.trim().toLowerCase();
     echo(raw.trim());
     if (!command) return;
@@ -475,6 +548,7 @@
     if (!isOpen) return;
     isOpen = false;
     stopRun();
+    leavePicker();
 
     term.classList.remove("is-open");
     // stay rendered until the close transition is done; a reopen before then
@@ -514,6 +588,12 @@
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+
+    if (picker && picker.index >= 0 && !input.value) {
+      location.href = picker.urls[picker.index];
+      return;
+    }
+
     const value = input.value;
     input.value = "";
     if (value.trim()) history.push(value.trim());
@@ -522,6 +602,14 @@
   });
 
   input.addEventListener("keydown", (event) => {
+    if (picker && !input.value && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+      event.preventDefault();
+      const last = picker.rows.length - 1;
+      const down = event.key === "ArrowDown";
+      if (picker.index < 0) return pick(down ? 0 : last);
+      return pick(Math.max(0, Math.min(last, picker.index + (down ? 1 : -1))));
+    }
+
     if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       if (!history.length) return;
       event.preventDefault();
@@ -541,11 +629,16 @@
     }
   });
 
+  // typing anything leaves the list, so the arrows go back to the history
+  input.addEventListener("input", leavePicker);
+
   closeButton.addEventListener("click", close);
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && isOpen) {
       event.preventDefault();
+      // with a note highlighted, the first Esc only leaves the list
+      if (picker && picker.index >= 0) return leavePicker();
       return close();
     }
 
