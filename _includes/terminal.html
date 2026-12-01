@@ -604,6 +604,23 @@
       line([["opening ", true], note.title]);
       location.href = note.url;
     },
+    latest() {
+      const note = NOTES[0]; // newest first, as ls lists them
+      line([["opening ", true], note.title]);
+      location.href = note.url;
+    },
+    async share() {
+      // the page's own address, without any ?query or #section
+      const link = location.origin + location.pathname;
+      try {
+        await navigator.clipboard.writeText(link);
+        line([["copied ", true], link]);
+      } catch (e) {
+        // no clipboard access (an old browser, or permission refused):
+        // print it so it can be copied by hand
+        line(link);
+      }
+    },
     home() {
       location.href = {{ '/' | relative_url | jsonify }};
     },
