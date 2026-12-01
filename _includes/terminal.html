@@ -334,6 +334,18 @@
     touch-action: manipulation;
   }
 
+  /* touch screens: while the terminal is open the page behind it stays
+     put. Drags anywhere but the output do nothing (pinch-zoom still
+     works); the output keeps its own up-and-down scroll, since it is its
+     own scroll container with touch-action: pan-y */
+  html.term-locked {
+    overflow: hidden;
+  }
+
+  html.term-locked body {
+    touch-action: pinch-zoom;
+  }
+
   /* theme: the whole page crossfades from one theme to the other. The
      browser snapshots the page before and after, so no element needs its
      own colour transition */
@@ -813,6 +825,7 @@
     hint();
 
     term.hidden = false;
+    if (touch.matches) document.documentElement.classList.add("term-locked");
     fitToKeyboard();
     // the closed styles have to be painted once before .is-open, or there is
     // nothing to transition from
@@ -829,6 +842,7 @@
     leavePicker();
 
     term.classList.remove("is-open");
+    document.documentElement.classList.remove("term-locked");
     openButton?.setAttribute("aria-expanded", "false");
     // stay rendered until the close transition is done; a reopen before then
     // just reverses it

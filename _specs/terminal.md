@@ -27,6 +27,10 @@ LinkedIn.
 - **Phones:** there is no keyboard shortcut, so the footer button is the way
   in. Tapping the `h1` (your name) five times within two seconds also opens
   it, as a hidden extra; nothing about the heading changes.
+- **Scroll lock on touch screens:** while the terminal is open, the page
+  behind it doesn't scroll or pan; only the terminal's output scrolls, up
+  and down. Pinch-zoom still works. Closing it unlocks the page where it
+  was. With a mouse the page scrolls as normal behind the panel.
 
 ### The footer button
 
