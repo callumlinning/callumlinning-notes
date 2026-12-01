@@ -112,6 +112,11 @@
     column-gap: 16px;
   }
 
+  /* certs: the issuer sits under the name, muted */
+  .term-sub {
+    display: block;
+  }
+
   /* list rows: pulled out by their padding so the text stays on the column */
   .term-option {
     margin: 0 -6px;
@@ -350,6 +355,19 @@
     {% endfor %}
   ];
 
+  // from _data/certifications.csv (LinkedIn's export, trimmed to three
+  // columns), newest first. Certs from the same month keep the file's
+  // later-first order
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const earned = (date) => {
+    const [month, year] = date.split(" ");
+    return Number(year) * 12 + MONTHS.indexOf(month);
+  };
+  const CERTS = [
+    {% for cert in site.data.certifications %}{ name: {{ cert["Name"] | jsonify }}, issuer: {{ cert["Authority"] | jsonify }}, date: {{ cert["Started On"] | jsonify }} },
+    {% endfor %}
+  ].reverse().sort((a, b) => earned(b.date) - earned(a.date));
+
   // the help list, in order. A command in `actions` but not here is hidden:
   // it works, but help doesn't list it and Tab doesn't complete it.
   const HELP = [
@@ -358,6 +376,7 @@
     ["stats", "numbers about the notes"],
     ["theme", "switch between light and dark"],
     ["whoami", "who runs this site"],
+    ["certs", "my certifications, newest first"],
     ["colophon", "how this site is made"],
     ["clear", "clear the screen"],
     ["exit", "close the terminal"],
@@ -491,14 +510,20 @@
     whoami() {
       line("Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.");
     },
-    colophon() {
-      // it is taller than the panel, so start reading from the command
-      // rather than landing on the last line
-      const command = out.lastElementChild;
-      requestAnimationFrame(() => {
-        out.scrollTop = command.offsetTop - out.offsetTop;
-      });
+    certs() {
+      readFromCommand();
+      CERTS.forEach((cert, i) => {
+        const name = fill(document.createElement("span"), [cert.name]);
+        const issuer = fill(document.createElement("span"), [[cert.issuer, true]]);
+        issuer.className = "term-sub";
+        name.append(issuer);
 
+        const row = line([], "term-cols term-notes" + (i ? " term-gap" : ""));
+        row.append(name, fill(document.createElement("span"), [[cert.date, true]]));
+      });
+    },
+    colophon() {
+      readFromCommand();
       for (const [heading, body] of COLOPHON) {
         if (heading) line(heading, "term-gap");
         if (typeof body === "string") line(body);
@@ -553,6 +578,15 @@
     } catch (e) {
       // storage blocked: the theme still changes, just for this page
     }
+  }
+
+  // for output taller than the panel: once it's printed, scroll back so
+  // reading starts at the command rather than landing on the last line
+  function readFromCommand() {
+    const command = out.lastElementChild;
+    requestAnimationFrame(() => {
+      out.scrollTop = command.offsetTop - out.offsetTop;
+    });
   }
 
   // run a command as if it had been typed at the prompt
