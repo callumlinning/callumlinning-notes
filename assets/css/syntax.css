@@ -1,116 +1,102 @@
+/* code highlighting: GitHub's light colours, and GitHub's dark colours when
+   the site is in its dark theme */
+:root {
+  --syntax-keyword: #cf222e;
+  --syntax-type: #953800;
+  --syntax-tag: #116329;
+  --syntax-constant: #0550ae;
+  --syntax-string: #0a3069;
+  --syntax-function: #8250df;
+  --syntax-comment: #6e7781;
+  --syntax-deleted: #82071e;
+  --syntax-deleted-bg: #ffebe9;
+  --syntax-inserted: #116329;
+  --syntax-inserted-bg: #dafbe1;
+  --syntax-error: #f6f8fa;
+  --syntax-error-bg: #82071e;
+}
+
+:root[data-theme="dark"] {
+  --syntax-keyword: #ff7b72;
+  --syntax-type: #ffa657;
+  --syntax-tag: #7ee787;
+  --syntax-constant: #79c0ff;
+  --syntax-string: #a5d6ff;
+  --syntax-function: #d2a8ff;
+  --syntax-comment: #8b949e;
+  --syntax-deleted: #ffdcd7;
+  --syntax-deleted-bg: #67060c;
+  --syntax-inserted: #aff5b4;
+  --syntax-inserted-bg: #033a16;
+  --syntax-error: #f0f6fc;
+  --syntax-error-bg: #8e1519;
+}
+
 .highlight table td { padding: 5px; }
 .highlight table pre { margin: 0; }
 .highlight, .highlight .w {
-  color: #24292f;
-  background-color: #f6f8fa;
+  color: var(--code-text);
+}
+.highlight .w {
+  background-color: transparent;
 }
 .highlight .k, .highlight .kd, .highlight .kn, .highlight .kp, .highlight .kr, .highlight .kt, .highlight .kv {
-  color: #cf222e;
+  color: var(--syntax-keyword);
 }
 .highlight .gr {
-  color: #f6f8fa;
+  color: var(--syntax-error);
 }
 .highlight .gd {
-  color: #82071e;
-  background-color: #ffebe9;
+  color: var(--syntax-deleted);
+  background-color: var(--syntax-deleted-bg);
 }
-.highlight .nb {
-  color: #953800;
+.highlight .nb, .highlight .nc, .highlight .no, .highlight .nn {
+  color: var(--syntax-type);
 }
-.highlight .nc {
-  color: #953800;
-}
-.highlight .no {
-  color: #953800;
-}
-.highlight .nn {
-  color: #953800;
-}
-.highlight .sr {
-  color: #116329;
-}
-.highlight .na {
-  color: #116329;
-}
-.highlight .nt {
-  color: #116329;
+.highlight .sr, .highlight .na, .highlight .nt {
+  color: var(--syntax-tag);
 }
 .highlight .gi {
-  color: #116329;
-  background-color: #dafbe1;
+  color: var(--syntax-inserted);
+  background-color: var(--syntax-inserted-bg);
 }
 .highlight .ges {
   font-weight: bold;
   font-style: italic;
 }
-.highlight .kc {
-  color: #0550ae;
-}
-.highlight .l, .highlight .ld, .highlight .m, .highlight .mb, .highlight .mf, .highlight .mh, .highlight .mi, .highlight .il, .highlight .mo, .highlight .mx {
-  color: #0550ae;
-}
-.highlight .sb {
-  color: #0550ae;
-}
-.highlight .bp {
-  color: #0550ae;
-}
-.highlight .ne {
-  color: #0550ae;
-}
-.highlight .nl {
-  color: #0550ae;
-}
-.highlight .py {
-  color: #0550ae;
-}
-.highlight .nv, .highlight .vc, .highlight .vg, .highlight .vi, .highlight .vm {
-  color: #0550ae;
-}
+.highlight .kc,
+.highlight .l, .highlight .ld, .highlight .m, .highlight .mb, .highlight .mf, .highlight .mh, .highlight .mi, .highlight .il, .highlight .mo, .highlight .mx,
+.highlight .sb, .highlight .bp, .highlight .ne, .highlight .nl, .highlight .py,
+.highlight .nv, .highlight .vc, .highlight .vg, .highlight .vi, .highlight .vm,
 .highlight .o, .highlight .ow {
-  color: #0550ae;
+  color: var(--syntax-constant);
 }
-.highlight .gh {
-  color: #0550ae;
-  font-weight: bold;
-}
-.highlight .gu {
-  color: #0550ae;
+.highlight .gh, .highlight .gu {
+  color: var(--syntax-constant);
   font-weight: bold;
 }
 .highlight .s, .highlight .sa, .highlight .sc, .highlight .dl, .highlight .sd, .highlight .s2, .highlight .se, .highlight .sh, .highlight .sx, .highlight .s1, .highlight .ss {
-  color: #0a3069;
+  color: var(--syntax-string);
 }
-.highlight .nd {
-  color: #8250df;
-}
-.highlight .nf, .highlight .fm {
-  color: #8250df;
+.highlight .nd, .highlight .nf, .highlight .fm {
+  color: var(--syntax-function);
 }
 .highlight .err {
-  color: #f6f8fa;
-  background-color: #82071e;
+  color: var(--syntax-error);
+  background-color: var(--syntax-error-bg);
 }
-.highlight .c, .highlight .ch, .highlight .cd, .highlight .cm, .highlight .cp, .highlight .cpf, .highlight .c1, .highlight .cs {
-  color: #6e7781;
+.highlight .c, .highlight .ch, .highlight .cd, .highlight .cm, .highlight .cp, .highlight .cpf, .highlight .c1, .highlight .cs,
+.highlight .gl, .highlight .gt {
+  color: var(--syntax-comment);
 }
-.highlight .gl {
-  color: #6e7781;
-}
-.highlight .gt {
-  color: #6e7781;
-}
-.highlight .ni {
-  color: #24292f;
-}
-.highlight .si {
-  color: #24292f;
+.highlight .ni, .highlight .si {
+  color: var(--code-text);
 }
 .highlight .ge {
-  color: #24292f;
+  color: var(--code-text);
   font-style: italic;
 }
 .highlight .gs {
-  color: #24292f;
+  color: var(--code-text);
   font-weight: bold;
 }

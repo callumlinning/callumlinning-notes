@@ -35,7 +35,8 @@ From daily load, calruns works out Coggan's standard fitness and fatigue numbers
 .fig.snap .row{grid-template-columns:10rem minmax(0,1fr)}
 .fig.snap .side{text-align:left}
 .fig.snap .row:last-child{border-bottom:0}
-.pcal{--ground:#f5f3ee;--surface:#fff;--raised:#f4f1eb;--border:#dbd6cc;--hover-line:#c4bdb1;--text:#1c1b19;--text-2:#46423c;--muted:#66615a;--gold-hover:#6f4f19;margin:32px 0;font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--text);line-height:1.4}
+.pcal{--ground:#f5f3ee;--surface:#fff;--raised:#f4f1eb;--border:#dbd6cc;--hover-line:#c4bdb1;--text:#1c1b19;--text-2:#46423c;--muted:#66615a;--gold-hover:#6f4f19;--gold:#b8924f;--gold-glow:rgba(201,169,110,.18);--gold-link:#8a6a2f;--gold-bg:#f8f1e1;--gold-line:#e0c99c;--dashed:#bdb6aa;--steel:#4c7ca5;--sage:#34784f;--rose:#ad5757;--copper:#9f5820;--good-text:#2e7350;--good-bg:#e6f2eb;--good-line:#b7dbc6;--copper-bg:#fbf0e4;--recent:rgba(102,97,90,.5);margin:32px 0;font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--text);line-height:1.4}
+[data-theme="dark"] .pcal{--ground:#0b0b0c;--surface:#17171a;--raised:#1f1f23;--border:#2a2a2e;--hover-line:#4a4842;--text:#f2efea;--text-2:#cfcac1;--muted:#a09c94;--gold-hover:#e3cc9a;--gold:#c9a96e;--gold-glow:rgba(201,169,110,.18);--gold-link:#d4b880;--gold-bg:#1e1a13;--gold-line:#5a4a2e;--dashed:#4a4842;--steel:#7fa7c9;--sage:#8fb3a0;--rose:#c98a8a;--copper:#d4925e;--good-text:#9fc4b0;--good-bg:#18241e;--good-line:#2c4236;--copper-bg:#201c14;--recent:rgba(160,156,148,.5)}
 .pcal .frame{padding:24px;background:var(--ground);border:1px solid var(--border);border-radius:20px}
 .pcal .card{background:var(--surface);border-radius:20px;padding:28px}
 .pcal .head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--border)}
@@ -56,8 +57,8 @@ From daily load, calruns works out Coggan's standard fitness and fatigue numbers
 .pchg .entry{position:relative;padding:0 0 16px 28px;margin:0}
 .pchg .entry.last{padding-bottom:0}
 .pchg .line{position:absolute;left:5px;top:32px;bottom:0;width:1px;background:var(--border)}
-.pchg .dot{position:absolute;left:0;top:21px;width:11px;height:11px;box-sizing:border-box;border-radius:50%;border:2px solid #bdb6aa;background:var(--surface)}
-.pchg .dot.latest{border:0;background:#b8924f;box-shadow:0 0 0 4px rgba(201,169,110,.18)}
+.pchg .dot{position:absolute;left:0;top:21px;width:11px;height:11px;box-sizing:border-box;border-radius:50%;border:2px solid var(--dashed);background:var(--surface)}
+.pchg .dot.latest{border:0;background:var(--gold);box-shadow:0 0 0 4px var(--gold-glow)}
 .pchg .chg{padding:16px 18px;border-radius:12px;border:1px solid var(--border)}
 .pchg .chg-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px}
 .pchg .body{min-width:0;flex:1 1 280px}
@@ -65,30 +66,30 @@ From daily load, calruns works out Coggan's standard fitness and fatigue numbers
 .pchg .sum{margin-top:2px;font-size:13px;line-height:1.5;color:var(--text-2)}
 .pchg .why{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:8px;font-size:12px;line-height:1.5;color:var(--text-2)}
 .pchg .why-label{display:inline-flex;align-items:center;height:18px;padding:0 7px;border:1px solid var(--border);border-radius:6px;font-weight:500;color:var(--muted)}
-.pchg .link{color:#8a6a2f;font-weight:600}
+.pchg .link{color:var(--gold-link);font-weight:600}
 .pchg .meta{flex:none;margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap}
-.pchg .wait{display:inline-flex;align-items:center;font-size:11px;font-weight:500;border-radius:999px;padding:2px 8px;color:var(--gold-hover);background:#f8f1e1;border:1px solid #e0c99c}
+.pchg .wait{display:inline-flex;align-items:center;font-size:11px;font-weight:500;border-radius:999px;padding:2px 8px;color:var(--gold-hover);background:var(--gold-bg);border:1px solid var(--gold-line)}
 .pchg .undo{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--border);font-size:12px;font-weight:500;color:var(--text)}
 .pchg .items{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .pchg .it{margin:0;padding:14px;border-radius:10px;background:var(--raised);font-size:13px;font-weight:500}
-.pchg .old{color:#ad5757}.pchg .ar{color:var(--muted)}.pchg .new{color:#34784f;font-weight:600}
+.pchg .old{color:var(--rose)}.pchg .ar{color:var(--muted)}.pchg .new{color:var(--sage);font-weight:600}
 @media (max-width:640px){.pchg .chg{padding:14px}.pchg .meta{margin-left:0}}
 .psig .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .psig .tile{background:var(--raised);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .psig .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .psig .name{font-size:12px;color:var(--muted);white-space:nowrap}
 .psig .pill{display:inline-flex;align-items:center;font-size:11px;font-weight:500;border-radius:999px;padding:4px 10px}
-.psig .pill.in{color:#2e7350;background:#e6f2eb}
-.psig .pill.out{color:#9f5820;background:#fbf0e4}
+.psig .pill.in{color:var(--good-text);background:var(--good-bg)}
+.psig .pill.out{color:var(--copper);background:var(--copper-bg)}
 .psig .val{font-family:Fraunces,Georgia,serif;font-size:34px;line-height:1;white-space:nowrap}
 .psig .unit{font-family:Inter,system-ui,sans-serif;font-size:15px;color:var(--muted);margin-left:6px}
 .psig .track{position:relative;height:8px;border-radius:4px;background:var(--border)}
-.psig .band{position:absolute;top:-2px;bottom:-2px;border-radius:5px;background:#e6f2eb;border:1px solid #b7dbc6}
+.psig .band{position:absolute;top:-2px;bottom:-2px;border-radius:5px;background:var(--good-bg);border:1px solid var(--good-line)}
 .psig .dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--raised);box-sizing:border-box}
 .psig .ticks{position:relative;height:16px;margin-top:8px;font-size:11px;color:var(--muted)}
 .psig .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .psig .lines{margin-top:auto;font-size:12px;line-height:1.5;color:var(--muted)}
-.psig .under{color:#9f5820}
+.psig .under{color:var(--copper)}
 @media (max-width:640px){.psig .tiles{grid-template-columns:minmax(0,1fr)}}
 .psim .verdict{display:block;margin-top:20px;font-family:Fraunces,Georgia,serif;font-size:24px;font-weight:400;line-height:1.2}
 .psim .tbl{display:flex;flex-direction:column;margin-top:20px}
@@ -97,7 +98,7 @@ From daily load, calruns works out Coggan's standard fitness and fatigue numbers
 .psim .tr strong{color:var(--text);font-weight:500;font-size:16px}
 .psim .tr small{color:var(--muted);font-size:11px;font-weight:400}
 .psim .th{border-top:0;padding-top:0;font-size:12px;color:var(--muted)}
-.psim .diff{font-size:13px}.psim .good{color:#34784f}.psim .bad{color:#ad5757}
+.psim .diff{font-size:13px}.psim .good{color:var(--sage)}.psim .bad{color:var(--rose)}
 @media (max-width:640px){.psim .tr{gap:8px}.psim .tr strong{font-size:14px}}
 .pfit .chart{display:flex;gap:8px;margin-top:20px}
 .pfit .yl{position:relative;width:28px;height:220px;flex:none;font-size:11px;color:var(--muted)}
@@ -106,15 +107,15 @@ From daily load, calruns works out Coggan's standard fitness and fatigue numbers
 .pfit svg{display:block;width:100%;height:220px;overflow:visible}
 .pfit .grid line{stroke:var(--border);stroke-width:1;vector-effect:non-scaling-stroke}
 .pfit polyline{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
-.pfit .fit{stroke:#4c7ca5;stroke-width:2}
-.pfit .recent{stroke:rgba(102,97,90,.5);stroke-width:1.25}
+.pfit .fit{stroke:var(--steel);stroke-width:2}
+.pfit .recent{stroke:var(--recent);stroke-width:1.25}
 .pfit .xl{position:relative;height:16px;margin-top:8px;font-size:11px;color:var(--muted)}
 .pfit .xl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .pfit .xl span:first-child{transform:none}.pfit .xl span:last-child{transform:translateX(-100%)}
 .pfit .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-size:12px;color:var(--muted)}
 .pfit .legend span{display:inline-flex;align-items:center;gap:8px}
 .pfit .legend i{display:block;width:18px;height:2.5px;border-radius:2px}
-.pfit .lf{background:#4c7ca5}.pfit .lr{background:rgba(102,97,90,.5)}
+.pfit .lf{background:var(--steel)}.pfit .lr{background:var(--recent)}
 @media (max-width:640px){.pfit .yl,.pfit svg{height:160px}.pfit .xl span:nth-child(even){display:none}}
 @media (max-width:520px){.fig.snap .row{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -274,19 +275,19 @@ The recovery page shows whether my numbers this morning are inside my normal ran
     <div class="tile">
       <div class="top"><span class="name">HRV</span><span class="pill in">Inside</span></div>
       <div class="val">52<span class="unit">ms</span></div>
-      <div><div class="track"><span class="band" style="left:30%;width:53.33%"></span><span class="dot" style="left:53.33%;background:#34784f"></span></div><div class="ticks"><span style="left:30%">45</span><span style="left:83.33%">61</span></div></div>
+      <div><div class="track"><span class="band" style="left:30%;width:53.33%"></span><span class="dot" style="left:53.33%;background:var(--sage)"></span></div><div class="ticks"><span style="left:30%">45</span><span style="left:83.33%">61</span></div></div>
       <div class="lines">Balanced range 45&#8288;–&#8288;61&nbsp;ms</div>
     </div>
     <div class="tile">
       <div class="top"><span class="name">Sleep</span><span class="pill out">Short</span></div>
       <div class="val">6h 41m</div>
-      <div><div class="track"><span class="band" style="left:50%;width:42.86%"></span><span class="dot" style="left:47.14%;background:#9f5820"></span></div></div>
+      <div><div class="track"><span class="band" style="left:50%;width:42.86%"></span><span class="dot" style="left:47.14%;background:var(--copper)"></span></div></div>
       <div class="lines"><span class="under">−1h 24m</span> on your <span style="white-space:nowrap">8h 05m need</span></div>
     </div>
     <div class="tile">
       <div class="top"><span class="name">Resting HR</span><span class="pill in">Inside</span></div>
       <div class="val">49<span class="unit">bpm</span></div>
-      <div><div class="track"><span class="band" style="left:18.75%;width:40.63%"></span><span class="dot" style="left:50%;background:#34784f"></span></div></div>
+      <div><div class="track"><span class="band" style="left:18.75%;width:40.63%"></span><span class="dot" style="left:50%;background:var(--sage)"></span></div></div>
       <div class="lines">+1 bpm on your normal of 48</div>
     </div>
   </div></div></div>

@@ -3,9 +3,9 @@
      command: _specs/terminal.md -->
 <style>
   .term {
-    /* the page's --hover is made for the off-white page and all but
-       disappears on this white panel, so highlights here are a step darker */
-    --term-hover: #ebebe9;
+    /* the page's --hover is made for the page background and all but
+       disappears on this panel, so highlights here are a step stronger */
+    --term-hover: var(--hover-strong);
 
     position: fixed;
     left: 0;
@@ -16,10 +16,10 @@
     max-width: calc(100% - 16px);
     height: 280px;
     margin: 0 auto;
-    background: #ffffff;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 10px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--panel-shadow);
     color: var(--text);
     font-family: var(--mono);
     font-size: 13px;
@@ -144,7 +144,7 @@
     padding: 0 5px;
     border: 1px solid var(--border);
     border-radius: 4px;
-    background: #fafafa;
+    background: var(--background);
     color: var(--text);
     font: inherit;
     cursor: pointer;
@@ -198,7 +198,7 @@
   }
 
   .term-bar-left {
-    color: #d6d6d3;
+    color: var(--rule-strong);
   }
 
   .term-m {
@@ -357,6 +357,7 @@
     ["ls", "list the notes"],
     ["random", "open a random note"],
     ["stats", "numbers about the notes"],
+    ["theme", "switch between light and dark"],
     ["whoami", "who runs this site"],
     ["colophon", "how this site is made"],
     ["clear", "clear the screen"],
@@ -490,6 +491,11 @@
       labelled("first", STATS.first);
       labelled("latest", STATS.latest);
     },
+    theme() {
+      const dark = document.documentElement.dataset.theme !== "dark";
+      setTheme(dark);
+      line(dark ? "dark" : "light");
+    },
     whoami() {
       line("Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.");
     },
@@ -533,6 +539,22 @@
       line([["thanks for finding the terminal.", true]]);
     },
   };
+
+  // dark sets data-theme on <html>, which swaps the colour tokens; the head
+  // script in default.html reads the saved choice on the next page load
+  function setTheme(dark) {
+    const root = document.documentElement;
+    if (dark) root.dataset.theme = "dark";
+    else delete root.dataset.theme;
+    document.querySelector('meta[name="theme-color"]').content = dark ? "#0b0b0c" : "#fafafa";
+    document.querySelector('meta[name="color-scheme"]').content = dark ? "dark" : "light";
+    try {
+      if (dark) localStorage.setItem("theme", "dark");
+      else localStorage.removeItem("theme");
+    } catch (e) {
+      // storage blocked: the theme still changes, just for this page
+    }
+  }
 
   // run a command as if it had been typed at the prompt
   function runCommand(raw) {

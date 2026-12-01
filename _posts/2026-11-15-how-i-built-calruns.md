@@ -46,6 +46,9 @@ calruns runs entirely on my device. It's a single [Python](https://www.python.or
 .fig.tree .line b{font-weight:400;color:var(--text)}
 .fig.tree .line span.d{color:var(--muted);font-size:.85rem;grid-column:1}
 @media (max-width:520px){.fig.snap .row{grid-template-columns:minmax(0,1fr)}.fig.tree .line span.d{grid-column:1 / -1}.fig.tree .pill{grid-row:1}.fig.tree .line{grid-template-columns:minmax(0,1fr) auto}.fig.files .row{grid-template-columns:2rem minmax(0,1fr)}.fig.files .side{grid-column:2}}
+[data-theme="dark"] .fig.bars .bar{background:var(--hover-strong)}
+[data-theme="dark"] .fig.bars .bar i{background:#6f6b64}
+[data-theme="dark"] .fig.tree .pill{background:var(--hover)}
 </style>
 
 <div class="fig tree" role="figure" aria-label="The parts of calruns, nested: the browser talks to the app on localhost; the app contains sync, metrics, the plan engine, the coach, backups and storage; sync reads from Garmin and the coach uses Ollama on the laptop">

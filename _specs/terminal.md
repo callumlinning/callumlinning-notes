@@ -147,6 +147,7 @@ A handful, all lower case. Anything else prints
 | `exit` | Closes the terminal |
 | `pace <time> [distance]` | Works out the pace for a race time and predicts the other distances (below). Hidden: not in `help` and not offered by Tab completion |
 | `stats` | Numbers about the notes as label/value rows: how many notes, total words, roughly how long they take to read (`≈ 15 minutes for all of them`, at 230 words a minute), and the dates the first and latest notes went up. All counted when the site builds |
+| `theme` | Switches the site between light and dark and prints `dark` or `light`. Arguments are ignored. Spec: `_specs/dark-theme.md` |
 | `random` | Prints `opening <title>` and opens a random note, never the one you are on (unless it is the only note) |
 | `home` | Goes to the home page. Hidden: not in `help` and not offered by Tab completion |
 | `sudo …` | Any `sudo` command prints `nice try.` Hidden |
@@ -154,7 +155,7 @@ A handful, all lower case. Anything else prints
 
 Commands are matched on their first word, so `pace 25:00` runs `pace` with
 `25:00` as its argument. The `help` list, in order: `run`, `ls`, `random`,
-`stats`, `whoami`, `colophon`, `clear`, `exit`. The hidden commands are
+`stats`, `theme`, `whoami`, `colophon`, `clear`, `exit`. The hidden commands are
 `pace`, `home`, `sudo` and `hello`.
 
 ### `pace`
@@ -265,11 +266,12 @@ Rules:
   `showList(label, rows, choose)` for a list people can move through.
 - Until the first key press or click it does nothing except attach a
   `keydown` listener and `click` listeners on the `h1` and the footer button.
-- No analytics, no storage, no network requests.
+- No analytics and no network requests. The only storage is `theme`
+  remembering dark.
 
 ## Out of scope
 
-Navigation beyond opening a note from `ls` and `home` (no `cd` or `open`), themes, a dark mode, sound,
+Navigation beyond opening a note from `ls` and `home` (no `cd` or `open`), more themes than light and dark, sound,
 and anything that would make the terminal a way to use the site.
 
 ## Done when

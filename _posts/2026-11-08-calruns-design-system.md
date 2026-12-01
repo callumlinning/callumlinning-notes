@@ -24,6 +24,7 @@ With full control over the design, I probably spent too much time refining it. I
 
 <style>
 .crds{--ground:#f5f3ee;--surface:#ffffff;--raised:#f4f1eb;--border:#dbd6cc;--text:#1c1b19;--text-2:#46423c;--muted:#66615a;--gold:#b8924f;--gold-bg:#f8f1e1;--gold-hover:#6f4f19;--gold-btn:#8a6a2f;--on-gold-btn:#fdfbf7;--steel:#4c7ca5;--steel-deep:#c9d9e8;--steel-soft:#8fb0cc;--rose:#ad5757;--danger:#b24545;--sage:#34784f;--good-text:#2e7350;--good-bg:#e6f2eb;--copper:#9f5820;--copper-bg:#f7ebe0;--danger-bg:#f6e4e4;--ink:#3b3936;--on-ink:#faf8f4;--switch-off:#d6d0c5;--ai-line:#d3bf95;font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--text);background:var(--ground);border:1px solid var(--border);border-radius:20px;padding:28px;margin:24px 0;line-height:1.5}
+[data-theme="dark"] .crds{--ground:#0b0b0c;--surface:#17171a;--raised:#1f1f23;--border:#2a2a2e;--text:#f2efea;--text-2:#cfcac1;--muted:#a09c94;--gold:#c9a96e;--gold-bg:#1e1a13;--gold-hover:#e3cc9a;--gold-btn:#c9a96e;--on-gold-btn:#17140e;--steel:#7fa7c9;--steel-deep:#4d6f8c;--steel-soft:#a9c4db;--rose:#c98a8a;--danger:#d99a9a;--sage:#8fb3a0;--good-text:#9fc4b0;--good-bg:#18241e;--copper:#d4925e;--copper-bg:#201c14;--danger-bg:#241717;--ink:#f2efea;--on-ink:#0b0b0c;--switch-off:#3a3a40;--ai-line:#5a4a2e}
 .crds *{box-sizing:border-box}
 .crds .serif{font-family:Fraunces,Georgia,serif;font-weight:400}
 .crds .card{background:var(--surface);border-radius:20px;padding:24px}
@@ -71,7 +72,7 @@ I gave Claude a rough brief based on that, then refined the result, starting wit
 
 Dark graphite is the default. I added a light mode early on so I could switch between the two themes.
 
-The examples here are from light mode. Each swatch shows its light value on the left and dark value on the right. Every token has both. Small coloured text uses a separate text variant of its colour, not reduced opacity, so it passes contrast checks in both themes.
+The examples follow this site's theme. Each swatch shows its light value on the left and dark value on the right. Every token has both. Small coloured text uses a separate text variant of its colour, not reduced opacity, so it passes contrast checks in both themes.
 
 <div class="crds">
   <div class="label" style="margin-bottom:10px">surfaces and text</div>

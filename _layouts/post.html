@@ -5,7 +5,7 @@ layout: default
 <article class="post">
 
   <header class="post-header">
-    <a class="back-link" href="{{ '/' | relative_url }}">← Notes</a>
+    {% include back-button.html %}
 
     <h1>{{ page.title }}</h1>
 
@@ -13,21 +13,15 @@ layout: default
       <p class="post-intro">{{ page.description }}</p>
     {% endif %}
 
-    <time datetime="{{ page.date | date_to_xmlschema }}">
-      {{ page.date | date: "%-d %B %Y" }}
-    </time>
+    <div class="post-meta">
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>
+      {% if page.tags.size > 0 %}
+        <ul class="post-tags" aria-label="Tags">
+          {% for tag in page.tags %}<li class="post-tag">{{ tag | replace: "-", " " }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </div>
   </header>
-
-{% if page.tags.size > 0 %}
-  <div class="post-tags">
-    {% for tag in page.tags %}
-      <span class="post-tag">{{ tag | replace: "-", " " }}</span>
-      {% unless forloop.last %}
-        <span class="tag-separator" aria-hidden="true">·</span>
-      {% endunless %}
-    {% endfor %}
-  </div>
-{% endif %}
 
   <div class="post-content">
     {{ content }}
