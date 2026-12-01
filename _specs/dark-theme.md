@@ -12,7 +12,7 @@ once chosen it is remembered on that browser.
 | --- | --- |
 | `theme` | Switches between light and dark and prints the theme it is now on: `dark` or `light` |
 
-- Listed in `help` as `theme  switch between light and dark`, after `stats`.
+- Listed in `help` as `theme  switch themes`, after `stats`.
   Tab completes it.
 - The terminal stays open, so you see the page change behind it. The whole
   page crossfades to the new theme over 300ms (`ease`), using the browser's

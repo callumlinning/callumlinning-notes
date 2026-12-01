@@ -153,11 +153,13 @@ A handful, all lower case. Anything else prints
 | `home` | Goes to the home page. Hidden: not in `help` and not offered by Tab completion |
 | `sudo …` | Any `sudo` command prints `nice try.` Hidden |
 | `hello` | Prints `hello.` and a muted `thanks for finding the terminal.`, matching the hello in the browser console. Hidden |
+| `start`, `commands`, `menu`, `?` | Other words people try for help: each shows the `help` list, exactly as `help` does. Hidden |
 
 Commands are matched on their first word, so `pace 25:00` runs `pace` with
 `25:00` as its argument. The `help` list, in order: `run`, `ls`, `stats`,
 `theme`, `certs`, `colophon`, `clear`, `exit`. The hidden commands are
-`pace`, `whoami`, `random`, `home`, `sudo` and `hello`.
+`pace`, `whoami`, `random`, `home`, `sudo` and `hello`, plus `start`,
+`commands`, `menu` and `?`, which show the `help` list.
 
 ### `pace`
 

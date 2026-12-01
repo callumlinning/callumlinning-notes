@@ -383,7 +383,7 @@
     ["run", "go for a quick 5k"],
     ["ls", "list the notes"],
     ["stats", "numbers about the notes"],
-    ["theme", "switch between light and dark"],
+    ["theme", "switch themes"],
     ["certs", "my certifications"],
     ["colophon", "how this site is made"],
     ["clear", "clear the screen"],
@@ -577,6 +577,12 @@
       line("hello.");
       line([["thanks for finding the terminal.", true]]);
     },
+
+    // other words people try for help; they show the same list
+    start: () => actions.help(),
+    commands: () => actions.help(),
+    menu: () => actions.help(),
+    "?": () => actions.help(),
   };
 
   // dark sets data-theme on <html>, which swaps the colour tokens; the head
