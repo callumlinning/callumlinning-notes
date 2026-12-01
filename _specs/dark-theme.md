@@ -25,7 +25,7 @@ once chosen it is remembered on that browser.
 
 ## The footer button
 
-A third button in the home page footer, after the terminal and LinkedIn
+A button in the home page footer, between the terminal and LinkedIn
 buttons, does the same switch with the same crossfade. It's the same grey
 `.icon-button` square with a sun icon (a circle with eight short rays, 1.5px
 stroke like the `>_`). It is a toggle button: `aria-label="Dark theme"` and

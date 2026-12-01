@@ -5,7 +5,8 @@ hidden easter egg and is now part of the site, opened from a button in the
 home page footer as well as by its shortcut. Nothing on the site depends on
 it: every note is still on the home page, and the site works the same if it
 never loads. LinkedIn, which used to be a text link in the footer, is now a
-second footer button, and a third switches the theme (`_specs/dark-theme.md`).
+footer button too. The footer reads terminal, theme (`_specs/dark-theme.md`),
+LinkedIn.
 
 (`_specs/` starts with an underscore, so Jekyll leaves it out of the built site.)
 

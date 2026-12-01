@@ -51,7 +51,9 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 20px 23px 24px;
+    /* the top is the close button's band: the output starts 4px below the
+       button (8px + 32px), so text never scrolls up underneath it */
+    padding: 44px 23px 24px;
     box-sizing: border-box;
     opacity: 0;
     transform: translateY(4px);
@@ -305,6 +307,11 @@
       width: 44px;
       height: 44px;
       border-radius: 8px;
+    }
+
+    /* the bigger close button needs a deeper band: 4px + 44px + 4px */
+    .term-body {
+      padding-top: 52px;
     }
 
     .term-close svg {
