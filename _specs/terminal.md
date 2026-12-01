@@ -233,9 +233,10 @@ Everything happens inside the terminal; nothing is drawn on the page.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  3.40 km
 ```
 
-1. One progress bar line: 30 `━` characters. The covered part is in
-   `var(--text)`, the rest in `#d6d6d3` (the grey the blog's bar charts use),
-   followed by the distance in muted, to two decimals.
+1. One progress bar line: up to 30 `━` characters, fewer when the panel is
+   narrow (as many as fit beside `5.00 km`, never under 10), so it always
+   stays on one line. The covered part is in `var(--text)`, the rest in
+   `var(--rule-strong)`, followed by the distance in muted, to two decimals.
 2. Each kilometre takes 1.2s, so the whole run is 6s. The bar and distance
    update every 100ms.
 3. As each kilometre is passed, a split line appears above the bar: the

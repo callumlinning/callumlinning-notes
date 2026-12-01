@@ -79,6 +79,23 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* iPhone Safari draws the page under the status bar (time, wifi, battery).
+   A fixed strip of the page background covers that band so text scrolls
+   out of sight below it instead of behind the icons. Its height is the
+   status bar's safe area, so it is 0 everywhere else; the terminal (900)
+   and the image lightbox (1000) still sit above it */
+html::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 850;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--background);
+  pointer-events: none;
+}
+
 /* taps fire immediately instead of waiting out a possible double-tap */
 a,
 button {

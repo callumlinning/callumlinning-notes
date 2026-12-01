@@ -206,7 +206,8 @@
     grid-template-columns: 64px 64px minmax(0, 1fr);
   }
 
-  .term-bar {
+  /* the run's progress bar: never wraps; startRun sizes it to fit */
+  .term-out > .term-bar {
     display: flex;
     gap: 16px;
     white-space: pre;
@@ -759,7 +760,7 @@
   /* ---- run: a 5k in splits --------------------------------------------- */
 
   const KM_MS = 1200;
-  const BAR = 30;
+  const BAR_MAX = 30; // characters; fewer when the panel is narrow
 
   function startRun() {
     // whole seconds between 4:30 and 6:00 per km, so the totals always add up
@@ -771,6 +772,13 @@
     const [done, left] = bar.firstChild.children;
     const distance = bar.lastChild;
 
+    // as many bar characters as fit beside the widest distance, "5.00 km",
+    // so it stays on one line on a phone
+    done.textContent = "━";
+    distance.textContent = "5.00 km";
+    const room = bar.clientWidth - parseFloat(getComputedStyle(bar).columnGap) - distance.offsetWidth;
+    const cells = Math.max(10, Math.min(BAR_MAX, Math.floor(room / done.getBoundingClientRect().width)));
+
     let shown = 0;
     let total = 0;
 
@@ -780,9 +788,9 @@
         line([[shown + 1 + " km", true], duration(splits[shown]), [duration(total), true]], "term-splits", bar);
       }
 
-      const filled = Math.round((km / 5) * BAR);
+      const filled = Math.round((km / 5) * cells);
       done.textContent = "━".repeat(filled);
-      left.textContent = "━".repeat(BAR - filled);
+      left.textContent = "━".repeat(cells - filled);
       distance.textContent = km.toFixed(2) + " km";
       out.scrollTop = out.scrollHeight;
 
