@@ -1,0 +1,533 @@
+<!-- Terminal easter egg: press ` (or tap the page heading five times on a
+     phone). Nothing on the site depends on it. Spec: _specs/terminal.md -->
+<style>
+  .term {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    z-index: 900;
+    width: 680px;
+    max-width: calc(100% - 16px);
+    height: 280px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.6;
+
+    /* closed state; .is-open below is the open one */
+    transform-origin: 50% 100%;
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+    filter: blur(4px);
+    transition:
+      opacity 160ms cubic-bezier(0.4, 0, 1, 1),
+      transform 200ms cubic-bezier(0.4, 0, 1, 1),
+      filter 160ms cubic-bezier(0.4, 0, 1, 1);
+  }
+
+  .term.is-open {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition:
+      opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 460ms cubic-bezier(0.16, 1, 0.3, 1),
+      filter 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .term-body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 20px 23px 24px;
+    box-sizing: border-box;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 100ms ease-in, transform 100ms ease-in;
+  }
+
+  .term.is-open .term-body {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 240ms ease-out 90ms,
+      transform 380ms cubic-bezier(0.16, 1, 0.3, 1) 90ms;
+  }
+
+  .term-out {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    scrollbar-width: none;
+  }
+
+  .term-out::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* pushes the output to the bottom while there is little of it, without
+     the scrolling problems justify-content: flex-end has */
+  .term-out > :first-child {
+    margin-top: auto;
+  }
+
+  .term-out > div {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .term-gap {
+    margin-top: 8px;
+  }
+
+  .term-cols {
+    display: grid;
+    grid-template-columns: var(--cols, 72px) minmax(0, 1fr);
+  }
+
+  .term-splits {
+    display: grid;
+    grid-template-columns: 64px 64px minmax(0, 1fr);
+  }
+
+  .term-bar {
+    display: flex;
+    gap: 16px;
+    white-space: pre;
+  }
+
+  .term-bar-left {
+    color: #d6d6d3;
+  }
+
+  .term-m {
+    color: var(--muted);
+  }
+
+  .term-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0 0;
+  }
+
+  .term-input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    caret-color: var(--text);
+    font: inherit;
+  }
+
+  .term-vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .term-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .term-close:hover {
+      background: var(--hover);
+      color: var(--text);
+    }
+  }
+
+  .term-close:active {
+    background: var(--hover);
+    color: var(--text);
+  }
+
+  .term-close:focus-visible {
+    outline: 1px solid var(--muted);
+    outline-offset: 0;
+  }
+
+  /* the panel sits 8px in from the edges, so 15px + 1px border lines the
+     text up with main's 24px gutter */
+  @media (max-width: 720px) {
+    .term-body {
+      padding-right: 15px;
+      padding-left: 15px;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .term {
+      height: min(400px, calc(100dvh - 48px));
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .term-close {
+      top: 4px;
+      right: 4px;
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+    }
+
+    .term-close svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .term-cols {
+      --cols: 76px;
+    }
+  }
+
+  /* five quick taps on the heading open the terminal; stop them being read
+     as a double-tap zoom. Nothing visible changes. */
+  main h1 {
+    touch-action: manipulation;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .term,
+    .term.is-open,
+    .term-body,
+    .term.is-open .term-body {
+      transform: none;
+      filter: none;
+      transition: opacity 150ms linear;
+    }
+  }
+</style>
+
+<div class="term" id="term" role="dialog" aria-label="Terminal" aria-modal="false" hidden>
+  <button class="term-close" type="button" aria-label="Close terminal">
+    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round">
+      <path d="M2 2l8 8M10 2l-8 8"></path>
+    </svg>
+  </button>
+  <div class="term-body">
+    <div class="term-out" aria-live="polite"></div>
+    <form class="term-line" autocomplete="off">
+      <span class="term-m" aria-hidden="true">~ $</span>
+      <label class="term-vh" for="term-input">Command</label>
+      <input class="term-input" id="term-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+  const NOTES = [
+    {% for post in site.posts %}[{{ post.date | date: "%d %b" | jsonify }}, {{ post.title | jsonify }}]{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ];
+
+  const COMMANDS = [
+    ["run", "go for a quick 5k"],
+    ["ls", "list the notes"],
+    ["whoami", "who runs this site"],
+    ["clear", "clear the screen"],
+    ["exit", "close the terminal"],
+  ];
+
+  const term = document.getElementById("term");
+  const out = term.querySelector(".term-out");
+  const form = term.querySelector(".term-line");
+  const input = term.querySelector(".term-input");
+  const closeButton = term.querySelector(".term-close");
+
+  const touch = window.matchMedia("(pointer: coarse)");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  let isOpen = false;
+  let started = false;
+  let lastFocused = null;
+  let hideTimer = 0;
+  let history = [];
+  let historyAt = 0;
+  let run = null;
+
+  /* ---- output ---------------------------------------------------------- */
+
+  // parts: strings, or [text, true] for muted text
+  function line(parts, className) {
+    const row = document.createElement("div");
+    if (className) row.className = className;
+    for (const part of [].concat(parts)) {
+      const span = document.createElement("span");
+      const [text, muted] = Array.isArray(part) ? part : [part, false];
+      span.textContent = text;
+      if (muted) span.className = "term-m";
+      row.appendChild(span);
+    }
+    out.appendChild(row);
+    out.scrollTop = out.scrollHeight;
+    return row;
+  }
+
+  function echo(command) {
+    line([["~ $", true], " " + command], "term-gap");
+  }
+
+  /* ---- commands -------------------------------------------------------- */
+
+  const actions = {
+    help() {
+      for (const [name, about] of COMMANDS) line([name, [about, true]], "term-cols");
+    },
+    ls() {
+      for (const [date, title] of NOTES) line([[date, true], title], "term-cols");
+    },
+    whoami() {
+      line("Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.");
+    },
+    clear() {
+      stopRun();
+      out.textContent = "";
+    },
+    exit() {
+      close();
+    },
+    run() {
+      if (run) return line([["already running", true]]);
+      startRun();
+    },
+  };
+
+  function execute(raw) {
+    const command = raw.trim().toLowerCase();
+    echo(raw.trim());
+    if (!command) return;
+
+    if (actions[command]) return actions[command]();
+
+    line("command not found: " + command.split(/\s+/)[0]);
+    line([["try help", true]]);
+  }
+
+  /* ---- run: a 5k in splits --------------------------------------------- */
+
+  const KM_MS = 1200;
+  const BAR = 30;
+
+  const clock = (seconds) =>
+    Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+
+  function startRun() {
+    // whole seconds between 4:30 and 6:00 per km, so the totals always add up
+    const splits = Array.from({ length: 5 }, () => 270 + Math.floor(Math.random() * 91));
+
+    const bar = line([""], "term-bar");
+    bar.setAttribute("aria-hidden", "true");
+    bar.innerHTML = '<span><span class="term-bar-done"></span><span class="term-bar-left"></span></span><span class="term-m"></span>';
+    const [done, left, distance] = bar.querySelectorAll(".term-bar-done, .term-bar-left, .term-m");
+    bar.classList.add("term-gap");
+
+    let shown = 0;
+    let total = 0;
+
+    function draw(km) {
+      while (shown < Math.floor(km)) {
+        total += splits[shown];
+        const split = document.createElement("div");
+        split.className = "term-splits";
+        for (const [text, muted] of [[shown + 1 + " km", true], [clock(splits[shown])], [clock(total), true]]) {
+          const span = document.createElement("span");
+          span.textContent = text;
+          if (muted) span.className = "term-m";
+          split.appendChild(span);
+        }
+        out.insertBefore(split, bar);
+        shown += 1;
+      }
+
+      const filled = Math.round((km / 5) * BAR);
+      done.textContent = "━".repeat(filled);
+      left.textContent = "━".repeat(BAR - filled);
+      distance.textContent = km.toFixed(2) + " km";
+      out.scrollTop = out.scrollHeight;
+
+      if (km >= 5) {
+        stopRun();
+        line("5.00 km · " + clock(total) + " · " + clock(Math.round(total / 5)) + " /km", "term-gap");
+      }
+    }
+
+    if (reduceMotion.matches) {
+      run = {};
+      return draw(5);
+    }
+
+    const startedAt = performance.now();
+    run = { timer: setInterval(() => draw(Math.min(5, (performance.now() - startedAt) / KM_MS)), 100) };
+    draw(0);
+  }
+
+  function stopRun() {
+    if (run && run.timer) clearInterval(run.timer);
+    run = null;
+  }
+
+  /* ---- opening and closing --------------------------------------------- */
+
+  function open() {
+    if (isOpen) return;
+    isOpen = true;
+    clearTimeout(hideTimer);
+
+    lastFocused = document.activeElement;
+    window.getSelection()?.removeAllRanges();
+
+    if (!started) {
+      started = true;
+      line([[touch.matches ? "type help to start" : "type help, esc to close", true]]);
+    }
+
+    term.hidden = false;
+    fitToKeyboard();
+    // the closed styles have to be painted once before .is-open, or there is
+    // nothing to transition from
+    void term.offsetWidth;
+    term.classList.add("is-open");
+    input.focus({ preventScroll: true });
+  }
+
+  function close() {
+    if (!isOpen) return;
+    isOpen = false;
+    stopRun();
+
+    term.classList.remove("is-open");
+    // stay rendered until the close transition is done; a reopen before then
+    // just reverses it
+    hideTimer = setTimeout(() => {
+      if (!isOpen) term.hidden = true;
+    }, reduceMotion.matches ? 160 : 220);
+
+    if (lastFocused && lastFocused !== document.body && document.contains(lastFocused)) {
+      lastFocused.focus({ preventScroll: true });
+    } else {
+      input.blur();
+    }
+    lastFocused = null;
+  }
+
+  // phones: with the keyboard up, fill the visible space above it
+  function fitToKeyboard() {
+    const viewport = window.visualViewport;
+    if (!viewport || !touch.matches) return;
+
+    const keyboard = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+    if (keyboard > 80) {
+      term.style.bottom = keyboard + 8 + "px";
+      term.style.height = viewport.height - 16 + "px";
+    } else {
+      term.style.bottom = "";
+      term.style.height = "";
+    }
+  }
+
+  window.visualViewport?.addEventListener("resize", () => {
+    if (isOpen) fitToKeyboard();
+  });
+
+  /* ---- input ----------------------------------------------------------- */
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const value = input.value;
+    input.value = "";
+    if (value.trim()) history.push(value.trim());
+    historyAt = history.length;
+    execute(value);
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      if (!history.length) return;
+      event.preventDefault();
+      historyAt += event.key === "ArrowUp" ? -1 : 1;
+      historyAt = Math.max(0, Math.min(history.length, historyAt));
+      input.value = history[historyAt] || "";
+      return;
+    }
+
+    if (event.key === "Tab" && input.value) {
+      const typed = input.value.trim().toLowerCase();
+      const matches = COMMANDS.map(([name]) => name).concat("help").filter((name) => name.startsWith(typed));
+      if (matches.length === 1) {
+        event.preventDefault();
+        input.value = matches[0];
+      }
+    }
+  });
+
+  closeButton.addEventListener("click", close);
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isOpen) {
+      event.preventDefault();
+      return close();
+    }
+
+    if (event.key !== "`" || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (document.body.classList.contains("lightbox-open")) return;
+
+    const target = event.target;
+    const typing = target !== input && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+    if (typing) return;
+
+    event.preventDefault();
+    isOpen ? close() : open();
+  });
+
+  // a click anywhere outside the panel closes it
+  document.addEventListener("pointerdown", (event) => {
+    if (isOpen && !term.contains(event.target)) close();
+  });
+
+  // phones: five taps on the page heading within two seconds
+  const heading = document.querySelector("main h1");
+  let taps = [];
+  heading?.addEventListener("click", () => {
+    const now = Date.now();
+    taps = taps.filter((at) => now - at < 2000);
+    taps.push(now);
+    if (taps.length >= 5) {
+      taps = [];
+      open();
+    }
+  });
+})();
+</script>

@@ -1,0 +1,172 @@
+# Terminal easter egg
+
+A hidden terminal that slides up from the bottom of the page. It does nothing
+useful: nothing on the site depends on it, nothing links to it, and the site
+behaves exactly the same if it never loads. It is a toy.
+
+(`_specs/` starts with an underscore, so Jekyll leaves it out of the built site.)
+
+## Opening and closing
+
+| Action | Result |
+| --- | --- |
+| Press <kbd>`</kbd> (backtick) | Toggle the terminal |
+| Press <kbd>Esc</kbd>, type `exit`, or click the × | Close it |
+| Click anywhere outside it | Close it |
+
+- **Not Ctrl+T.** Chrome, Edge, Firefox and Safari reserve Ctrl/Cmd+T for "new
+  tab" and never pass it to the page. The backtick is the console key in a lot
+  of games and is free in every browser.
+- Ignore the key when focus is in an input, textarea or `contenteditable`, and
+  when Ctrl, Alt or Meta is held, so it never eats real typing.
+- **Phones:** there is no keyboard shortcut to find, so the egg is opened by
+  tapping the `h1` (your name) five times within two seconds. Nothing about
+  the heading changes; no cursor, no hint.
+- Opening focuses the input. Closing returns focus to whatever had it.
+
+## Look
+
+A quiet panel that floats over the page, not a dark IDE window.
+
+- Floats 24px above the bottom of the viewport (plus
+  `env(safe-area-inset-bottom)`), centred, the same 680px width as `main`.
+- Background `#ffffff`, just lighter than the page, a 1px `var(--border)`
+  border, 10px rounded corners and one very soft shadow:
+  `0 8px 24px rgba(0, 0, 0, 0.05)`. No title bar, no traffic-light dots, no
+  colour.
+- Padding: 20px top, 24px bottom, 23px sides (24px less the 1px border), so
+  `~ $` lines up with the left edge of the heading and notes.
+- Height 280px on desktop. Output scrolls inside it; the newest line stays at
+  the bottom.
+- Type: `var(--mono)` at 13px, line-height 1.6. Commands and output in
+  `var(--text)`, the prompt and hints in `var(--muted)`.
+- Prompt: `~ $` in muted, then the input. Use the browser's own caret with
+  `caret-color: var(--text)`; no custom block caret.
+- One muted hint line at the top on first open: `type help, esc to close`
+  (`type help to start` on touch screens, which have no Esc).
+- Close button: a real `<button aria-label="Close terminal">` in the top
+  right, 8px from the corner, 32×32px (44×44px on touch screens, 4px from the
+  corner). It holds a 12px × drawn as an inline SVG with a 1.25px stroke in
+  `var(--muted)`. No border or background until hover (`var(--hover)` behind
+  it, the × goes to `var(--text)`) or press on touch.
+
+### Motion
+
+Opening should feel soft and springy and closing should get out of the way.
+`transform-origin` is the bottom centre of the panel, so it grows up out of
+the bottom of the screen.
+
+| | Open | Close |
+| --- | --- | --- |
+| Panel opacity | 0 → 1, 260ms | 1 → 0, 160ms |
+| Panel transform | `translateY(14px) scale(0.97)` → none, 460ms | the reverse, 200ms |
+| Panel blur | `blur(4px)` → none, 260ms | the reverse, 160ms |
+| Contents | fade and rise 4px, 240ms, starting 90ms after the panel | fade out, 100ms, at once |
+| Easing | `cubic-bezier(0.16, 1, 0.3, 1)` (expo out) | `cubic-bezier(0.4, 0, 1, 1)` (ease in) |
+
+- Animate only `opacity`, `transform` and `filter`, so it stays on the GPU and
+  never moves the layout.
+- Keep the panel rendered while the close transition plays and set `hidden`
+  on `transitionend`, so it doesn't vanish mid-animation.
+- If it is reopened during the close, it reverses from where it is rather
+  than jumping (CSS transitions do this when you toggle a class).
+- Under `prefers-reduced-motion`: a 150ms opacity fade only, no movement,
+  scale or blur.
+
+### Phones
+
+- All terminal text is 16px (line-height 1.5), output as well as the input,
+  so iOS does not zoom the page and the typed line matches the lines above it.
+- The panel sits 8px in from each side and 24px up from the bottom, with
+  15px of side padding, so its text still lines up with the page's 24px
+  gutter.
+- Height 400px when the keyboard is down. When the keyboard is up, the
+  terminal fills the visible space above it: size it from
+  `window.visualViewport.height` and update on the `visualViewport` `resize`
+  event, so the prompt is never hidden behind the keyboard.
+
+## Commands
+
+A handful, all lower case. Anything else prints
+`command not found: <word>` and a muted `try help`.
+
+| Command | Output |
+| --- | --- |
+| `help` | The list of commands, name in text colour, one-line description in muted |
+| `run` | Runs a 5K in the console (below) |
+| `ls` | The notes, newest first: date in muted, then the title. Plain text, not links |
+| `whoami` | `Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.` |
+| `clear` | Empties the output |
+| `exit` | Closes the terminal |
+
+Up/down arrows step through this session's history. Tab completes a command
+name if there is one match. History is not saved anywhere.
+
+## `run`
+
+Everything happens inside the terminal; nothing is drawn on the page.
+
+```
+~ $ run
+1 km    4:52    4:52
+2 km    4:47    9:39
+3 km    4:55    14:34
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  3.40 km
+```
+
+1. One progress bar line: 30 `━` characters. The covered part is in
+   `var(--text)`, the rest in `#d6d6d3` (the grey the blog's bar charts use),
+   followed by the distance in muted, to two decimals.
+2. Each kilometre takes 1.2s, so the whole run is 6s. The bar and distance
+   update every 100ms.
+3. As each kilometre is passed, a split line appears above the bar: the
+   kilometre in muted, the split time, then the running total in muted.
+4. At 5K the bar is full and a summary prints under it:
+   `5.00 km · 24:13 · 4:51 /km`.
+5. The splits are random each run, between 4:30 and 6:00 per kilometre, so it
+   reads differently every time. The total and the average pace are worked out
+   from the splits, so they always add up.
+
+Rules:
+
+- Typing `run` while a run is going prints `already running` and does nothing.
+  `clear` and `exit` stop it.
+- Under `prefers-reduced-motion`, print all five splits, the full bar and the
+  summary straight away.
+- The progress bar line is `aria-hidden`. Only the split lines and the summary
+  go to the `aria-live` region, so screen readers hear six short lines, not
+  sixty updates.
+
+## Build notes
+
+- One include, `_includes/terminal.html`, holding the markup, a `<style>`
+  block and a `<script>`, added to `_layouts/default.html` before `</body>`.
+  No new files in `assets/`, no libraries, no build step.
+- The terminal markup is a `<div role="dialog" aria-label="Terminal"
+  aria-modal="false" hidden>` with a `<label class="visually-hidden">` for the
+  input and an `aria-live="polite"` output region.
+- The `ls` list comes from Liquid at build time (`site.posts`), written into
+  the script as a small JSON array.
+- Keep the script under about 5KB unminified. Until the first key press or
+  tap it does nothing except attach one `keydown` listener and one `click`
+  listener on the `h1`.
+- No analytics, no storage, no network requests.
+
+## Out of scope
+
+Real navigation from the terminal (`cd`, `open`), themes, a dark mode, sound,
+and anything that would make the terminal a way to use the site.
+
+## Done when
+
+- Backtick opens and closes it on the home page and on a post, in Chrome,
+  Edge, Safari and Firefox.
+- The × closes it with the same close animation as Esc, on desktop and on
+  phones.
+- Five taps on the name open it on an iPhone and an Android phone, the page
+  does not zoom when the input is focused, and the prompt stays visible above
+  the keyboard.
+- `run` shows five splits and a filling bar over about 6 seconds, the numbers
+  change each time and always add up, and reduced motion prints the result
+  straight away.
+- With JavaScript disabled the site looks and works exactly as it does today.
