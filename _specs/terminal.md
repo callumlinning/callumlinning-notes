@@ -47,13 +47,15 @@ button beside it (below).
 
 ### The LinkedIn button
 
-- An `<a aria-label="LinkedIn">` to the LinkedIn profile, 8px to the right of
+- An `<a>` to the LinkedIn profile, 8px to the right of
   the terminal button, on the same grey square with the same hover, active
   and touch sizes. No hover text.
 - The icon is the LinkedIn mark (rounded square with the "in" cut out), 14px.
   Being a solid shape, it rests a step lighter (`#8f8f8d`) than the
   terminal's line icon so the pair carries the same weight; on hover it goes
   to `var(--text)` like the other.
+- It opens the profile in a new tab (`target="_blank" rel="noopener"`), and its
+  label says so: "LinkedIn (opens in a new tab)".
 - It is a plain link, so it shows with or without JavaScript.
 - Opening focuses the input. Closing returns focus to whatever had it.
 - Every open starts from a clean slate, as if for the first time: the output
