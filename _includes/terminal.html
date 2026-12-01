@@ -2,6 +2,10 @@
      phone). Nothing on the site depends on it. Spec: _specs/terminal.md -->
 <style>
   .term {
+    /* the page's --hover is made for the off-white page and all but
+       disappears on this white panel, so highlights here are a step darker */
+    --term-hover: #ebebe9;
+
     position: fixed;
     left: 0;
     right: 0;
@@ -109,12 +113,12 @@
 
   .term-note.is-active,
   .term-note:active {
-    background: var(--hover);
+    background: var(--term-hover);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .term-note:hover {
-      background: var(--hover);
+      background: var(--term-hover);
     }
   }
 
@@ -187,13 +191,13 @@
 
   @media (hover: hover) and (pointer: fine) {
     .term-close:hover {
-      background: var(--hover);
+      background: var(--term-hover);
       color: var(--text);
     }
   }
 
   .term-close:active {
-    background: var(--hover);
+    background: var(--term-hover);
     color: var(--text);
   }
 
