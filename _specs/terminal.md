@@ -146,6 +146,7 @@ A handful, all lower case. Anything else prints
 | `help` | The list of commands, name in text colour, one-line description in muted. The list can be moved through and run (below) |
 | `run` | Runs a 5K in the console (below) |
 | `ls` | The notes, newest first: the title, then the date in muted. The list can be moved through and opened (below) |
+| `tags [tag]` | On its own: every tag used on a note, most used first (then a to z), with how many notes use it in muted (`2 notes`). Choosing a tag runs `tags <tag>`. With a tag: the notes with that tag, laid out and opened like `ls`. `tags vibe coding` and `tags vibe-coding` both work; tags show as words, as on a note. An unknown tag prints `no notes tagged <tag>` and a muted `try tags`. Tags come from each note's front matter when the site builds |
 | `whoami` | `Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.` Hidden: not in `help` and not offered by Tab completion |
 | `certs` | My certifications, newest first: the name in text colour with the issuer muted under it, and the month earned (`Nov 2026`) muted on the right, like `ls`. Starts reading from the command, like `colophon`. Read at build time from `_data/certifications.csv`: LinkedIn's Certifications export trimmed to its `Name`, `Authority` and `Started On` columns (links and licence numbers stay out of the repo). To update it, replace the rows with a fresh export's, keeping those three columns |
 | `colophon` | How the site is made: an intro line, then type, colour and build as label/value rows (label in muted), then a line on scripts. This replaced the old `/colophon/` page, so it is the only place this lives |
@@ -158,12 +159,13 @@ A handful, all lower case. Anything else prints
 | `home` | Goes to the home page. Hidden: not in `help` and not offered by Tab completion |
 | `sudo …` | Any `sudo` command prints `nice try.` Hidden |
 | `hello` | Prints `hello.` and a muted `thanks for finding the terminal.`, matching the hello in the browser console. Hidden |
+| `coffee` | Prints a muted `brewing…`, then a small text cup that fills with `~` from the bottom, one row at a time, then steams for a couple of seconds (the steam sways), then `enjoy.`. About 3.5 seconds in all, 150ms a frame. The cup is `aria-hidden`; the two lines of text are what a screen reader hears. With reduced motion it shows the full, steaming cup at once. Typing `coffee` again while it brews prints a muted `already brewing`; `clear` and closing the terminal stop it. Hidden |
 | `start`, `commands`, `menu`, `?` | Other words people try for help: each shows the `help` list, exactly as `help` does. Hidden |
 
 Commands are matched on their first word, so `pace 25:00` runs `pace` with
-`25:00` as its argument. The `help` list, in order: `run`, `ls`, `stats`,
+`25:00` as its argument. The `help` list, in order: `run`, `ls`, `tags`, `stats`,
 `theme`, `certs`, `colophon`, `clear`, `exit`. The hidden commands are
-`pace`, `whoami`, `random`, `home`, `sudo` and `hello`, plus `start`,
+`pace`, `whoami`, `random`, `home`, `sudo`, `hello` and `coffee`, plus `start`,
 `commands`, `menu` and `?`, which show the `help` list.
 
 ### `pace`
@@ -190,10 +192,10 @@ from `help` or `ls` is active (below). Outside a list, Tab completes a
 command name if there is one match. History lasts only until the terminal is
 closed and is not saved anywhere.
 
-### Choosing from `help` and `ls`
+### Choosing from `help`, `ls` and `tags`
 
-`help` and `ls` both print a list you can choose from, and both work the same
-way (one shared piece of code drives them).
+`help`, `ls` and `tags` all print a list you can choose from, and all work the
+same way (one shared piece of code drives them).
 
 - The list takes over the terminal: the `~ $` prompt line hides, so the list
   is the last thing in the panel, and its first row is highlighted straight

@@ -388,7 +388,7 @@
   /* ---- content, written in when the site builds ------------------------ */
 
   const NOTES = [
-    {% for post in site.posts %}{ date: {{ post.date | date: "%d %b" | jsonify }}, title: {{ post.title | jsonify }}, url: {{ post.url | relative_url | jsonify }} },
+    {% for post in site.posts %}{ date: {{ post.date | date: "%d %b" | jsonify }}, title: {{ post.title | jsonify }}, url: {{ post.url | relative_url | jsonify }}, tags: {{ post.tags | jsonify }} },
     {% endfor %}
   ];
 
@@ -410,6 +410,7 @@
   const HELP = [
     ["run", "go for a quick 5k"],
     ["ls", "list the notes"],
+    ["tags", "notes by tag"],
     ["stats", "numbers about the notes"],
     ["theme", "switch themes"],
     ["certs", "my certifications"],
@@ -469,6 +470,7 @@
   let history = [];
   let historyAt = 0;
   let runTimer = 0;
+  let coffeeTimer = 0;
   let picker = null; // the help or ls list while it has the arrow keys
   let listCount = 0;
 
@@ -525,12 +527,28 @@
       startRun();
     },
     ls() {
-      showList(
-        "Notes",
-        NOTES.map((note) => [note.title, [note.date, true]]),
-        (i) => (location.href = NOTES[i].url),
-        "term-notes"
-      );
+      showNotes("Notes", NOTES);
+    },
+    tags(args) {
+      // every tag, most used first; choosing one runs `tags <tag>`
+      if (!args.length) {
+        const tags = tagCounts();
+        return showList(
+          "Tags",
+          tags.map(([tag, count]) => [tagName(tag), [count + (count === 1 ? " note" : " notes"), true]]),
+          (i) => runCommand("tags " + tags[i][0]),
+          "term-notes"
+        );
+      }
+
+      // `tags vibe coding` and `tags vibe-coding` both work
+      const tag = args.join("-");
+      const tagged = NOTES.filter((note) => note.tags.includes(tag));
+      if (!tagged.length) {
+        line("no notes tagged " + tagName(tag));
+        return line([["try tags", true]]);
+      }
+      showNotes("Notes tagged " + tagName(tag), tagged);
     },
     stats() {
       labelled("notes", String(STATS.notes));
@@ -564,6 +582,7 @@
     },
     clear() {
       stopRun();
+      stopCoffee();
       out.textContent = "";
     },
     exit: close,
@@ -596,6 +615,10 @@
     hello() {
       line("hello.");
       line([["thanks for finding the terminal.", true]]);
+    },
+    coffee() {
+      if (coffeeTimer) return line([["already brewing", true]]);
+      startCoffee();
     },
 
     // other words people try for help; they show the same list
@@ -660,7 +683,27 @@
     line([["try help", true]]);
   }
 
-  /* ---- lists you can choose from: help and ls --------------------------- */
+  /* ---- lists you can choose from: help, ls and tags -------------------- */
+
+  // notes as ls shows them: title, then the date in muted; choosing one opens it
+  function showNotes(label, notes) {
+    showList(
+      label,
+      notes.map((note) => [note.title, [note.date, true]]),
+      (i) => (location.href = notes[i].url),
+      "term-notes"
+    );
+  }
+
+  // tags are stored as slugs ("vibe-coding") and shown as words, like on a note
+  const tagName = (tag) => tag.replace(/-/g, " ");
+
+  // [tag, count] for every tag, most used first, then a to z
+  function tagCounts() {
+    const counts = new Map();
+    for (const note of NOTES) for (const tag of note.tags) counts.set(tag, (counts.get(tag) || 0) + 1);
+    return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }
 
   // rows: one array of parts per row, in the shape fill() takes.
   // choose(i) runs for Enter on the highlighted row or a click on any row.
@@ -812,6 +855,60 @@
     runTimer = 0;
   }
 
+  /* ---- coffee: a cup fills, then steams --------------------------------- */
+
+  const COFFEE_TICK = 150; // ms per frame
+  const CUP_ROWS = 3; // rows of coffee, filled from the bottom
+  const TICKS_PER_ROW = 3;
+  const STEAM_TICKS = 12; // after the cup is full; the steam sways every 2
+
+  function cup(rows, steam) {
+    const steamLines = steam === null ? ["", ""] : steam ? ["    ( (", "     ) )"] : ["     ) )", "    ( ("];
+    const inside = (row) => (CUP_ROWS - row <= rows ? "~~~~~~" : "      ");
+    return [
+      ...steamLines,
+      "  .------.",
+      "  |" + inside(0) + "|__",
+      "  |" + inside(1) + "|  |",
+      "  |" + inside(2) + "|__|",
+      "   \\____/",
+    ].join("\n");
+  }
+
+  function startCoffee() {
+    line([["brewing…", true]]);
+    const art = line([], "term-gap");
+    art.setAttribute("aria-hidden", "true");
+
+    const fullAt = CUP_ROWS * TICKS_PER_ROW;
+    let tick = 0;
+
+    function draw() {
+      const rows = Math.min(CUP_ROWS, Math.floor(tick / TICKS_PER_ROW));
+      art.textContent = cup(rows, tick < fullAt ? null : Math.floor((tick - fullAt) / 2) % 2 === 0);
+      out.scrollTop = out.scrollHeight;
+
+      if (tick >= fullAt + STEAM_TICKS) {
+        stopCoffee();
+        line("enjoy.", "term-gap");
+      }
+      tick++;
+    }
+
+    if (reduceMotion.matches) {
+      tick = fullAt + STEAM_TICKS;
+      return draw();
+    }
+
+    coffeeTimer = setInterval(draw, COFFEE_TICK);
+    draw();
+  }
+
+  function stopCoffee() {
+    clearInterval(coffeeTimer);
+    coffeeTimer = 0;
+  }
+
   /* ---- opening and closing --------------------------------------------- */
 
   function open() {
@@ -847,6 +944,7 @@
     if (!isOpen) return;
     isOpen = false;
     stopRun();
+    stopCoffee();
     leavePicker();
 
     term.classList.remove("is-open");
