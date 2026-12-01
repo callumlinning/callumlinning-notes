@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "how calruns works it out"
-description: "the formulas and standard rules behind the numbers in my running app and why i chose them"
+description: "the formulas and standard rules behind the numbers in my running app"
 date: 2026-11-22
 tags: [ai, vibe-coding]
 ---
