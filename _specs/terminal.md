@@ -2,7 +2,7 @@
 
 A small terminal that slides up from the bottom of the page. It started as a
 hidden easter egg and is now part of the site, opened from a button in the
-home page footer as well as by its shortcut. Nothing on the site depends on
+footer (on every page) as well as by its shortcut. Nothing on the site depends on
 it: every note is still on the home page, and the site works the same if it
 never loads. LinkedIn, which used to be a text link in the footer, is now a
 footer button too. The footer reads terminal, theme (`_specs/dark-theme.md`),
@@ -15,7 +15,7 @@ LinkedIn.
 | Action | Result |
 | --- | --- |
 | Press <kbd>`</kbd> (backtick) | Toggle the terminal |
-| Click the terminal button in the home page footer | Toggle the terminal |
+| Click the terminal button in the footer | Toggle the terminal |
 | Press <kbd>Esc</kbd>, type `exit`, or click the × | Close it |
 | Click anywhere outside it | Close it |
 
@@ -153,7 +153,7 @@ A handful, all lower case. Anything else prints
 | `clear` | Empties the output. Hidden: not in `help` and not offered by Tab completion |
 | `exit` | Closes the terminal. Hidden, like `clear`; the close button, Esc and the footer button close it too |
 | `pace <time> [distance]` | Works out the pace for a race time and predicts the other distances (below). Hidden: not in `help` and not offered by Tab completion |
-| `stats` | Numbers about the notes as label/value rows: how many notes, total words, roughly how long they take to read (`≈ 15 minutes for all of them`, at 230 words a minute), and the dates the first and latest notes went up. All counted when the site builds |
+| `stats` | Numbers about the notes as label/value rows: how many notes, total words, roughly how long they take to read (`≈ 15 minutes for everything`, at 230 words a minute), and the dates the first and latest notes went up. All counted when the site builds |
 | `theme` | Switches the site between light and dark and prints `dark` or `light`. Arguments are ignored. Spec: `_specs/dark-theme.md` |
 | `latest` | Prints `opening <title>` and opens the newest note. Hidden |
 | `share` | Copies the current page's link (no `?query` or `#section`) and prints a muted `copied` and the link. If the clipboard can't be used, it prints just the link to copy by hand. Hidden |

@@ -4,18 +4,20 @@ title: Page not found
 permalink: /404.html
 ---
 
-<h1>Page not found</h1>
+<!-- the same header as a post: back button, title and intro -->
+<header class="post-header">
+  {% include back-button.html %}
 
-<p class="tagline">
-  That page doesn't exist, or it has moved.
-</p>
+  <h1>Page not found</h1>
+
+  <p class="post-intro">That page doesn't exist, or it has moved.</p>
+</header>
 
 <pre class="not-found-log" id="not-found-log" aria-hidden="true"><code>$ curl <span id="missing-path">this page</span>
 404 not found<span id="suggestion" hidden>
 did you mean <a id="suggestion-link" href="/"></a>?</span>
 $ cd ~</code></pre>
 
-{% include back-button.html %}
 
 <script>
   const path = window.location.pathname;

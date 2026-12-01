@@ -402,10 +402,10 @@
     ["run", "go for a quick 5k"],
     ["ls", "list the notes"],
     ["tags", "notes by tag"],
-    ["stats", "numbers about the notes"],
+    ["stats", "notes in numbers"],
     ["theme", "switch themes"],
     ["certs", "my certifications"],
-    ["colophon", "how this site is made"],
+    ["colophon", "how i made this site"],
   ];
 
   {% assign words = 0 %}{% for post in site.posts %}{% assign post_words = post.content | strip_html | number_of_words %}{% assign words = words | plus: post_words %}{% endfor %}
@@ -542,7 +542,7 @@
     stats() {
       labelled("notes", String(STATS.notes));
       labelled("words", STATS.words.toLocaleString("en-GB"));
-      labelled("reading", "≈ " + Math.max(1, Math.round(STATS.words / 230)) + " minutes for all of them");
+      labelled("reading", "≈ " + Math.max(1, Math.round(STATS.words / 230)) + " minutes for everything");
       labelled("first", STATS.first);
       labelled("latest", STATS.latest);
     },
