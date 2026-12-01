@@ -81,11 +81,15 @@ A quiet panel that floats over the page, not a dark IDE window.
   `var(--text)`, the prompt and hints in `var(--muted)`.
 - Prompt: `~ $` in muted, then the input. Use the browser's own caret with
   `caret-color: var(--text)`; no custom block caret.
-- One muted hint line at the top on every open: ``type help, ` to close``
-  (`type help to start` on touch screens, which have no keyboard shortcut).
-  The hint teaches the backtick because it both opens and closes the
-  terminal. Esc still closes it but isn't advertised: it's what people
-  reach for anyway, and keyboard users expect it on any dialog.
+- One muted hint line at the top on every open, the same on every device:
+  `type help to get started`. The word `help` is a `<button>` styled like
+  inline code: `var(--text)`, a 1px `var(--border)` box with a 4px radius
+  and an off-white (`#fafafa`) fill, which goes to `--term-hover` on hover
+  (mouse only) and press. Clicking it runs `help` exactly as if typed; it
+  doesn't take focus from the input, so the list's arrows and Enter still
+  work and a phone keyboard doesn't open or close. The hint doesn't mention
+  the backtick or Esc: the footer button is how people find the terminal,
+  and both keys still work.
 - Close button: a real `<button aria-label="Close terminal">` in the top
   right, 8px from the corner, 32×32px (44×44px on touch screens, 4px from the
   corner). It holds a 12px × drawn as an inline SVG with a 1.25px stroke in

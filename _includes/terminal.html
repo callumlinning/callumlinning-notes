@@ -137,6 +137,49 @@
     }
   }
 
+  /* help in the opening hint: a word in an inline-code box that runs help */
+  .term-help {
+    margin: 0 1px;
+    padding: 0 5px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: #fafafa;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+
+  .term-help:active {
+    background: var(--term-hover);
+    border-color: var(--term-hover);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .term-help:hover {
+      background: var(--term-hover);
+      border-color: var(--term-hover);
+    }
+  }
+
+  /* a bigger invisible hit area for fingers; the box itself stays the same */
+  @media (pointer: coarse) {
+    .term-help {
+      position: relative;
+    }
+
+    .term-help::after {
+      content: "";
+      position: absolute;
+      inset: -9px -6px;
+    }
+  }
+
+  .term-help:focus-visible {
+    outline: 1px solid var(--muted);
+    outline-offset: 1px;
+  }
+
   .term-pace {
     display: grid;
     grid-template-columns: 88px 88px minmax(0, 1fr);
@@ -397,6 +440,25 @@
 
   function echo(command) {
     line([["~ $", true], " " + command], "term-gap");
+  }
+
+  // the first line on every open: "type help to get started", where help is
+  // a button that runs help as if it had been typed
+  function hint() {
+    const row = line([["type ", true]]);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "term-help";
+    button.textContent = "help";
+    // keep focus in the input, so the help list's arrows and Enter still work
+    // and a phone keyboard doesn't open or close because of the tap
+    button.addEventListener("mousedown", (event) => event.preventDefault());
+    button.addEventListener("click", () => runCommand("help"));
+    row.appendChild(button);
+    row.appendChild(Object.assign(document.createElement("span"), {
+      className: "term-m",
+      textContent: " to get started",
+    }));
   }
 
   /* ---- commands -------------------------------------------------------- */
@@ -690,7 +752,7 @@
     input.value = "";
     history = [];
     historyAt = 0;
-    line([[touch.matches ? "type help to start" : "type help, ` to close", true]]);
+    hint();
 
     term.hidden = false;
     fitToKeyboard();
