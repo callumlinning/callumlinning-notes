@@ -4,8 +4,8 @@ A small terminal that slides up from the bottom of the page. It started as a
 hidden easter egg and is now part of the site, opened from a button in the
 home page footer as well as by its shortcut. Nothing on the site depends on
 it: every note is still on the home page, and the site works the same if it
-never loads. LinkedIn, which used to be the footer link, is now the
-`linkedin` command.
+never loads. LinkedIn, which used to be a text link in the footer, is now a
+second footer button and the `linkedin` command.
 
 (`_specs/` starts with an underscore, so Jekyll leaves it out of the built site.)
 
@@ -29,7 +29,8 @@ never loads. LinkedIn, which used to be the footer link, is now the
 
 ### The footer button
 
-It replaces "Find me on LinkedIn" as the only thing in the home page footer.
+It replaces "Find me on LinkedIn" in the home page footer, with a LinkedIn
+button beside it (below).
 
 - A real `<button aria-label="Open terminal" aria-controls="term">` holding a
   16px `>_` prompt icon (inline SVG, 1.5px stroke) in `var(--muted)`. No text
@@ -37,13 +38,23 @@ It replaces "Find me on LinkedIn" as the only thing in the home page footer.
 - At rest it sits on a `var(--hover)` square, 32×32px with a 6px radius, so
   it reads as a button. Its left edge lines up with the text column.
 - On hover (mouse only) the square goes a step darker (`#ebebe9`), the icon
-  goes to `var(--text)`, and a muted `or press `` ` fades and slides 4px in
-  beside it, so people learn the shortcut. The hint is `aria-hidden`.
+  goes to `var(--text)`. There is no hover text: the icon says what it does.
 - While the terminal is open the button keeps the darker square and
   `aria-expanded="true"`; clicking it again closes the terminal.
-- On touch screens it is 44×44px with an 8px radius and there is no hint.
+- On touch screens it is 44×44px with an 8px radius.
 - It is rendered `hidden` and only shown by the terminal's script, so there is
   never a button that does nothing without JavaScript.
+
+### The LinkedIn button
+
+- An `<a aria-label="LinkedIn">` to the LinkedIn profile, 8px to the right of
+  the terminal button, on the same grey square with the same hover, active
+  and touch sizes. No hover text.
+- The icon is the LinkedIn mark (rounded square with the "in" cut out), 14px.
+  Being a solid shape, it rests a step lighter (`#8f8f8d`) than the
+  terminal's line icon so the pair carries the same weight; on hover it goes
+  to `var(--text)` like the other.
+- It is a plain link, so it shows with or without JavaScript.
 - Opening focuses the input. Closing returns focus to whatever had it.
 - Every open starts from a clean slate, as if for the first time: the output
   is emptied, the command history is forgotten, and only the hint line shows.
@@ -256,8 +267,8 @@ and anything that would make the terminal a way to use the site.
   Edge, Safari and Firefox.
 - The × closes it with the same close animation as Esc, on desktop and on
   phones.
-- The footer button opens and closes it, shows the hint on hover with a
-  mouse, and is 44px with no hint on a phone.
+- The footer button opens and closes it and is 44px on a phone; the LinkedIn
+  button beside it matches it and opens the profile.
 - Five taps on the name open it on an iPhone and an Android phone, the page
   does not zoom when the input is focused, and the prompt stays visible above
   the keyboard.
@@ -267,5 +278,5 @@ and anything that would make the terminal a way to use the site.
 - After `help` or `ls`, the arrows and Tab/Shift+Tab move the highlight,
   Enter runs the command or opens the note, a click or tap does the same for
   any row, and after typing or Esc the arrows step through the history again.
-- With JavaScript disabled the site works as before and the footer shows no
-  button.
+- With JavaScript disabled the site works as before and the footer shows
+  only the LinkedIn button.

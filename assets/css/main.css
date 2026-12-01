@@ -521,8 +521,8 @@ a {
   font-size: 0.8125rem;
 }
 
-/* the one way into the terminal that isn't a secret */
-.terminal-button {
+/* the terminal button and the LinkedIn link: icon-only grey squares */
+.footer-button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -537,67 +537,39 @@ a {
   transition: background-color 120ms ease, color 120ms ease;
 }
 
-.terminal-button[hidden] {
+/* the LinkedIn mark is a solid shape, so it rests a step lighter than the
+   terminal's line icon to carry the same weight */
+.footer-button.linkedin {
+  color: #8f8f8d;
+}
+
+.footer-button[hidden] {
   display: none;
 }
 
-.terminal-button:active,
-.terminal-button[aria-expanded="true"] {
+.footer-button:active,
+.footer-button[aria-expanded="true"] {
   background: #ebebe9;
   color: var(--text);
 }
 
-.terminal-button:focus-visible {
+.footer-button:focus-visible {
   outline: 1px solid var(--muted);
   outline-offset: 2px;
 }
 
-/* the shortcut, shown beside the button on hover; mouse only, and only
-   once the button itself is showing */
-.terminal-hint {
-  opacity: 0;
-  transform: translateX(-4px);
-  transition: opacity 160ms ease, transform 160ms ease;
-  pointer-events: none;
-}
-
-.terminal-button[hidden] + .terminal-hint {
-  display: none;
-}
-
-.terminal-hint kbd {
-  color: var(--text);
-  font-family: var(--mono);
-  font-size: inherit;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .terminal-button:hover {
+  .footer-button:hover {
     background: #ebebe9;
     color: var(--text);
-  }
-
-  .terminal-button:hover + .terminal-hint {
-    opacity: 1;
-    transform: none;
   }
 }
 
 @media (pointer: coarse) {
-  .terminal-button {
+  .footer-button {
     width: 44px;
     height: 44px;
     border-radius: 8px;
-  }
-
-  .terminal-hint {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .terminal-hint {
-    transform: none;
   }
 }
 
