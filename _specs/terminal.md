@@ -180,7 +180,7 @@ for one. With no close command it prints a muted `try help`.
 | `sudo …` | Any `sudo` command prints `nice try.` Hidden |
 | `hello` | Prints `hello.` and a muted `thanks for finding the terminal.`, matching the hello in the browser console. Hidden |
 | `coffee` | Prints a muted `brewing…`, then a small text cup that fills with `~` from the bottom, one row at a time, then steams for a couple of seconds (the steam sways), then `enjoy.`. About 3.5 seconds in all, 150ms a frame. The cup is `aria-hidden`; the two lines of text are what a screen reader hears. With reduced motion it shows the full, steaming cup at once. While it brews the terminal is busy, as during `run`: the prompt hides and typing does nothing; Ctrl+C or closing the terminal stops it. Hidden |
-| `f1` | The podium of the last Formula 1 race that has finished, from [OpenF1](https://openf1.org) (below). Hidden |
+| `f1` | The podium of the last Formula 1 race that has finished, from [OpenF1](https://openf1.org), fetched when the site builds (below). Hidden |
 | `start`, `commands`, `menu`, `?` | Other words people try for help: each shows the `help` list, exactly as `help` does. Hidden |
 | `hidden` | The hidden commands, laid out and chosen like `help`: name, then what it does in muted. `hidden` itself isn't in either list, and nor are the `help` aliases |
 
@@ -226,13 +226,14 @@ Qatar Grand Prix          29 Nov 2026
     McLaren
 ```
 
-- Prints a muted `checking the last race…` while it loads, and the terminal
-  is busy, as during `run`: the prompt hides, typing does nothing, and
-  Ctrl+C, `clear` or closing the terminal stops it (the request is aborted).
-  The checking line goes once the results are in.
-- Data comes from the OpenF1 API (`api.openf1.org/v1`), which is free, needs
-  no key and allows requests from any site. It is fetched each time `f1` is
-  run and never stored.
+- The podium is fetched when the site builds, not when `f1` is run, so the
+  command prints straight away and visitors' browsers make no requests.
+  `_plugins/f1.rb`, a Jekyll generator, puts it in `site.data.f1`, and
+  `terminal.html` writes that into the script as `F1`. The site rebuilds on
+  every push and daily at 06:00, so it is at most a day old: a race that
+  ends on a Sunday shows from the Monday morning rebuild.
+- Data comes from the OpenF1 API (`api.openf1.org/v1`), which is free and
+  needs no key.
   1. `sessions?session_name=Race&year=<this year>`, and last year's too
      only when fewer than two races have finished this year (so it still
      works before the first race of a season). The newest race whose
@@ -241,16 +242,18 @@ Qatar Grand Prix          29 Nov 2026
      newest race has no results yet, it uses the one before it.
   3. `drivers?session_key=…` for names and teams, and
      `meetings?meeting_key=…` for the Grand Prix's name.
+- The free tier allows about 3 requests a second, so the requests go one
+  at a time, and a `429` waits a second and tries again (three tries in
+  all). Under `jekyll serve` the result is reused for an hour rather than
+  fetched on every rebuild.
 - The heading is the Grand Prix's name, with the race date in muted on
   the right, lined up with the times below (as `ls` puts its dates). Each
   row is the position in muted, the driver with their team muted under it
   (like `certs`), and on the right the winner's race time, or for the others
   their gap to the winner in muted. No team colours.
-- The free tier allows about 3 requests a second, so the requests go one
-  at a time, and a `429` waits a second and tries again (three tries in
-  all).
-- If anything fails (offline, OpenF1 down or rate limiting), it prints
-  `couldn't reach the results` and a muted `try again in a bit`.
+- If OpenF1 can't be reached during the build, the build still succeeds
+  (with a warning in its log), and `f1` prints `no results right now` and a
+  muted `try again tomorrow`.
 
 Up/down arrows step through this session's history, except while a list
 from `help` or `ls` is active (below). History lasts only until the terminal
@@ -344,7 +347,8 @@ Rules:
 
 - One include, `_includes/terminal.html`, holding the markup, a `<style>`
   block and a `<script>`, added to `_layouts/default.html` before `</body>`.
-  No new files in `assets/`, no libraries, no build step.
+  No new files in `assets/`, no libraries, no build step beyond Jekyll's
+  own. The one plugin, `_plugins/f1.rb`, runs as part of the Jekyll build.
 - The terminal markup is a `<div role="dialog" aria-label="Terminal"
   aria-modal="false" hidden>` with an `aria-label="Command"` on the input and
   an `aria-live="polite"` output region.
@@ -358,8 +362,8 @@ Rules:
   `showList(label, rows, choose)` for a list people can move through.
 - Until the first key press or click it does nothing except attach a
   `keydown` listener and `click` listeners on the `h1` and the footer button.
-- No analytics. The only network request is `f1`'s, made only when it is
-  run. The only storage is `theme` remembering dark.
+- No analytics and no network requests (`f1`'s data is fetched when the
+  site builds). The only storage is `theme` remembering dark.
 
 ## Out of scope
 
