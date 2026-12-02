@@ -136,8 +136,9 @@
     );
   }
 
-  // set while a swiped-away image finishes flying off; cleared on reopen
-  let closeTimer = 0;
+  // set while a swiped-away image finishes flying off; cleared on reopen,
+  // so a reset still waiting for the old fade does nothing
+  let closing = null;
 
   function closeLightbox(options = {}) {
     if (!lightbox.classList.contains("is-open")) return;
@@ -150,9 +151,14 @@
     window.scrollTo(0, scrollY);
 
     // a swiped-away image keeps travelling while the overlay fades, so its
-    // inline transform has to outlive the close until the fade is done
+    // inline transform has to outlive the close until the fade is done,
+    // however long the CSS makes it
     if (options.keepTransform) {
-      closeTimer = setTimeout(resetZoom, 250);
+      const token = (closing = {});
+      const fading = lightbox.getAnimations().filter((a) => a.effect?.target === lightbox);
+      Promise.allSettled(fading.map((a) => a.finished)).then(() => {
+        if (closing === token) resetZoom();
+      });
     } else {
       resetZoom();
     }
@@ -216,7 +222,7 @@
   }
 
   function resetZoom() {
-    clearTimeout(closeTimer);
+    closing = null;
     scale = 1;
     tx = 0;
     ty = 0;

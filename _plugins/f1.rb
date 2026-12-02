@@ -6,6 +6,8 @@
 # The site rebuilds on every push and daily at 06:00, so the podium is at
 # most a day old. If OpenF1 can't be reached, the build carries on and
 # site.data["f1"] is nil, which f1 reports as "no results right now".
+#
+# With F1_FIXTURE set to a JSON file, that file is used instead of OpenF1.
 
 require "json"
 require "net/http"
@@ -21,6 +23,11 @@ module F1Podium
   @cached_at = nil
 
   def self.podium
+    # the checks build with a saved podium, so they give the same result on
+    # every run whatever OpenF1 says (checks/fixtures/f1.json)
+    fixture = ENV["F1_FIXTURE"]
+    return JSON.parse(File.read(fixture)) if fixture && !fixture.empty?
+
     return @cached if @cached_at && Time.now - @cached_at < CACHE_SECONDS
 
     @cached = fetch

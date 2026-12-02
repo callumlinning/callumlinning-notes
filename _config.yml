@@ -4,3 +4,18 @@ url: "https://notes.callumlinn.ing"
 timezone: Europe/London
 
 permalink: /:title/
+
+# kept out of the built site: the checks that run before each deploy
+# (_specs/cleanup-plan.md) and the files Jekyll leaves out by default
+exclude:
+  - checks/
+  - CLAUDE.md
+  - package.json
+  - package-lock.json
+  - playwright.config.mjs
+  - node_modules/
+  - test-results/
+  - playwright-report/
+  - Gemfile
+  - Gemfile.lock
+  - vendor/

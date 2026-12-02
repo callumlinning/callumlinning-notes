@@ -31,22 +31,7 @@ $ cd ~</code></pre>
   const slug = (url) =>
     decodeURIComponent(url).toLowerCase().replace(/^\/+|\/+$/g, "").replace(/\.html$/, "");
 
-  // edit distance between two strings
-  function distance(a, b) {
-    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
-    for (let i = 1; i <= a.length; i++) {
-      const row = [i];
-      for (let j = 1; j <= b.length; j++) {
-        row[j] = Math.min(
-          prev[j] + 1,
-          row[j - 1] + 1,
-          prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
-        );
-      }
-      prev = row;
-    }
-    return prev[b.length];
-  }
+  {% include edit-distance.js.html %}
 
   // 0–1, how alike the asked-for path is to a post's slug. a path that is
   // part of a slug ("/calruns") counts as a strong match even though it's short

@@ -1,0 +1,14 @@
+{
+  "name": "callumlinning-notes-checks",
+  "private": true,
+  "type": "module",
+  "description": "Checks that run before every deploy. See _specs/cleanup-plan.md.",
+  "scripts": {
+    "check": "npm run check:static && npm run check:browser",
+    "check:static": "node checks/static/run.mjs",
+    "check:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

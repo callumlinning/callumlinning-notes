@@ -1,3 +1,30 @@
+/* Sizes that other sizes are worked out from. Phones and touch screens
+   change them below, and everything that uses them follows */
+
+:root {
+  /* the text column, and the space either side of it inside main */
+  --column: 680px;
+  --gutter: 24px;
+  /* the grey square buttons: terminal, theme, LinkedIn, back */
+  --icon-button-size: 32px;
+  /* the back bar's padding, and the gap from its button to a note's title */
+  --back-bar-pad: 12px;
+  --back-gap: 40px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: 20px;
+    --back-gap: 32px;
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --icon-button-size: 44px;
+  }
+}
+
 @font-face {
   font-family: "Geist";
   src: url("../fonts/Geist-Variable.woff2") format("woff2-variations");
@@ -126,11 +153,11 @@ body {
 
 main {
   width: 100%;
-  max-width: 680px;
+  max-width: var(--column);
   margin: 0 auto;
-  padding: 96px 24px 64px;
-  padding-right: calc(24px + env(safe-area-inset-right, 0px));
-  padding-left: calc(24px + env(safe-area-inset-left, 0px));
+  padding: 96px var(--gutter) 64px;
+  padding-right: calc(var(--gutter) + env(safe-area-inset-right, 0px));
+  padding-left: calc(var(--gutter) + env(safe-area-inset-left, 0px));
   padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
 }
 
@@ -246,15 +273,15 @@ a {
   margin-bottom: 56px;
 }
 
-/* the bar sticks below the status bar strip; its 12px padding is taken
-   back out of the margins, so at rest the button sits where it always did
-   with the same 40px to the title */
+/* the bar sticks below the status bar strip; its padding is taken back
+   out of its margins, so at rest the button sits --back-gap above the
+   title, as it would without the bar (checked by checks/browser/geometry) */
 .back-bar {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
   z-index: 800;
-  margin: -12px 0 28px;
-  padding: 12px 0;
+  margin: calc(-1 * var(--back-bar-pad)) 0 calc(var(--back-gap) - var(--back-bar-pad));
+  padding: var(--back-bar-pad) 0;
   background: var(--background);
   /* the hairline is a shadow, so it takes no room at rest */
   box-shadow: 0 1px 0 transparent;
@@ -341,7 +368,6 @@ a {
   border: 0;
 }
 
-/* on phones, wrap long lines instead of scrolling sideways */
 @media (max-width: 640px) {
   .post-content .highlight pre {
     padding-right: 44px; /* keep text clear of the copy button */
@@ -595,8 +621,8 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
   padding: 0;
   border: 0;
   border-radius: 6px;
@@ -636,8 +662,6 @@ a {
 
 @media (pointer: coarse) {
   .icon-button {
-    width: 44px;
-    height: 44px;
     border-radius: 8px;
   }
 }
@@ -701,8 +725,8 @@ a {
 
 .post-content h2[id],
 .post-content h3[id] {
-  /* jumping to a section lands it below the stuck back bar (up to 69px
-     tall with the 44px touch button), with a little room to spare */
+  /* jumping to a section lands it below the stuck back bar, with a little
+     room to spare (checked by checks/browser/geometry) */
   scroll-margin-top: calc(96px + env(safe-area-inset-top, 0px));
 }
 
@@ -754,7 +778,8 @@ a {
   color: var(--text);
 }
 
-/* Tags: grey boxes beside the date; plain text for now, links later */
+/* Tags: grey boxes beside the date, plain text by choice: the terminal's
+   tags command is the way to browse by tag */
 
 .post-tags {
   display: flex;
@@ -933,9 +958,9 @@ a {
 
 @media (max-width: 640px) {
   main {
-    padding: 56px 20px 40px;
-    padding-right: calc(20px + env(safe-area-inset-right, 0px));
-    padding-left: calc(20px + env(safe-area-inset-left, 0px));
+    padding: 56px var(--gutter) 40px;
+    padding-right: calc(var(--gutter) + env(safe-area-inset-right, 0px));
+    padding-left: calc(var(--gutter) + env(safe-area-inset-left, 0px));
     padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
   }
 
@@ -960,10 +985,6 @@ a {
 
   .post-header {
     margin-bottom: 44px;
-  }
-
-  .back-bar {
-    margin-bottom: 20px;
   }
 
   .site-footer {

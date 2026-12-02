@@ -1,0 +1,9 @@
+{
+  "name": "Qatar Grand Prix",
+  "date": "29 Nov 2026",
+  "podium": [
+    { "position": 1, "driver": "Kimi Antonelli", "team": "Mercedes", "time": "1:23:58" },
+    { "position": 2, "driver": "George Russell", "team": "Mercedes", "time": "+31.476s" },
+    { "position": 3, "driver": "Oscar Piastri", "team": "McLaren", "time": "+33.017s" }
+  ]
+}

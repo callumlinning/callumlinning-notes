@@ -12,8 +12,16 @@
     right: 0;
     bottom: calc(24px + env(safe-area-inset-bottom, 0px));
     z-index: 900;
-    width: 680px;
-    max-width: calc(100% - 16px);
+    /* how far the panel stays in from the window's edges once the window
+       is narrower than the column, and where the close button sits */
+    --term-inset: 8px;
+    --close-inset: 8px;
+    --close-size: 32px;
+    /* how far a list row's highlight reaches past its text */
+    --row-bleed: 6px;
+
+    width: var(--column);
+    max-width: calc(100% - 2 * var(--term-inset));
     height: 280px;
     margin: 0 auto;
     background: var(--surface);
@@ -26,7 +34,6 @@
     font-weight: 400;
     line-height: 1.6;
 
-    /* closed state; .is-open below is the open one */
     transform-origin: 50% 100%;
     opacity: 0;
     transform: translateY(14px) scale(0.97);
@@ -51,9 +58,15 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    /* the top is the close button's band: the output starts 4px below the
-       button (8px + 32px), so text never scrolls up underneath it */
-    padding: 44px 23px 24px;
+    /* the top is the close button's band plus 4px, so text never scrolls
+       up underneath it */
+    padding: calc(var(--close-inset) + var(--close-size) + 4px) 0 24px;
+    /* the sides line the text up with main's: its gutter, less the panel's
+       1px border, less however far the panel sits further in than main.
+       That's 0 on a wide window and --term-inset once the panel fills the
+       window, in between when they part. 100% is the panel's inside width
+       (checked by checks/browser/geometry) */
+    padding-inline: calc(var(--gutter) - 1px + max(-1 * var(--term-inset), (100% + 2px - var(--column)) / 2));
     box-sizing: border-box;
     opacity: 0;
     transform: translateY(4px);
@@ -71,14 +84,12 @@
   .term-out {
     flex: 1;
     min-height: 0;
-    /* the list rows' highlight reaches 6px past the text (.term-option);
-       widening the scroll area by the same 6px keeps it inside, so the
-       output never scrolls sideways */
-    margin: 0 -6px;
-    padding: 0 6px;
+    /* widened by the rows' bleed, so their highlight stays inside and the
+       output never scrolls sideways (checked by checks/browser/bleed) */
+    margin: 0 calc(-1 * var(--row-bleed));
+    padding: 0 var(--row-bleed);
     overflow-x: hidden;
     overflow-y: auto;
-    /* a finger drag only ever scrolls up and down */
     touch-action: pan-y;
     /* scrolling to the end of the output stops there instead of dragging
        the page behind the panel along */
@@ -129,8 +140,8 @@
 
   /* list rows: pulled out by their padding so the text stays on the column */
   .term-option {
-    margin: 0 -6px;
-    padding: 0 6px;
+    margin: 0 calc(-1 * var(--row-bleed));
+    padding: 0 var(--row-bleed);
     border-radius: 4px;
     cursor: pointer;
     transition: background-color 120ms ease;
@@ -243,11 +254,6 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    /* .term-line for weight: .term-input's own rule comes later */
-    .term-line .term-input {
-      caret-color: transparent;
-    }
-
     /* placed over the character it sits on by placeCursor(), which also
        copies that character in so it shows through in the page colour */
     .term-cursor.is-on {
@@ -293,16 +299,23 @@
     font: inherit;
   }
 
+  /* the block cursor stands in for the caret */
+  @media (hover: hover) and (pointer: fine) {
+    .term-input {
+      caret-color: transparent;
+    }
+  }
+
   .term-close {
     position: absolute;
-    top: 8px;
-    right: 8px;
+    top: var(--close-inset);
+    right: var(--close-inset);
     z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    width: var(--close-size);
+    height: var(--close-size);
     padding: 0;
     border: 0;
     border-radius: 6px;
@@ -329,33 +342,17 @@
     outline-offset: 0;
   }
 
-  /* the panel sits 8px in from the edges, so 15px + 1px border lines the
-     text up with main's 24px gutter */
-  @media (max-width: 720px) {
-    .term-body {
-      padding-right: 15px;
-      padding-left: 15px;
-    }
-  }
-
   @media (pointer: coarse) {
     .term {
+      --close-inset: 4px;
+      --close-size: 44px;
       height: min(400px, calc(100dvh - 48px));
       font-size: 16px;
       line-height: 1.5;
     }
 
     .term-close {
-      top: 4px;
-      right: 4px;
-      width: 44px;
-      height: 44px;
       border-radius: 8px;
-    }
-
-    /* the bigger close button needs a deeper band: 4px + 44px + 4px */
-    .term-body {
-      padding-top: 52px;
     }
 
     .term-close svg {
@@ -537,7 +534,6 @@
 
   let isOpen = false;
   let lastFocused = null;
-  let hideTimer = 0;
   let history = [];
   let historyAt = 0;
   let runTimer = 0;
@@ -548,9 +544,14 @@
 
   /* ---- output ---------------------------------------------------------- */
 
-  // adds parts to an element: strings, or [text, true] for muted text
+  // adds parts to an element: strings, [text, true] for muted text, or
+  // elements that are already built (a button, a name with a line under it)
   function fill(element, parts) {
     for (const part of [].concat(parts)) {
+      if (part instanceof Node) {
+        element.append(part);
+        continue;
+      }
       const [text, muted] = Array.isArray(part) ? part : [part, false];
       const span = document.createElement("span");
       span.textContent = text;
@@ -560,7 +561,9 @@
     return element;
   }
 
-  // a row of output, at the end unless `before` is given
+  // a row of output, at the end unless `before` is given. The row goes in
+  // whole, then the output scrolls to it, so pass every part here rather
+  // than adding to the row afterwards (checked by checks/browser/scroll)
   function line(parts, className, before = null) {
     const row = document.createElement("div");
     if (className) row.className = className;
@@ -576,7 +579,6 @@
   // so the list's keys keep working and a phone keyboard doesn't open or close
   const keepFocus = (event) => event.preventDefault();
 
-  // a command in an inline-code box that runs it when clicked
   function commandButton(command) {
     const button = document.createElement("button");
     button.type = "button";
@@ -589,33 +591,15 @@
 
   // the first line on every open; help in it runs help as if typed
   function hint() {
-    const row = line([["type ", true]]);
-    row.append(commandButton("help"));
-    fill(row, [[" to see what it can do", true]]);
+    line([["type ", true], commandButton("help"), [" to see what it can do", true]]);
   }
 
   // "did you mean tags?", with the guess as a button that runs it
   function suggest(command) {
-    const row = line([["did you mean ", true]]);
-    row.append(commandButton(command));
-    fill(row, [["?", true]]);
+    line([["did you mean ", true], commandButton(command), ["?", true]]);
   }
 
-  // edits between two words, where swapping two neighbouring letters
-  // ("tgas") counts as one
-  function distance(a, b) {
-    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-    for (let j = 1; j <= b.length; j++) d[0][j] = j;
-    for (let i = 1; i <= a.length; i++) {
-      for (let j = 1; j <= b.length; j++) {
-        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-          d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
-        }
-      }
-    }
-    return d[a.length][b.length];
-  }
+  {% include edit-distance.js.html %}
 
   // the name most like a mistyped word, or null when nothing is close:
   // the start of exactly one name ("colo"), or one or two edits away
@@ -683,13 +667,10 @@
     certs() {
       readFromCommand();
       CERTS.forEach((cert, i) => {
-        const name = fill(document.createElement("span"), [cert.name]);
         const issuer = fill(document.createElement("span"), [[cert.issuer, true]]);
         issuer.className = "term-sub";
-        name.append(issuer);
-
-        const row = line([], "term-cols term-notes" + (i ? " term-gap" : ""));
-        row.append(name, fill(document.createElement("span"), [[cert.date, true]]));
+        const name = fill(document.createElement("span"), [cert.name, issuer]);
+        line([name, [cert.date, true]], "term-cols term-notes" + (i ? " term-gap" : ""));
       });
     },
     colophon() {
@@ -823,7 +804,6 @@
     });
   }
 
-  // run a command as if it had been typed at the prompt
   function runCommand(raw) {
     if (isBusy()) return; // e.g. a click on an earlier help list mid-run
     raw = raw.trim();
@@ -1116,18 +1096,12 @@
     // the date sits on the right, over the times, as ls puts its dates
     line([F1.name, [F1.date, true]], "term-cols term-notes");
     F1.podium.forEach((result, i) => {
-      const name = fill(document.createElement("span"), [result.driver]);
       const team = fill(document.createElement("span"), [[result.team, true]]);
       team.className = "term-sub";
-      name.append(team);
-
+      const name = fill(document.createElement("span"), [result.driver, team]);
       // the winner's race time in text colour, the others' gaps muted
-      const row = line([[String(result.position), true]], "term-podium term-gap");
-      row.append(name, fill(document.createElement("span"), [[result.time, i > 0]]));
+      line([[String(result.position), true], name, [result.time, i > 0]], "term-podium term-gap");
     });
-    // line() scrolled before each team went in under its driver, so scroll
-    // again now every row is complete
-    out.scrollTop = out.scrollHeight;
   }
 
   /* ---- opening and closing --------------------------------------------- */
@@ -1135,7 +1109,6 @@
   function open() {
     if (isOpen) return;
     isOpen = true;
-    clearTimeout(hideTimer);
 
     lastFocused = document.activeElement;
     window.getSelection()?.removeAllRanges();
@@ -1171,11 +1144,12 @@
     term.classList.remove("is-open");
     document.documentElement.classList.remove("term-locked");
     openButton?.setAttribute("aria-expanded", "false");
-    // stay rendered until the close transition is done; a reopen before then
-    // just reverses it
-    hideTimer = setTimeout(() => {
+    // stay rendered until the close transition is done, however long the CSS
+    // makes it. A reopen before then reverses it, which cancels the closing
+    // transitions, so the panel stays (checked by checks/browser/close)
+    afterTransitions(term, () => {
       if (!isOpen) term.hidden = true;
-    }, reduceMotion.matches ? 160 : 220);
+    });
 
     if (lastFocused && lastFocused !== document.body && document.contains(lastFocused)) {
       lastFocused.focus({ preventScroll: true });
@@ -1186,6 +1160,13 @@
   }
 
   const toggle = () => (isOpen ? close() : open());
+
+  // runs `then` once the element's own transitions have finished or been
+  // cancelled; at once if it has none
+  function afterTransitions(element, then) {
+    const running = element.getAnimations().filter((a) => a.effect?.target === element);
+    Promise.allSettled(running.map((a) => a.finished)).then(then);
+  }
 
   // phones: with the keyboard up, fill the visible space above it
   function fitToKeyboard() {
@@ -1240,7 +1221,6 @@
       return;
     }
 
-    // in a list, up/down and Tab/Shift+Tab move the highlight
     if (picker && !input.value && (key === "ArrowUp" || key === "ArrowDown" || key === "Tab")) {
       event.preventDefault();
       const step = key === "ArrowUp" || (key === "Tab" && shiftKey) ? -1 : 1;
@@ -1259,7 +1239,6 @@
         return;
       }
 
-      // Ctrl+U deletes from the cursor back to the start of the line
       if (letter === "u") {
         event.preventDefault();
         setInput(input.value.slice(input.selectionEnd), 0);
@@ -1327,7 +1306,6 @@
     lastTab = value;
   }
 
-  // sets the line, with the cursor at `at` (the end by default)
   function setInput(value, at = value.length) {
     input.value = value;
     input.setSelectionRange(at, at);

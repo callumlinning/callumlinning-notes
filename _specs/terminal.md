@@ -78,8 +78,12 @@ A quiet panel that floats over the page, not a dark IDE window.
   border, 10px rounded corners and one very soft shadow:
   `0 8px 24px rgba(0, 0, 0, 0.05)`. No title bar, no traffic-light dots, no
   colour.
-- Padding: 20px top, 24px bottom, 23px sides (24px less the 1px border), so
-  `~ $` lines up with the left edge of the heading and notes.
+- Padding: the close button's band plus 4px on top, so text never scrolls
+  under it; 24px at the bottom; and at the sides, the page's gutter less the
+  1px border, so `~ $` lines up with the left edge of the heading and notes.
+  The sizes behind this are named once (`--column`, `--gutter` in
+  `main.css`; `--close-inset`, `--close-size`, `--term-inset` on `.term`),
+  and the padding is worked out from them.
 - Height 280px on desktop. Output scrolls inside it; the newest line stays at
   the bottom.
 - Type: `var(--mono)` at 13px, line-height 1.6. Commands and output in
@@ -138,9 +142,11 @@ the bottom of the screen.
 
 - All terminal text is 16px (line-height 1.5), output as well as the input,
   so iOS does not zoom the page and the typed line matches the lines above it.
-- The panel sits 8px in from each side and 24px up from the bottom, with
-  15px of side padding, so its text still lines up with the page's 24px
-  gutter.
+- Once the window is narrower than the page's 680px column, the panel sits
+  8px in from each side and 24px up from the bottom, and its side padding
+  brings its text back out to the page's gutter: 24px, or 20px at 640px and
+  below. It lines up at every width, including the few pixels where the
+  panel has started to narrow but the page hasn't.
 - Height 400px when the keyboard is down. When the keyboard is up, the
   terminal fills the visible space above it: size it from
   `window.visualViewport.height` and update on the `visualViewport` `resize`
@@ -155,7 +161,8 @@ that runs it with the same arguments. Close means the start of exactly one
 command (`colo`), or one edit away for words of up to 4 letters and two for
 longer ones, where swapping two neighbouring letters (`tgas`) counts as one
 edit. Hidden commands count, since whoever typed `cofee` was already looking
-for one. With no close command it prints a muted `try help`.
+for one. The 404 page guesses the note you meant with the same edit distance
+(`_includes/edit-distance.js.html`), so it forgives the same typos. With no close command it prints a muted `try help`.
 
 | Command | Output |
 | --- | --- |
@@ -364,6 +371,12 @@ Rules:
   `keydown` listener and `click` listeners on the `h1` and the footer button.
 - No analytics and no network requests (`f1`'s data is fetched when the
   site builds). The only storage is `theme` remembering dark.
+- **Checks:** `npm run check` runs the checks in `checks/` before every
+  deploy, and a failure stops the deploy. A new command must go in a group
+  in `checks/browser/scroll.spec.mjs`, or that check fails.
+- **Comments** follow the rules in `CLAUDE.md`: they say why, keep sums in
+  the CSS, name the check that guards a workaround, and point to a spec or
+  issue for anything put off.
 
 ## Out of scope
 

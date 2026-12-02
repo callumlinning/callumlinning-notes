@@ -25,6 +25,17 @@ jobs:
         with:
           ruby-version: "3.3"
           bundler-cache: true
+      # the checks (checks/, _specs/cleanup-plan.md) run before the real
+      # build; if any fails, nothing is deployed
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
+        env:
+          CI: "true"
       - uses: actions/configure-pages@v5
       - run: bundle exec jekyll build
         env:
