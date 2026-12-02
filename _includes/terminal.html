@@ -397,7 +397,8 @@
   ].reverse().sort((a, b) => earned(b.date) - earned(a.date));
 
   // the help list, in order. A command in `actions` but not here is hidden:
-  // it works, but help doesn't list it and Tab doesn't complete it.
+  // it works, but help doesn't list it and Tab doesn't complete it. Hidden
+  // commands go in HIDDEN below instead, which the `hidden` command lists.
   const HELP = [
     ["run", "go for a quick 5k"],
     ["ls", "list the notes"],
@@ -406,6 +407,21 @@
     ["theme", "switch themes"],
     ["certs", "my certifications"],
     ["colophon", "how i made this site"],
+  ];
+
+  // the hidden list, in order, shown by `hidden` (itself unlisted)
+  const HIDDEN = [
+    ["pace", "race predictions"],
+    ["coffee", "make a coffee"],
+    ["random", "open a random note"],
+    ["latest", "open the newest note"],
+    ["share", "copy this page's link"],
+    ["home", "go to the home page"],
+    ["whoami", "who runs this site"],
+    ["hello", "say hello"],
+    ["sudo", "go on, try it"],
+    ["clear", "clear the screen"],
+    ["exit", "close the terminal"],
   ];
 
   {% assign words = 0 %}{% for post in site.posts %}{% assign post_words = post.content | strip_html | number_of_words %}{% assign words = words | plus: post_words %}{% endfor %}
@@ -570,11 +586,7 @@
       }
     },
     help() {
-      showList(
-        "Commands",
-        HELP.map(([name, about]) => [name, [about, true]]),
-        (i) => runCommand(HELP[i][0])
-      );
+      showCommands("Commands", HELP);
     },
 
     // hidden: they work, but aren't listed
@@ -632,6 +644,9 @@
     commands: () => actions.help(),
     menu: () => actions.help(),
     "?": () => actions.help(),
+    hidden() {
+      showCommands("Hidden commands", HIDDEN);
+    },
   };
 
   // dark sets data-theme on <html>, which swaps the colour tokens; the head
@@ -690,6 +705,16 @@
   }
 
   /* ---- lists you can choose from: help, ls and tags -------------------- */
+
+  // commands as help shows them: name, then what it does in muted;
+  // choosing one runs it as if it had been typed
+  function showCommands(label, commands) {
+    showList(
+      label,
+      commands.map(([name, about]) => [name, [about, true]]),
+      (i) => runCommand(commands[i][0])
+    );
+  }
 
   // notes as ls shows them: title, then the date in muted; choosing one opens it
   function showNotes(label, notes) {

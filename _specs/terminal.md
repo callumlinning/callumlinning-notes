@@ -163,13 +163,17 @@ A handful, all lower case. Anything else prints
 | `hello` | Prints `hello.` and a muted `thanks for finding the terminal.`, matching the hello in the browser console. Hidden |
 | `coffee` | Prints a muted `brewing…`, then a small text cup that fills with `~` from the bottom, one row at a time, then steams for a couple of seconds (the steam sways), then `enjoy.`. About 3.5 seconds in all, 150ms a frame. The cup is `aria-hidden`; the two lines of text are what a screen reader hears. With reduced motion it shows the full, steaming cup at once. Typing `coffee` again while it brews prints a muted `already brewing`; `clear` and closing the terminal stop it. Hidden |
 | `start`, `commands`, `menu`, `?` | Other words people try for help: each shows the `help` list, exactly as `help` does. Hidden |
+| `hidden` | The hidden commands, laid out and chosen like `help`: name, then what it does in muted. `hidden` itself isn't in either list, and nor are the `help` aliases |
 
 Commands are matched on their first word, so `pace 25:00` runs `pace` with
 `25:00` as its argument. The `help` list, in order: `run`, `ls`, `tags`, `stats`,
 `theme`, `certs`, `colophon`. The hidden commands are `clear`, `exit`,
 `pace`, `whoami`, `random`, `latest`, `share`, `home`, `sudo`, `hello` and
 `coffee`, plus `start`,
-`commands`, `menu` and `?`, which show the `help` list.
+`commands`, `menu` and `?`, which show the `help` list. `hidden` lists them
+all, in this order: `pace`, `coffee`, `random`, `latest`, `share`, `home`,
+`whoami`, `hello`, `sudo`, `clear`, `exit`. A new hidden command goes
+in both `actions` and the `HIDDEN` list.
 
 ### `pace`
 
@@ -195,10 +199,10 @@ from `help` or `ls` is active (below). Outside a list, Tab completes a
 command name if there is one match. History lasts only until the terminal is
 closed and is not saved anywhere.
 
-### Choosing from `help`, `ls` and `tags`
+### Choosing from `help`, `hidden`, `ls` and `tags`
 
-`help`, `ls` and `tags` all print a list you can choose from, and all work the
-same way (one shared piece of code drives them).
+`help`, `hidden`, `ls` and `tags` all print a list you can choose from, and all
+work the same way (one shared piece of code drives them).
 
 - The list takes over the terminal: the `~ $` prompt line hides, so the list
   is the last thing in the panel, and its first row is highlighted straight
