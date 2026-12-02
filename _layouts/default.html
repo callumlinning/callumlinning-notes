@@ -167,7 +167,7 @@
     lastFocused = null;
   }
 
-  /* ---- pinch, pan, double-tap zoom and swipe to dismiss ------------- */
+  /* ---- pinch, wheel, pan, double-tap zoom and swipe to dismiss ------ */
 
   const ZOOM_MAX = 4;           // where pinching starts to resist
   const ZOOM_STEP = 2.5;        // what a double tap jumps to
@@ -530,6 +530,37 @@
   lightbox.addEventListener("pointermove", onPointerMove);
   lightbox.addEventListener("pointerup", onPointerUp);
   lightbox.addEventListener("pointercancel", onPointerUp);
+
+  // the mouse wheel zooms around the pointer. A wheel notch is a big jump,
+  // so it eases; a trackpad pinch (which arrives as ctrl+wheel) or scroll
+  // sends a stream of small steps that are applied as they come.
+  function onWheel(event) {
+    if (!lightbox.classList.contains("is-open")) return;
+    event.preventDefault();
+    if (gesture) return; // a drag or pinch is already in charge
+
+    let dy = event.deltaY;
+    if (event.deltaMode === 1) dy *= 16; // lines
+    else if (event.deltaMode === 2) dy *= lightbox.clientHeight; // pages
+    if (!dy) return;
+
+    const notch = !event.ctrlKey && Math.abs(dy) >= 40;
+    const rate = event.ctrlKey ? 0.01 : 0.0025;
+    const next = clamp(scale * Math.exp(-clamp(dy, -100, 100) * rate), 1, ZOOM_MAX);
+    if (next === scale) return;
+
+    scaleAround(next, event.clientX, event.clientY);
+    if (scale === 1) {
+      tx = 0;
+      ty = 0;
+    }
+    const b = bounds();
+    tx = clamp(tx, b.minX, b.maxX);
+    ty = clamp(ty, b.minY, b.maxY);
+    render(notch ? "transform 140ms ease-out" : null);
+  }
+
+  lightbox.addEventListener("wheel", onWheel, { passive: false });
 
   // a zoomed image would otherwise be left hanging off-centre on rotate
   window.addEventListener("resize", () => {
