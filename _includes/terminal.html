@@ -614,8 +614,9 @@
       location.href = note.url;
     },
     async share() {
-      // the page's own address, without any ?query or #section
-      const link = location.origin + location.pathname;
+      // the page's own address, without any ?query or #section, and without
+      // the trailing slash (GitHub Pages sends /note on to /note/)
+      const link = location.origin + location.pathname.replace(/\/+$/, "");
       try {
         await navigator.clipboard.writeText(link);
         line([["copied ", true], link]);
