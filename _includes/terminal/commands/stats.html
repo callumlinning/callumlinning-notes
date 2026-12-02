@@ -1,0 +1,25 @@
+<!-- stats: the notes in numbers, counted when the site builds -->
+<script>
+terminal.add(({ labelled }) => {
+  {% assign words = 0 %}{% for post in site.posts %}{% assign post_words = post.content | strip_html | number_of_words %}{% assign words = words | plus: post_words %}{% endfor %}
+  const STATS = {
+    notes: {{ site.posts.size }},
+    words: {{ words }},
+    first: {{ site.posts.last.date | date: "%-d %b %Y" | jsonify }},
+    latest: {{ site.posts.first.date | date: "%-d %b %Y" | jsonify }},
+  };
+
+  return {
+    name: "stats",
+    list: "help",
+    about: "notes in numbers",
+    run() {
+      labelled("notes", String(STATS.notes));
+      labelled("words", STATS.words.toLocaleString("en-GB"));
+      labelled("reading", "≈ " + Math.max(1, Math.round(STATS.words / 230)) + " minutes for everything");
+      labelled("first", STATS.first);
+      labelled("latest", STATS.latest);
+    },
+  };
+});
+</script>

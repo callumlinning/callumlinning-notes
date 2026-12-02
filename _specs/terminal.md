@@ -236,7 +236,7 @@ Qatar Grand Prix          29 Nov 2026
 - The podium is fetched when the site builds, not when `f1` is run, so the
   command prints straight away and visitors' browsers make no requests.
   `_plugins/f1.rb`, a Jekyll generator, puts it in `site.data.f1`, and
-  `terminal.html` writes that into the script as `F1`. The site rebuilds on
+  `_includes/terminal/commands/f1.html` writes that into the script as `F1`. The site rebuilds on
   every push and daily at 06:00, so it is at most a day old: a race that
   ends on a Sunday shows from the Monday morning rebuild.
 - Data comes from the OpenF1 API (`api.openf1.org/v1`), which is free and
@@ -352,23 +352,43 @@ Rules:
 
 ## Build notes
 
-- One include, `_includes/terminal.html`, holding the markup, a `<style>`
-  block and a `<script>`, added to `_layouts/default.html` before `</body>`.
-  No new files in `assets/`, no libraries, no build step beyond Jekyll's
+- `_includes/terminal.html`, added to `_layouts/default.html` before
+  `</body>`, holds the markup and includes the rest, so it all lands in the
+  page. No files in `assets/`, no libraries, no build step beyond Jekyll's
   own. The one plugin, `_plugins/f1.rb`, runs as part of the Jekyll build.
+- The panel's parts, in `_includes/terminal/`: `style.css.html` (shared
+  styles), `core.js.html` (where you are, output, lists, the command
+  registry and the tools commands get), `panel.js.html` (opening, closing
+  and the ways in) and `input.js.html` (keys, history, Tab and the block
+  cursor). They share one script.
+- **Commands are one file each** in `_includes/terminal/commands/`. A file
+  holds everything the command needs: its own `<style>` if it has rows of
+  its own, any data written in at build time, and a `<script>` that calls
+  `terminal.add()`. The include lines at the end of `terminal.html` are the
+  order `help` and `hidden` list them in. Removing a command is deleting its
+  file and its line; nothing else refers to it, except `scroll.spec.mjs`,
+  which lists every command.
 - The terminal markup is a `<div role="dialog" aria-label="Terminal"
   aria-modal="false" hidden>` with an `aria-label="Command"` on the input and
   an `aria-live="polite"` output region.
-- The notes, word count and dates come from Liquid at build time
-  (`site.posts`), written into the script as `NOTES` and `STATS`.
-- **Adding a command:** add a method to `actions` (it gets the words after the
-  command as an array). To list it in `help` and let Tab complete it, also
-  add it to `HELP`; leave it out to keep it hidden. Print with
-  `line(parts, className)`, where parts are strings or `[text, true]` for
-  muted text, `labelled(label, value)` for label/value rows, or
-  `showList(label, rows, choose)` for a list people can move through.
-- Until the first key press or click it does nothing except attach a
-  `keydown` listener and `click` listeners on the `h1` and the footer button.
+- The notes come from Liquid at build time (`site.posts`), written into
+  the core as `NOTES`; commands that need their own data (`stats`, `certs`,
+  `f1`) write it in themselves.
+- **Adding a command:** copy a small file in `commands/` (`sudo.html`), and
+  add its include line where it should sit in its list. It returns
+  `{ name, list, about, run(args) }`: `list` is `"help"` (listed, and Tab
+  completes it), `"hidden"`, or left out; `run` gets the words after the
+  name. It can also give `aliases`, and `complete()` for what Tab fills in
+  after the name. Print with `line(parts, className)`, where parts are
+  strings or `[text, true]` for muted text, `labelled(label, value)` for
+  label/value rows, or `showList(label, rows, choose)` for a list people can
+  move through. A command that draws over time calls `hold(stop)` and then
+  `release()`, so nothing else runs meanwhile and Ctrl+C, `clear` and
+  closing can stop it. Everything it can use is in `tools` at the end of
+  `core.js.html`.
+- Until the first key press or click it does nothing except build its
+  commands, attach a `keydown` listener and `click` listeners on the `h1`
+  and the footer buttons.
 - No analytics and no network requests (`f1`'s data is fetched when the
   site builds). The only storage is `theme` remembering dark.
 - **Checks:** `npm run check` runs the checks in `checks/` before every

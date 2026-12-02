@@ -12,12 +12,12 @@ import { files, read, lineAt } from "./lib.mjs";
 
 const ALLOWED = [
   {
-    file: "_includes/terminal.html",
+    file: "_includes/terminal/commands/run.html",
     match: /runTimer = setInterval\(/,
     why: "run's clock: redraws the progress bar every 100ms while it runs",
   },
   {
-    file: "_includes/terminal.html",
+    file: "_includes/terminal/commands/coffee.html",
     match: /coffeeTimer = setInterval\(draw, COFFEE_TICK\)/,
     why: "coffee's frames: one every COFFEE_TICK while the cup fills",
   },

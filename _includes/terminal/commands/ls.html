@@ -1,0 +1,11 @@
+<!-- ls: every note, newest first; choosing one opens it -->
+<script>
+terminal.add(({ notes, showNotes }) => ({
+  name: "ls",
+  list: "help",
+  about: "list the notes",
+  run() {
+    showNotes("Notes", notes);
+  },
+}));
+</script>

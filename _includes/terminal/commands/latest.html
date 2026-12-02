@@ -1,0 +1,12 @@
+<script>
+terminal.add(({ notes, line }) => ({
+  name: "latest",
+  list: "hidden",
+  about: "open the newest note",
+  run() {
+    const note = notes[0]; // newest first, as ls lists them
+    line([["opening ", true], note.title]);
+    location.href = note.url;
+  },
+}));
+</script>

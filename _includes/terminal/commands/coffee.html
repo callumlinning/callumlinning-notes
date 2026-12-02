@@ -1,0 +1,54 @@
+<!-- coffee: a cup fills, then steams -->
+<script>
+terminal.add(({ line, scrollToEnd, hold, release, reduceMotion }) => {
+  const COFFEE_TICK = 150; // ms per frame
+  const CUP_ROWS = 3; // rows of coffee, filled from the bottom
+  const TICKS_PER_ROW = 3;
+  const STEAM_TICKS = 12; // after the cup is full; the steam sways every 2
+
+  function cup(rows, steam) {
+    const steamLines = steam === null ? ["", ""] : steam ? ["    ( (", "     ) )"] : ["     ) )", "    ( ("];
+    const inside = (row) => (CUP_ROWS - row <= rows ? "~~~~~~" : "      ");
+    return [
+      ...steamLines,
+      "  .------.",
+      "  |" + inside(0) + "|__",
+      "  |" + inside(1) + "|  |",
+      "  |" + inside(2) + "|__|",
+      "   \\____/",
+    ].join("\n");
+  }
+
+  function coffee() {
+    line([["brewing…", true]]);
+    const art = line([], "term-gap");
+    art.setAttribute("aria-hidden", "true");
+
+    const fullAt = CUP_ROWS * TICKS_PER_ROW;
+    let tick = 0;
+
+    function draw() {
+      const rows = Math.min(CUP_ROWS, Math.floor(tick / TICKS_PER_ROW));
+      art.textContent = cup(rows, tick < fullAt ? null : Math.floor((tick - fullAt) / 2) % 2 === 0);
+      scrollToEnd();
+
+      if (tick >= fullAt + STEAM_TICKS) {
+        release();
+        line("enjoy.", "term-gap");
+      }
+      tick++;
+    }
+
+    if (reduceMotion.matches) {
+      tick = fullAt + STEAM_TICKS;
+      return draw();
+    }
+
+    const coffeeTimer = setInterval(draw, COFFEE_TICK);
+    hold(() => clearInterval(coffeeTimer));
+    draw();
+  }
+
+  return { name: "coffee", list: "hidden", about: "make a coffee", run: coffee };
+});
+</script>

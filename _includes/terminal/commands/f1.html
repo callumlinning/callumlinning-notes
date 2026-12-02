@@ -1,0 +1,36 @@
+<!-- f1: the podium of the last Formula 1 race that has finished. Spec: "f1"
+     in _specs/terminal.md -->
+<style>
+  /* position, driver (team under it), time */
+  .term-podium {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    column-gap: 16px;
+  }
+</style>
+<script>
+terminal.add(({ line, nameWithSub }) => {
+  // fetched from OpenF1 when the site builds (_plugins/f1.rb), so running
+  // f1 makes no requests. null when OpenF1 couldn't be reached at the build
+  const F1 = {{ site.data.f1 | jsonify }};
+
+  return {
+    name: "f1",
+    list: "hidden",
+    about: "latest f1 podium",
+    run() {
+      if (!F1) {
+        line("no results right now");
+        return line([["try again tomorrow", true]]);
+      }
+
+      // the date sits on the right, over the times, as ls puts its dates
+      line([F1.name, [F1.date, true]], "term-cols term-notes");
+      F1.podium.forEach((result, i) => {
+        // the winner's race time in text colour, the others' gaps muted
+        line([[String(result.position), true], nameWithSub(result.driver, result.team), [result.time, i > 0]], "term-podium term-gap");
+      });
+    },
+  };
+});
+</script>

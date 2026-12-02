@@ -1,0 +1,14 @@
+<script>
+terminal.add(({ notes, line }) => ({
+  name: "random",
+  list: "hidden",
+  about: "open a random note",
+  run() {
+    const others = notes.filter((note) => note.url !== location.pathname);
+    const pool = others.length ? others : notes;
+    const note = pool[Math.floor(Math.random() * pool.length)];
+    line([["opening ", true], note.title]);
+    location.href = note.url;
+  },
+}));
+</script>

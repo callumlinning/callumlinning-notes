@@ -215,9 +215,11 @@ Either way, `deferrals.mjs` becomes an error afterwards.
 
 ### Not in this plan
 
-- **Splitting `terminal.html` (1,430 lines)** into separate CSS and JS files.
-  It would make the file easier to work in, but the spec deliberately keeps
-  it as one include. Revisit once the checks exist.
+- **Splitting `terminal.html` (1,430 lines).** Done after both plans, once
+  the checks existed: the panel in four includes and each command in its own
+  file under `_includes/terminal/commands/`, all still written into the page
+  (see "Build notes" in `_specs/terminal.md`). Every command's output was
+  compared before and after the split and matched.
 - **Lightbox and iOS workarounds** in `default.html` and `main.css`, such as
   pinning the body and waiting a frame before moving focus. They work around
   real browser behaviour, so the audit counts them as informative, not as

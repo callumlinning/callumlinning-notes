@@ -1,0 +1,351 @@
+  /* ---- where you are ----------------------------------------------------- */
+
+  const NOTES = [
+    {% for post in site.posts %}{ date: {{ post.date | date: "%d %b" | jsonify }}, title: {{ post.title | jsonify }}, url: {{ post.url | relative_url | jsonify }}, tags: {{ post.tags | jsonify }} },
+    {% endfor %}
+  ];
+
+  // each note is treated as a folder under ~, named by its slug, so on a
+  // note the prompt reads ~/calruns-numbers $. Anywhere else (the home
+  // page, the 404 page) is ~
+  const HOME = {{ '/' | relative_url | jsonify }};
+  const slugOf = (url) => url.split("/").filter(Boolean).pop() || "";
+  const samePath = (a, b) => a.replace(/\/+$/, "") === b.replace(/\/+$/, "");
+  const HERE = NOTES.find((note) => samePath(note.url, location.pathname));
+  const CWD = HERE ? "~/" + slugOf(HERE.url) : "~";
+  const PROMPT = CWD + " $";
+
+  // like cd in a shell: going where you already are does nothing
+  function go(url) {
+    if (!samePath(url, location.pathname)) location.href = url;
+  }
+
+  /* ---- state ----------------------------------------------------------- */
+
+  const term = document.getElementById("term");
+  const out = term.querySelector(".term-out");
+  const form = term.querySelector(".term-line");
+  const input = term.querySelector(".term-input");
+  const cursor = term.querySelector(".term-cursor");
+  term.querySelector(".term-prompt").textContent = PROMPT;
+  // the footer's terminal button; it starts hidden so it never shows
+  // without this script
+  const openButton = document.getElementById("terminal-button");
+
+  const touch = window.matchMedia("(pointer: coarse)");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  let isOpen = false;
+  let lastFocused = null;
+  let history = [];
+  let historyAt = 0;
+  let held = null; // how to stop the command holding the terminal, if one is
+  let picker = null; // the help or ls list while it has the arrow keys
+  let listCount = 0;
+  let lastTab = null; // the input at the last Tab, so a second Tab lists the matches
+
+  /* ---- output ---------------------------------------------------------- */
+
+  // adds parts to an element: strings, [text, true] for muted text, or
+  // elements that are already built (a button, a name with a line under it)
+  function fill(element, parts) {
+    for (const part of [].concat(parts)) {
+      if (part instanceof Node) {
+        element.append(part);
+        continue;
+      }
+      const [text, muted] = Array.isArray(part) ? part : [part, false];
+      const span = document.createElement("span");
+      span.textContent = text;
+      if (muted) span.className = "term-m";
+      element.append(span);
+    }
+    return element;
+  }
+
+  const scrollToEnd = () => {
+    out.scrollTop = out.scrollHeight;
+  };
+
+  // a row of output, at the end unless `before` is given. The row goes in
+  // whole, then the output scrolls to it, so pass every part here rather
+  // than adding to the row afterwards (checked by checks/browser/scroll)
+  function line(parts, className, before = null) {
+    const row = document.createElement("div");
+    if (className) row.className = className;
+    out.insertBefore(fill(row, parts), before);
+    scrollToEnd();
+    return row;
+  }
+
+  // a muted label and its value, lined up with the rows around it
+  const labelled = (label, value) => line([[label, true], value], "term-cols term-kv");
+
+  // a name with a muted line under it, for one cell of a row
+  const nameWithSub = (name, sub) => {
+    const under = fill(document.createElement("span"), [[sub, true]]);
+    under.className = "term-sub";
+    return fill(document.createElement("span"), [name, under]);
+  };
+
+  function clearOutput() {
+    leavePicker();
+    out.textContent = "";
+  }
+
+  // for output taller than the panel: once it's printed, scroll back so
+  // reading starts at the command rather than landing on the last line
+  function readFromCommand() {
+    const command = out.lastElementChild;
+    requestAnimationFrame(() => {
+      out.scrollTop = command.offsetTop - out.offsetTop;
+    });
+  }
+
+  // the hint's help and the list rows keep focus in the input when clicked,
+  // so the list's keys keep working and a phone keyboard doesn't open or close
+  const keepFocus = (event) => event.preventDefault();
+
+  function commandButton(command) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "term-help";
+    button.textContent = command;
+    button.addEventListener("mousedown", keepFocus);
+    button.addEventListener("click", () => runCommand(command));
+    return button;
+  }
+
+  // the first line on every open; help in it runs help as if typed
+  function hint() {
+    line([["type ", true], commandButton("help"), [" to see what it can do", true]]);
+  }
+
+  // "did you mean tags?", with the guess as a button that runs it
+  function suggest(command) {
+    line([["did you mean ", true], commandButton(command), ["?", true]]);
+  }
+
+  {% include edit-distance.js.html %}
+
+  // the name most like a mistyped word, or null when nothing is close:
+  // the start of exactly one name ("colo"), or one or two edits away
+  // (one for short words, where two would match almost anything)
+  function closest(word, names) {
+    const starts = names.filter((name) => word.length >= 3 && name.startsWith(word));
+    if (starts.length === 1) return starts[0];
+
+    let best = null;
+    let bestDistance = word.length <= 4 ? 2 : 3;
+    for (const name of names) {
+      const d = distance(word, name);
+      if (d < bestDistance) {
+        best = name;
+        bestDistance = d;
+      }
+    }
+    return best;
+  }
+
+  /* ---- commands: one file each, in _includes/terminal/commands/ -------- */
+
+  // name -> command, aliases included, in the order the files added them,
+  // which is the order help and hidden list them in
+  const commands = new Map();
+
+  // a command file calls terminal.add(make). make gets the tools at the end
+  // of this file and returns a command, or an array of them:
+  //   name      what's typed
+  //   run(args) runs it, given the words typed after the name
+  //   list      "help" to list it in help and let Tab complete it, "hidden"
+  //             for the hidden list, or left out for neither
+  //   about     what it does, for that list
+  //   aliases   other names that run it; typos never suggest these
+  //   tab       true to let Tab complete it without listing it in help
+  //   complete  returns what Tab can fill in for the word after the name
+  function add(make) {
+    for (const command of [].concat(make(tools))) {
+      for (const name of [command.name, ...(command.aliases || [])]) commands.set(name, command);
+    }
+  }
+
+  // each command once, without its aliases
+  const everyCommand = () => [...commands].filter(([name, command]) => name === command.name).map(([, command]) => command);
+  const listed = (list) => everyCommand().filter((command) => command.list === list);
+
+  function runCommand(raw) {
+    if (isBusy()) return; // e.g. a click on an earlier help list mid-run
+    raw = raw.trim();
+    if (raw) history.push(raw);
+    historyAt = history.length;
+
+    leavePicker();
+    line([[PROMPT, true], " " + raw], "term-gap");
+    const [name, ...args] = raw.toLowerCase().split(/\s+/);
+    if (!name) return;
+
+    if (commands.has(name)) return commands.get(name).run(args);
+    line("command not found: " + name);
+    const guess = closest(name, everyCommand().map((command) => command.name));
+    if (guess) suggest([guess, ...args].join(" "));
+    else line([["try help", true]]);
+  }
+
+  // run and coffee draw over time, so they hold the terminal until they
+  // finish: the prompt hides and nothing can be typed, so two can't draw
+  // over each other. stop() ends one early; Ctrl+C, clear and closing all
+  // release() it
+  const isBusy = () => held !== null;
+
+  function hold(stop) {
+    held = stop;
+    markBusy();
+  }
+
+  function release() {
+    const stop = held;
+    held = null;
+    stop?.();
+    markBusy();
+  }
+
+  function markBusy() {
+    const busy = isBusy();
+    if (term.classList.contains("is-busy") === busy) return;
+    term.classList.toggle("is-busy", busy);
+    setInput("");
+    if (!busy) scrollToEnd();
+  }
+
+  /* ---- lists you can choose from: help, ls and tags -------------------- */
+
+  // commands as help shows them: name, then what it does in muted;
+  // choosing one runs it as if it had been typed
+  function showCommands(label, commands) {
+    showList(
+      label,
+      commands.map((command) => [command.name, [command.about, true]]),
+      (i) => runCommand(commands[i].name)
+    );
+  }
+
+  // notes as ls shows them: title, then the date in muted; choosing one opens it
+  function showNotes(label, notes) {
+    showList(
+      label,
+      notes.map((note) => [note.title, [note.date, true]]),
+      (i) => (location.href = notes[i].url),
+      "term-notes"
+    );
+  }
+
+  // rows: one array of parts per row, in the shape fill() takes.
+  // choose(i) runs for Enter on the highlighted row or a click on any row.
+  function showList(label, rows, choose, className = "") {
+    const list = document.createElement("div");
+    list.id = "term-list-" + ++listCount;
+    list.setAttribute("role", "listbox");
+    list.setAttribute("aria-label", label);
+    list.addEventListener("mousedown", keepFocus);
+
+    const options = rows.map((parts, i) => {
+      const row = fill(document.createElement("div"), parts);
+      row.id = list.id + "-" + i;
+      row.className = "term-cols term-option " + className;
+      row.setAttribute("role", "option");
+      row.addEventListener("click", () => choose(i));
+      return row;
+    });
+    list.append(...options);
+    out.append(list);
+    // show the whole list; pick(0) below then scrolls back up to the first
+    // row only when the list is taller than the panel
+    scrollToEnd();
+
+    // the list takes over: the prompt hides and the first row is
+    // highlighted, so the arrows, Tab and Enter clearly belong to the list
+    picker = { list, rows: options, choose, index: 0 };
+    term.classList.add("is-picking");
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-expanded", "true");
+    input.setAttribute("aria-controls", list.id);
+    pick(0);
+  }
+
+  function mark(row, on) {
+    row.classList.toggle("is-active", on);
+    row.setAttribute("aria-selected", String(on));
+  }
+
+  function pick(index) {
+    mark(picker.rows[picker.index], false);
+    picker.index = index;
+    const row = picker.rows[index];
+    mark(row, true);
+    row.scrollIntoView({ block: "nearest" });
+    input.setAttribute("aria-activedescendant", row.id);
+  }
+
+  function leavePicker() {
+    if (!picker) return;
+    mark(picker.rows[picker.index], false);
+    picker = null;
+    term.classList.remove("is-picking");
+    for (const name of ["role", "aria-expanded", "aria-controls", "aria-activedescendant"]) {
+      input.removeAttribute(name);
+    }
+  }
+
+  /* ---- times: shared by pace and run ------------------------------------ */
+
+  // "25:00" or "1:55:17" to seconds; NaN if it can't be read
+  function seconds(text) {
+    if (!/^\d{1,2}(:\d{2}){1,2}$/.test(text || "")) return NaN;
+    const parts = text.split(":").map(Number);
+    if (parts.slice(1).some((part) => part > 59)) return NaN;
+    return parts.reduce((total, part) => total * 60 + part, 0);
+  }
+
+  // seconds to "4:52" or "1:55:17"
+  function duration(total) {
+    total = Math.round(total);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = String(total % 60).padStart(2, "0");
+    return h ? h + ":" + String(m).padStart(2, "0") + ":" + s : m + ":" + s;
+  }
+
+  /* ---- what a command file gets ------------------------------------------ */
+
+  const tools = {
+    // where you are, and the notes
+    notes: NOTES,
+    home: HOME,
+    cwd: CWD,
+    slugOf,
+    go,
+    // printing
+    line,
+    labelled,
+    nameWithSub,
+    suggest,
+    readFromCommand,
+    clearOutput,
+    scrollToEnd,
+    // lists people can choose from
+    showList,
+    showNotes,
+    showCommands,
+    listed,
+    // other commands, and the panel
+    runCommand,
+    closest,
+    close,
+    // commands that draw over time
+    hold,
+    release,
+    reduceMotion,
+    // times, for pace and run
+    seconds,
+    duration,
+  };

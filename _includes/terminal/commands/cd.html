@@ -1,0 +1,25 @@
+<!-- cd: opens a note by its slug, as if it were a folder -->
+<script>
+terminal.add(({ notes, home, slugOf, go, line, suggest, closest }) => ({
+  name: "cd",
+  list: "hidden",
+  about: "move between notes",
+  complete: () => notes.map((note) => slugOf(note.url)),
+  run(args) {
+    // cd, cd ~, cd /, cd .. and cd ../ all go home; ./, ~/ and slashes
+    // around a note's name are dropped, so cd ~/calruns-numbers/ works too
+    const target = (args[0] || "~").replace(/^(\.\/|~\/|\/)+/, "").replace(/\/+$/, "");
+    if (target === ".") return;
+    if (!target || target === "~" || target === "..") return go(home);
+
+    const slugs = notes.map((note) => slugOf(note.url));
+    const note = notes[slugs.indexOf(target)];
+    if (note) return go(note.url);
+
+    line("cd: no such note: " + args[0]);
+    const guess = closest(target, slugs);
+    if (guess) suggest("cd " + guess);
+    else line([["try ls", true]]);
+  },
+}));
+</script>

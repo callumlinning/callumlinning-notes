@@ -1,0 +1,28 @@
+<!-- certs: my certifications, from _data/certifications.csv (LinkedIn's
+     export, trimmed to three columns) -->
+<script>
+terminal.add(({ line, nameWithSub, readFromCommand }) => {
+  // newest first. Certs from the same month keep the file's later-first order
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const earned = (date) => {
+    const [month, year] = date.split(" ");
+    return Number(year) * 12 + MONTHS.indexOf(month);
+  };
+  const CERTS = [
+    {% for cert in site.data.certifications %}{ name: {{ cert["Name"] | jsonify }}, issuer: {{ cert["Authority"] | jsonify }}, date: {{ cert["Started On"] | jsonify }} },
+    {% endfor %}
+  ].reverse().sort((a, b) => earned(b.date) - earned(a.date));
+
+  return {
+    name: "certs",
+    list: "help",
+    about: "my certifications",
+    run() {
+      readFromCommand();
+      CERTS.forEach((cert, i) => {
+        line([nameWithSub(cert.name, cert.issuer), [cert.date, true]], "term-cols term-notes" + (i ? " term-gap" : ""));
+      });
+    },
+  };
+});
+</script>

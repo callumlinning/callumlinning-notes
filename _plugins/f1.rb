@@ -1,7 +1,7 @@
 # Fetches the last finished Formula 1 race's podium from OpenF1 while the
 # site builds, so the terminal's f1 command can print it without visitors'
-# browsers making any requests. It lands in site.data["f1"]; terminal.html
-# writes it into the page.
+# browsers making any requests. It lands in site.data["f1"];
+# _includes/terminal/commands/f1.html writes it into the page.
 #
 # The site rebuilds on every push and daily at 06:00, so the podium is at
 # most a day old. If OpenF1 can't be reached, the build carries on and

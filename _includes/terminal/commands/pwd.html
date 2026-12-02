@@ -1,0 +1,10 @@
+<script>
+terminal.add(({ line, cwd }) => ({
+  name: "pwd",
+  list: "hidden",
+  about: "where you are",
+  run() {
+    line(cwd);
+  },
+}));
+</script>

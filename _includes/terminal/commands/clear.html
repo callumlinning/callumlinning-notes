@@ -1,0 +1,11 @@
+<script>
+terminal.add(({ release, clearOutput }) => ({
+  name: "clear",
+  list: "hidden",
+  about: "clear the screen",
+  run() {
+    release();
+    clearOutput();
+  },
+}));
+</script>

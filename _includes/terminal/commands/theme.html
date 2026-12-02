@@ -1,0 +1,52 @@
+<!-- theme: switches light and dark. Also runs the footer's theme button,
+     which stays hidden without this file. The head script in default.html
+     reads the saved choice on the next page load -->
+<script>
+terminal.add(({ line, reduceMotion }) => {
+  const themeButton = document.getElementById("theme-button");
+
+  // dark sets data-theme on <html>, which swaps the colour tokens.
+  // Flips the theme, then runs after(dark) as part of the same change.
+  // Crossfades where the browser can and motion is welcome; otherwise
+  // the switch is instant
+  function switchTheme(after) {
+    const dark = document.documentElement.dataset.theme !== "dark";
+    const swap = () => {
+      setTheme(dark);
+      after?.(dark);
+    };
+    if (document.startViewTransition && !reduceMotion.matches) document.startViewTransition(swap);
+    else swap();
+  }
+
+  function setTheme(dark) {
+    const root = document.documentElement;
+    themeButton?.setAttribute("aria-pressed", String(dark));
+    if (dark) root.dataset.theme = "dark";
+    else delete root.dataset.theme;
+    document.querySelector('meta[name="theme-color"]').content = dark ? "#0b0b0c" : "#fafafa";
+    document.querySelector('meta[name="color-scheme"]').content = dark ? "dark" : "light";
+    try {
+      if (dark) localStorage.setItem("theme", "dark");
+      else localStorage.removeItem("theme");
+    } catch (e) {
+      // storage blocked: the theme still changes, just for this page
+    }
+  }
+
+  if (themeButton) {
+    themeButton.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === "dark"));
+    themeButton.hidden = false;
+    themeButton.addEventListener("click", () => switchTheme());
+  }
+
+  return {
+    name: "theme",
+    list: "help",
+    about: "switch themes",
+    run() {
+      switchTheme((dark) => line(dark ? "dark" : "light"));
+    },
+  };
+});
+</script>

@@ -1,0 +1,125 @@
+  /* ---- opening and closing --------------------------------------------- */
+
+  function open() {
+    if (isOpen) return;
+    isOpen = true;
+
+    lastFocused = document.activeElement;
+    window.getSelection()?.removeAllRanges();
+
+    // every open is a clean slate: no output, no history, just the hint.
+    // Done here rather than on close so the old output stays visible while
+    // the close animation plays.
+    clearOutput();
+    setInput("");
+    history = [];
+    historyAt = 0;
+    hint();
+
+    term.hidden = false;
+    if (touch.matches) document.documentElement.classList.add("term-locked");
+    fitToKeyboard();
+    // the closed styles have to be painted once before .is-open, or there is
+    // nothing to transition from
+    void term.offsetWidth;
+    term.classList.add("is-open");
+    openButton?.setAttribute("aria-expanded", "true");
+    input.focus({ preventScroll: true });
+  }
+
+  function close() {
+    if (!isOpen) return;
+    isOpen = false;
+    release();
+    leavePicker();
+
+    term.classList.remove("is-open");
+    document.documentElement.classList.remove("term-locked");
+    openButton?.setAttribute("aria-expanded", "false");
+    // stay rendered until the close transition is done, however long the CSS
+    // makes it. A reopen before then reverses it, which cancels the closing
+    // transitions, so the panel stays (checked by checks/browser/close)
+    afterTransitions(term, () => {
+      if (!isOpen) term.hidden = true;
+    });
+
+    if (lastFocused && lastFocused !== document.body && document.contains(lastFocused)) {
+      lastFocused.focus({ preventScroll: true });
+    } else {
+      input.blur();
+    }
+    lastFocused = null;
+  }
+
+  const toggle = () => (isOpen ? close() : open());
+
+  // runs `then` once the element's own transitions have finished or been
+  // cancelled; at once if it has none
+  function afterTransitions(element, then) {
+    const running = element.getAnimations().filter((a) => a.effect?.target === element);
+    Promise.allSettled(running.map((a) => a.finished)).then(then);
+  }
+
+  // phones: with the keyboard up, fill the visible space above it
+  function fitToKeyboard() {
+    const viewport = window.visualViewport;
+    if (!viewport || !touch.matches) return;
+
+    const keyboard = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+    if (keyboard > 80) {
+      term.style.bottom = keyboard + 8 + "px";
+      term.style.height = viewport.height - 16 + "px";
+    } else {
+      term.style.bottom = "";
+      term.style.height = "";
+    }
+  }
+
+  window.visualViewport?.addEventListener("resize", () => {
+    if (isOpen) fitToKeyboard();
+  });
+
+  /* ---- ways in and out --------------------------------------------------- */
+
+  term.querySelector(".term-close").addEventListener("click", close);
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isOpen) {
+      event.preventDefault();
+      // in a list, the first Esc only leaves the list
+      return picker ? leavePicker() : close();
+    }
+
+    if (event.key !== "`" || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (document.body.classList.contains("lightbox-open")) return;
+
+    const target = event.target;
+    const typing = target !== input && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+    if (typing) return;
+
+    event.preventDefault();
+    toggle();
+  });
+
+  // a click anywhere outside the panel closes it; the footer button is left
+  // out because it toggles on its own click
+  document.addEventListener("pointerdown", (event) => {
+    if (isOpen && !term.contains(event.target) && !openButton?.contains(event.target)) close();
+  });
+
+  if (openButton) {
+    openButton.hidden = false;
+    openButton.addEventListener("click", toggle);
+  }
+
+  // phones: five taps on the page heading within two seconds
+  let taps = [];
+  document.querySelector("main h1")?.addEventListener("click", () => {
+    const now = Date.now();
+    taps = taps.filter((at) => now - at < 2000);
+    taps.push(now);
+    if (taps.length >= 5) {
+      taps = [];
+      open();
+    }
+  });

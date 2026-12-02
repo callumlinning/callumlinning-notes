@@ -1,0 +1,43 @@
+<!-- tags: every tag, or the notes with one. Tags come from each note's
+     front matter -->
+<script>
+terminal.add(({ notes, line, showList, showNotes, runCommand }) => {
+  // tags are stored as slugs ("vibe-coding") and shown as words, like on a note
+  const tagName = (tag) => tag.replace(/-/g, " ");
+
+  // [tag, count] for every tag, most used first, then a to z
+  function tagCounts() {
+    const counts = new Map();
+    for (const note of notes) for (const tag of note.tags) counts.set(tag, (counts.get(tag) || 0) + 1);
+    return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }
+
+  return {
+    name: "tags",
+    list: "help",
+    about: "notes by tag",
+    complete: () => tagCounts().map(([tag]) => tag),
+    run(args) {
+      // every tag, most used first; choosing one runs `tags <tag>`
+      if (!args.length) {
+        const tags = tagCounts();
+        return showList(
+          "Tags",
+          tags.map(([tag, count]) => [tagName(tag), [count + (count === 1 ? " note" : " notes"), true]]),
+          (i) => runCommand("tags " + tags[i][0]),
+          "term-notes"
+        );
+      }
+
+      // `tags vibe coding` and `tags vibe-coding` both work
+      const tag = args.join("-");
+      const tagged = notes.filter((note) => note.tags.includes(tag));
+      if (!tagged.length) {
+        line("no notes tagged " + tagName(tag));
+        return line([["try tags", true]]);
+      }
+      showNotes("Notes tagged " + tagName(tag), tagged);
+    },
+  };
+});
+</script>

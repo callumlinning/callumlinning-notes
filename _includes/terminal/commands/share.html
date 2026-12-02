@@ -1,0 +1,20 @@
+<script>
+terminal.add(({ line }) => ({
+  name: "share",
+  list: "hidden",
+  about: "copy this page's link",
+  async run() {
+    // the page's own address, without any ?query or #section, and without
+    // the trailing slash (GitHub Pages sends /note on to /note/)
+    const link = location.origin + location.pathname.replace(/\/+$/, "");
+    try {
+      await navigator.clipboard.writeText(link);
+      line([["copied ", true], link]);
+    } catch (e) {
+      // no clipboard access (an old browser, or permission refused):
+      // print it so it can be copied by hand
+      line(link);
+    }
+  },
+}));
+</script>

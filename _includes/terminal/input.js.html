@@ -1,0 +1,167 @@
+  /* ---- input ----------------------------------------------------------- */
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (isBusy()) return;
+    if (picker && !input.value) return picker.choose(picker.index);
+
+    const value = input.value;
+    setInput("");
+    runCommand(value);
+  });
+
+  // while run or coffee is going, typing does nothing (beforeinput catches
+  // phone keyboards too, which don't always send key events)
+  input.addEventListener("beforeinput", (event) => {
+    if (isBusy()) event.preventDefault();
+  });
+
+  input.addEventListener("keydown", (event) => {
+    const { key, shiftKey } = event;
+
+    if (isBusy()) {
+      // Ctrl+C stops it, as in a real terminal; Esc still closes the panel
+      if (event.ctrlKey && key.toLowerCase() === "c") {
+        event.preventDefault();
+        release();
+        line([["^C", true]]);
+      } else if (key !== "Escape") {
+        event.preventDefault();
+      }
+      return;
+    }
+
+    if (picker && !input.value && (key === "ArrowUp" || key === "ArrowDown" || key === "Tab")) {
+      event.preventDefault();
+      const step = key === "ArrowUp" || (key === "Tab" && shiftKey) ? -1 : 1;
+      return pick(Math.max(0, Math.min(picker.rows.length - 1, picker.index + step)));
+    }
+
+    // shell shortcuts. Ctrl, not Cmd, as in a real terminal on a Mac too
+    if (event.ctrlKey && !event.altKey && !event.metaKey) {
+      const letter = key.toLowerCase();
+
+      // Ctrl+L clears the screen and keeps what's typed
+      if (letter === "l") {
+        event.preventDefault();
+        clearOutput();
+        return;
+      }
+
+      if (letter === "u") {
+        event.preventDefault();
+        setInput(input.value.slice(input.selectionEnd), 0);
+        return;
+      }
+
+      // Ctrl+C abandons the line, unless there's a selection to copy
+      if (letter === "c" && input.selectionStart === input.selectionEnd) {
+        event.preventDefault();
+        leavePicker();
+        line([[PROMPT, true], " " + input.value, ["^C", true]], "term-gap");
+        setInput("");
+        return;
+      }
+    }
+
+    // otherwise up/down step through the commands typed since opening
+    if ((key === "ArrowUp" || key === "ArrowDown") && history.length) {
+      event.preventDefault();
+      historyAt = Math.max(0, Math.min(history.length, historyAt + (key === "ArrowUp" ? -1 : 1)));
+      setInput(history[historyAt] || "");
+      return;
+    }
+
+    if (key === "Tab" && input.value && !shiftKey) {
+      event.preventDefault();
+      complete();
+    }
+  });
+
+  // Tab, as in bash: one match is filled in; several fill in the part they
+  // share, and a second Tab lists them. The first word completes the
+  // commands in help (hidden ones stay hidden); after that, whatever the
+  // command's own complete() offers, such as note names after cd
+  function complete() {
+    const value = input.value;
+    const words = value.toLowerCase().split(" ");
+    const command = commands.get(words[0]);
+    let options;
+    if (words.length === 1) options = everyCommand().filter((c) => c.list === "help" || c.tab).map((c) => c.name);
+    else if (words.length === 2 && command?.complete) options = command.complete();
+    else return;
+
+    const word = words[words.length - 1];
+    const matches = options.filter((option) => option.startsWith(word));
+    if (!matches.length) return;
+
+    const before = value.slice(0, value.length - word.length);
+    if (matches.length === 1) {
+      lastTab = null;
+      return setInput(before + matches[0]);
+    }
+
+    let shared = matches[0];
+    for (const match of matches) while (!match.startsWith(shared)) shared = shared.slice(0, -1);
+    if (shared.length > word.length) {
+      setInput(before + shared);
+      lastTab = input.value;
+      return;
+    }
+
+    if (lastTab === value) {
+      line([[PROMPT, true], " " + value], "term-gap");
+      line(matches.join("  "));
+    }
+    lastTab = value;
+  }
+
+  function setInput(value, at = value.length) {
+    input.value = value;
+    input.setSelectionRange(at, at);
+    placeCursor();
+  }
+
+  // typing anything leaves the list, so the arrows go back to the history
+  input.addEventListener("input", () => {
+    lastTab = null;
+    leavePicker();
+  });
+
+  /* ---- the block cursor (computers only; see the CSS) ------------------ */
+
+  const measure = document.createElement("canvas").getContext("2d");
+
+  // over the character the caret is before, or after the last one. Hidden
+  // while text is selected (the selection shows instead) and when the line
+  // doesn't have focus. The font is monospace, so every character is as
+  // wide as a 0
+  function placeCursor() {
+    const on = isOpen && document.activeElement === input && input.selectionStart === input.selectionEnd;
+    cursor.classList.toggle("is-on", on);
+    if (!on) return;
+
+    const style = getComputedStyle(input);
+    measure.font = style.fontSize + " " + style.fontFamily;
+    const width = measure.measureText("0").width;
+    const at = input.selectionStart;
+    const x = input.offsetLeft + at * width - input.scrollLeft;
+
+    cursor.textContent = input.value[at] || " ";
+    cursor.style.width = width + "px";
+    cursor.style.height = input.offsetHeight + "px";
+    cursor.style.lineHeight = input.offsetHeight + "px";
+    cursor.style.transform = `translate(${x}px, ${input.offsetTop}px)`;
+
+    // solid while it moves, blinking again once it settles
+    cursor.style.animation = "none";
+    void cursor.offsetWidth;
+    cursor.style.animation = "";
+  }
+
+  for (const name of ["input", "keyup", "mouseup", "select", "focus", "blur", "scroll"]) {
+    input.addEventListener(name, placeCursor);
+  }
+  document.addEventListener("selectionchange", () => {
+    if (document.activeElement === input) placeCursor();
+  });

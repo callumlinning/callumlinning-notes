@@ -1,0 +1,22 @@
+<!-- help and hidden: the lists of commands, built from what the other
+     command files add -->
+<script>
+terminal.add(({ listed, showCommands }) => [
+  {
+    name: "help",
+    // help isn't in its own list, but Tab still completes it
+    tab: true,
+    // other words people try for help
+    aliases: ["start", "commands", "menu", "?"],
+    run() {
+      showCommands("Commands", listed("help"));
+    },
+  },
+  {
+    name: "hidden",
+    run() {
+      showCommands("Hidden commands", listed("hidden"));
+    },
+  },
+]);
+</script>

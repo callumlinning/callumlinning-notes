@@ -1,0 +1,73 @@
+<!-- run: a 5k in splits, drawn over 6 seconds. Spec: "run" in
+     _specs/terminal.md -->
+<style>
+  .term-splits {
+    display: grid;
+    grid-template-columns: 64px 64px minmax(0, 1fr);
+  }
+
+  /* the progress bar: never wraps; run() sizes it to fit */
+  .term-out > .term-bar {
+    display: flex;
+    gap: 16px;
+    white-space: pre;
+  }
+
+  .term-bar-left {
+    color: var(--rule-strong);
+  }
+</style>
+<script>
+terminal.add(({ line, scrollToEnd, hold, release, reduceMotion, duration }) => {
+  const KM_MS = 1200;
+  const BAR_MAX = 30; // characters; fewer when the panel is narrow
+
+  function run() {
+    // whole seconds between 4:30 and 6:00 per km, so the totals always add up
+    const splits = Array.from({ length: 5 }, () => 270 + Math.floor(Math.random() * 91));
+
+    const bar = line([], "term-bar term-gap");
+    bar.setAttribute("aria-hidden", "true");
+    bar.innerHTML = '<span><span></span><span class="term-bar-left"></span></span><span class="term-m"></span>';
+    const [done, left] = bar.firstChild.children;
+    const distance = bar.lastChild;
+
+    // as many bar characters as fit beside the widest distance, "5.00 km",
+    // so it stays on one line on a phone
+    done.textContent = "━";
+    distance.textContent = "5.00 km";
+    const room = bar.clientWidth - parseFloat(getComputedStyle(bar).columnGap) - distance.offsetWidth;
+    const cells = Math.max(10, Math.min(BAR_MAX, Math.floor(room / done.getBoundingClientRect().width)));
+
+    let shown = 0;
+    let total = 0;
+
+    function draw(km) {
+      for (; shown < Math.floor(km); shown++) {
+        total += splits[shown];
+        line([[shown + 1 + " km", true], duration(splits[shown]), [duration(total), true]], "term-splits", bar);
+      }
+
+      const filled = Math.round((km / 5) * cells);
+      done.textContent = "━".repeat(filled);
+      left.textContent = "━".repeat(cells - filled);
+      distance.textContent = km.toFixed(2) + " km";
+      scrollToEnd();
+
+      if (km >= 5) {
+        release();
+        line("5.00 km · " + duration(total) + " · " + duration(total / 5) + " /km", "term-gap");
+      }
+    }
+
+    if (reduceMotion.matches) return draw(5);
+
+    const startedAt = performance.now();
+    const runTimer = setInterval(() => draw(Math.min(5, (performance.now() - startedAt) / KM_MS)), 100);
+    hold(() => clearInterval(runTimer));
+    draw(0);
+  }
+
+  return { name: "run", list: "help", about: "go for a quick 5k", run };
+});
+</script>
