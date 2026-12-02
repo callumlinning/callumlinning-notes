@@ -1,27 +1,18 @@
-<!-- colophon: how the site is made; this used to be the /colophon/ page.
-     Its colours are checked against main.css by checks/static/palette -->
+<!-- colophon: how the site is made; this used to be the /colophon/ page -->
 <script>
 terminal.add(({ line, labelled, readFromCommand }) => {
   // each entry is a heading with either a paragraph or label/value rows
   const COLOPHON = [
     ["", "This site is plain HTML and CSS, generated from Markdown files by a small Jekyll setup. There are no frameworks, no analytics, no cookies and no third-party requests. I built it with Claude, starting in November 2026."],
     ["type", [
-      ["typeface", "Geist, self-hosted as a single variable font file"],
-      ["code", "The system monospace: SF Mono, Consolas or Liberation Mono"],
-    ]],
-    ["colour", [
-      ["background", "#fafafa"],
-      ["text", "#333333"],
-      ["muted", "#6f6f6f"],
-      ["lines", "#e8e8e8"],
+      ["text", "Geist, self-hosted"],
+      ["code", "The system monospace"],
     ]],
     ["build", [
-      ["writing", "Markdown, one file per note"],
-      ["generator", "Jekyll, with kramdown and Rouge for code"],
-      ["hosting", "GitHub Pages, deployed by GitHub Actions on every push"],
-      ["schedule", "A daily rebuild at 06:00 so notes dated in the future go live on the day"],
+      ["made with", "Jekyll, hosted on GitHub Pages"],
+      ["deployed", "On every push, and daily at 06:00 so notes dated ahead go live on the day"],
     ]],
-    ["scripts", "There's a little JavaScript, mostly on notes: image zoom, copy buttons on code blocks and links to section headings. Every page also says hello in the browser console, and has this terminal. Everything still reads fine without it."],
+    ["scripts", "Image zoom, copy buttons and heading links on notes, and this terminal. Everything still reads fine without them."],
   ];
 
   return {

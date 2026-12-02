@@ -172,7 +172,7 @@ for one. The 404 page guesses the note you meant with the same edit distance
 | `tags [tag]` | On its own: every tag used on a note, most used first (then a to z), with how many notes use it in muted (`2 notes`). Choosing a tag runs `tags <tag>`. With a tag: the notes with that tag, laid out and opened like `ls`. `tags vibe coding` and `tags vibe-coding` both work; tags show as words, as on a note. An unknown tag prints `no notes tagged <tag>` and a muted `try tags`. Tags come from each note's front matter when the site builds |
 | `whoami` | `Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.` Hidden: not in `help` and not offered by Tab completion |
 | `certs` | My certifications, newest first: the name in text colour with the issuer muted under it, and the month earned (`Nov 2026`) muted on the right, like `ls`. Starts reading from the command, like `colophon`. Read at build time from `_data/certifications.csv`: LinkedIn's Certifications export trimmed to its `Name`, `Authority` and `Started On` columns (links and licence numbers stay out of the repo). To update it, replace the rows with a fresh export's, keeping those three columns |
-| `colophon` | How the site is made: an intro line, then type, colour and build as label/value rows (label in muted), then a line on scripts. This replaced the old `/colophon/` page, so it is the only place this lives |
+| `colophon` | How the site is made: an intro line, then type and build as label/value rows (label in muted), then a line on scripts. This replaced the old `/colophon/` page, so it is the only place this lives |
 | `clear` | Empties the output. Hidden: not in `help` and not offered by Tab completion |
 | `exit` | Closes the terminal. Hidden, like `clear`; the close button, Esc and the footer button close it too |
 | `pace <time> [distance]` | Works out the pace for a race time and predicts the other distances (below). Hidden: not in `help` and not offered by Tab completion |
@@ -437,8 +437,6 @@ and anything that would make the terminal a way to use the site.
   Enter runs the command or opens the note, a click or tap does the same for
   any row, and after typing or Esc the arrows step through the history again
   (by hand).
-- The colophon's colours are the stylesheet's light colours
-  (checks/static/palette).
 - Nothing waits for an animation with a duration typed into the script
   (checks/static/timers).
 - With JavaScript disabled the site works as before and the footer shows
