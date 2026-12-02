@@ -755,6 +755,9 @@
     });
     list.append(...options);
     out.append(list);
+    // show the whole list; pick(0) below then scrolls back up to the first
+    // row only when the list is taller than the panel
+    out.scrollTop = out.scrollHeight;
 
     // the list takes over: the prompt hides and the first row is
     // highlighted, so the arrows, Tab and Enter clearly belong to the list
