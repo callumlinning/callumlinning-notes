@@ -180,6 +180,7 @@ for one. With no close command it prints a muted `try help`.
 | `sudo …` | Any `sudo` command prints `nice try.` Hidden |
 | `hello` | Prints `hello.` and a muted `thanks for finding the terminal.`, matching the hello in the browser console. Hidden |
 | `coffee` | Prints a muted `brewing…`, then a small text cup that fills with `~` from the bottom, one row at a time, then steams for a couple of seconds (the steam sways), then `enjoy.`. About 3.5 seconds in all, 150ms a frame. The cup is `aria-hidden`; the two lines of text are what a screen reader hears. With reduced motion it shows the full, steaming cup at once. While it brews the terminal is busy, as during `run`: the prompt hides and typing does nothing; Ctrl+C or closing the terminal stops it. Hidden |
+| `f1` | The podium of the last Formula 1 race that has finished, from [OpenF1](https://openf1.org) (below). Hidden |
 | `start`, `commands`, `menu`, `?` | Other words people try for help: each shows the `help` list, exactly as `help` does. Hidden |
 | `hidden` | The hidden commands, laid out and chosen like `help`: name, then what it does in muted. `hidden` itself isn't in either list, and nor are the `help` aliases |
 
@@ -187,9 +188,9 @@ Commands are matched on their first word, so `pace 25:00` runs `pace` with
 `25:00` as its argument. The `help` list, in order: `run`, `ls`, `tags`, `stats`,
 `theme`, `certs`, `colophon`. The hidden commands are `cd`, `pwd`, `clear`,
 `exit`, `pace`, `whoami`, `random`, `latest`, `share`, `home`, `sudo`,
-`hello` and `coffee`, plus `start`,
+`hello`, `coffee` and `f1`, plus `start`,
 `commands`, `menu` and `?`, which show the `help` list. `hidden` lists them
-all, in this order: `cd`, `pwd`, `pace`, `coffee`, `random`, `latest`,
+all, in this order: `cd`, `pwd`, `pace`, `coffee`, `f1`, `random`, `latest`,
 `share`, `home`, `whoami`, `hello`, `sudo`, `clear`, `exit`. A new hidden command goes
 in both `actions` and the `HIDDEN` list.
 
@@ -211,6 +212,45 @@ marathon    3:59:47    5:41 /km
   too, with the distance labels and paces in muted.
 - No time, or one that can't be read, prints a muted usage line:
   `try pace 25:00, or pace 52:00 10k`.
+
+### `f1`
+
+```
+~ $ f1
+Qatar Grand Prix          29 Nov 2026
+1   Kimi Antonelli               1:23:58
+    Mercedes
+2   George Russell              +31.476s
+    Mercedes
+3   Oscar Piastri               +33.017s
+    McLaren
+```
+
+- Prints a muted `checking the last race…` while it loads, and the terminal
+  is busy, as during `run`: the prompt hides, typing does nothing, and
+  Ctrl+C, `clear` or closing the terminal stops it (the request is aborted).
+  The checking line goes once the results are in.
+- Data comes from the OpenF1 API (`api.openf1.org/v1`), which is free, needs
+  no key and allows requests from any site. It is fetched each time `f1` is
+  run and never stored.
+  1. `sessions?session_name=Race&year=<this year>`, and last year's too
+     only when fewer than two races have finished this year (so it still
+     works before the first race of a season). The newest race whose
+     `date_end` has passed and isn't cancelled is the one shown.
+  2. `session_result?session_key=…&position<=3` for the podium. If the
+     newest race has no results yet, it uses the one before it.
+  3. `drivers?session_key=…` for names and teams, and
+     `meetings?meeting_key=…` for the Grand Prix's name.
+- The heading is the Grand Prix's name, with the race date in muted on
+  the right, lined up with the times below (as `ls` puts its dates). Each
+  row is the position in muted, the driver with their team muted under it
+  (like `certs`), and on the right the winner's race time, or for the others
+  their gap to the winner in muted. No team colours.
+- The free tier allows about 3 requests a second, so the requests go one
+  at a time, and a `429` waits a second and tries again (three tries in
+  all).
+- If anything fails (offline, OpenF1 down or rate limiting), it prints
+  `couldn't reach the results` and a muted `try again in a bit`.
 
 Up/down arrows step through this session's history, except while a list
 from `help` or `ls` is active (below). History lasts only until the terminal
@@ -318,8 +358,8 @@ Rules:
   `showList(label, rows, choose)` for a list people can move through.
 - Until the first key press or click it does nothing except attach a
   `keydown` listener and `click` listeners on the `h1` and the footer button.
-- No analytics and no network requests. The only storage is `theme`
-  remembering dark.
+- No analytics. The only network request is `f1`'s, made only when it is
+  run. The only storage is `theme` remembering dark.
 
 ## Out of scope
 

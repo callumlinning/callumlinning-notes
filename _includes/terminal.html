@@ -196,6 +196,13 @@
     outline-offset: 1px;
   }
 
+  /* f1: position, driver (team under it), time */
+  .term-podium {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    column-gap: 16px;
+  }
+
   .term-pace {
     display: grid;
     grid-template-columns: 88px 88px minmax(0, 1fr);
@@ -457,6 +464,7 @@
     ["pwd", "where you are"],
     ["pace", "race predictions"],
     ["coffee", "make a coffee"],
+    ["f1", "the last grand prix podium"],
     ["random", "open a random note"],
     ["latest", "open the newest note"],
     ["share", "copy this page's link"],
@@ -479,7 +487,7 @@
   // how the site is made; this used to be the /colophon/ page.
   // Each entry is a heading with either a paragraph or label/value rows.
   const COLOPHON = [
-    ["", "This site is plain HTML and CSS, generated from Markdown files by a small Jekyll setup. There are no frameworks, no analytics, no cookies and no third-party requests. I built it with Claude, starting in November 2026."],
+    ["", "This site is plain HTML and CSS, generated from Markdown files by a small Jekyll setup. There are no frameworks, no analytics, no cookies and no third-party requests, except one terminal command that fetches F1 results when you run it. I built it with Claude, starting in November 2026."],
     ["type", [
       ["typeface", "Geist, self-hosted as a single variable font file"],
       ["code", "The system monospace: SF Mono, Consolas or Liberation Mono"],
@@ -700,6 +708,7 @@
     clear() {
       stopRun();
       stopCoffee();
+      stopF1();
       out.textContent = "";
     },
     exit: close,
@@ -763,6 +772,9 @@
     },
     coffee() {
       startCoffee();
+    },
+    f1() {
+      startF1();
     },
 
     // other words people try for help; they show the same list
@@ -1025,9 +1037,9 @@
     markBusy();
   }
 
-  // run and coffee each hold the terminal until they finish: the prompt
+  // run, coffee and f1 each hold the terminal until they finish: the prompt
   // hides and nothing can be typed, so two can't draw over each other
-  const isBusy = () => Boolean(runTimer || coffeeTimer);
+  const isBusy = () => Boolean(runTimer || coffeeTimer || f1Request);
   function markBusy() {
     const busy = isBusy();
     if (term.classList.contains("is-busy") === busy) return;
@@ -1092,6 +1104,103 @@
     markBusy();
   }
 
+  /* ---- f1: the last race's podium, from OpenF1 --------------------------- */
+
+  // the terminal's only network request, made only when f1 is typed.
+  // OpenF1 is free, needs no key and allows requests from any site
+  const OPENF1 = "https://api.openf1.org/v1/";
+  let f1Request = null; // an AbortController while the results load
+
+  const wait = (ms, signal) =>
+    new Promise((resolve, reject) => {
+      const timer = setTimeout(resolve, ms);
+      signal.addEventListener("abort", () => reject(clearTimeout(timer)), { once: true });
+    });
+
+  // OpenF1's free tier allows about 3 requests a second, so requests go one
+  // at a time, and a 429 (too many) waits a second and tries again, twice
+  async function openf1(path, signal, tries = 3) {
+    const response = await fetch(OPENF1 + path, { signal });
+    if (response.status === 429 && tries > 1) {
+      await wait(1000, signal);
+      return openf1(path, signal, tries - 1);
+    }
+    if (!response.ok) throw new Error(response.status);
+    return response.json();
+  }
+
+  // the races that have finished, newest first. Early in a season there
+  // may be fewer than two this year, so last year's are added then
+  async function finishedRaces(signal) {
+    const year = new Date().getFullYear();
+    const finished = (races) =>
+      races
+        .filter((race) => !race.is_cancelled && new Date(race.date_end) < Date.now())
+        .sort((a, b) => new Date(b.date_end) - new Date(a.date_end));
+
+    const races = finished(await openf1("sessions?session_name=Race&year=" + year, signal));
+    if (races.length >= 2) return races;
+    return races.concat(finished(await openf1("sessions?session_name=Race&year=" + (year - 1), signal)));
+  }
+
+  async function startF1() {
+    const status = line([["checking the last race…", true]]);
+    f1Request = new AbortController();
+    const { signal } = f1Request;
+    markBusy();
+
+    try {
+      // the newest finished race can take a little while to get its
+      // results, so fall back to the one before it
+      let race, results;
+      for (race of (await finishedRaces(signal)).slice(0, 2)) {
+        results = await openf1("session_result?position%3C=3&session_key=" + race.session_key, signal);
+        if (results.length) break;
+      }
+      if (!results?.length) throw new Error("no results");
+
+      const drivers = await openf1("drivers?session_key=" + race.session_key, signal);
+      const [meeting] = await openf1("meetings?meeting_key=" + race.meeting_key, signal);
+      const driver = (number) => drivers.find((d) => d.driver_number === number) || {};
+      const date = new Date(race.date_start).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+      status.remove();
+      // the date sits on the right, over the times, as ls puts its dates
+      line([meeting?.meeting_name || race.location + " Grand Prix", [date, true]], "term-cols term-notes");
+      results
+        .sort((a, b) => a.position - b.position)
+        .forEach((result, i) => {
+          const d = driver(result.driver_number);
+          const name = fill(document.createElement("span"), [d.first_name ? d.first_name + " " + d.last_name : "#" + result.driver_number]);
+          const team = fill(document.createElement("span"), [[d.team_name || "", true]]);
+          team.className = "term-sub";
+          name.append(team);
+
+          // the winner's race time, then everyone else's gap to them
+          const gap = result.gap_to_leader;
+          const time = i === 0 ? duration(result.duration) : typeof gap === "number" ? "+" + gap.toFixed(3) + "s" : String(gap);
+          const row = line([[String(result.position), true]], "term-podium term-gap");
+          row.append(name, fill(document.createElement("span"), [[time, i > 0]]));
+        });
+      // only once every row is in: ending the busy state brings the prompt
+      // back and scrolls to the bottom, which line() did before each team
+      // was added under its driver
+      stopF1();
+    } catch (error) {
+      if (signal.aborted) return; // Ctrl+C, clear or close
+      stopF1();
+      status.remove();
+      line("couldn't reach the results");
+      line([["try again in a bit", true]]);
+    }
+  }
+
+  function stopF1() {
+    f1Request?.abort();
+    f1Request = null;
+    markBusy();
+  }
+
   /* ---- opening and closing --------------------------------------------- */
 
   function open() {
@@ -1128,6 +1237,7 @@
     isOpen = false;
     stopRun();
     stopCoffee();
+    stopF1();
     leavePicker();
 
     term.classList.remove("is-open");
@@ -1180,7 +1290,7 @@
     runCommand(value);
   });
 
-  // while run or coffee is going, typing does nothing (beforeinput catches
+  // while run, coffee or f1 is going, typing does nothing (beforeinput catches
   // phone keyboards too, which don't always send key events)
   input.addEventListener("beforeinput", (event) => {
     if (isBusy()) event.preventDefault();
@@ -1195,6 +1305,7 @@
         event.preventDefault();
         stopRun();
         stopCoffee();
+        stopF1();
         line([["^C", true]]);
       } else if (key !== "Escape") {
         event.preventDefault();
