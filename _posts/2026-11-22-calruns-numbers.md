@@ -4,6 +4,7 @@ title: "how calruns works it out"
 description: "the formulas and standard rules behind the numbers in my running app"
 date: 2026-11-22
 tags: [ai, vibe-coding]
+redirect_from: /how-calruns-works-it-out/ # its address before the slug was shortened
 ---
 My [first post](/calruns-design-system/) was about how calruns looks. My [second](/how-i-built-calruns/) was about how it's built. This one is about the numbers it shows, how each one is calculated, and why I picked those methods.
 
