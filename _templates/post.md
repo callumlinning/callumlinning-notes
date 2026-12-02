@@ -179,14 +179,21 @@ Blank lines between paragraphs are kept.
 
 A normal image:
 
-![Descriptive alt text](/assets/images/POST-SLUG/image.png)
+![Descriptive alt text](/assets/images/POST-SLUG/image.webp)
 
 Or use a figure when you need a caption:
 
+<!-- Save images as WebP, about a third the size of PNG for a
+     screenshot. Give a figure's image its width and height in pixels, so
+     the text below doesn't jump when it loads. Keep a PNG only for
+     social_image, which some sites can't show as WebP. -->
+
 <figure>
   <img
-    src="/assets/images/POST-SLUG/image.png"
+    src="/assets/images/POST-SLUG/image.webp"
     alt="Descriptive alt text"
+    width="1600"
+    height="900"
   >
   <figcaption>
     A short description of what the image shows.

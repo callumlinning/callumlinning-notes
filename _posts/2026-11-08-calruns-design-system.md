@@ -12,8 +12,10 @@ I'll share more about how it works in the future, but I wanted to start with the
 
 <figure>
   <img
-    src="/assets/images/design-system/calruns-homepage.png"
+    src="/assets/images/design-system/calruns-homepage.webp"
     alt="calruns homepage"
+    width="2215"
+    height="1300"
   >
   <figcaption>
     calruns homepage

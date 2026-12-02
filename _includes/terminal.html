@@ -1,9 +1,8 @@
 <!-- The terminal: opened by the footer button, the ` key, or five taps on the
-     page heading. Nothing on the site depends on it. Spec:
-     _specs/terminal.md -->
-<style>
-{% include terminal/style.css.html %}</style>
-
+     page heading. Nothing on the site depends on it. Its styles and code are
+     built from terminal/code.html into assets/css/terminal.css and
+     assets/js/terminal.js, so a browser fetches them once, not with every
+     page. Spec: _specs/terminal.md -->
 <div class="term" id="term" role="dialog" aria-label="Terminal" aria-modal="false" hidden>
   <button class="term-close" type="button" aria-label="Close terminal">
     <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round">
@@ -20,39 +19,4 @@
   </div>
 </div>
 
-<script>
-(() => {
-{% include terminal/core.js.html %}
-{% include terminal/panel.js.html %}
-{% include terminal/input.js.html %}
-  window.terminal = { add };
-})();
-</script>
-
-<!-- The commands, one file each in _includes/terminal/commands/. Each one
-     holds its own styles, build-time data and code, and adds itself with
-     terminal.add() (what it can say is in core.js.html). This order is the
-     order help and hidden list them in. To add a command, add its file and
-     a line here; to remove one, delete both -->
-{% include terminal/commands/run.html %}
-{% include terminal/commands/ls.html %}
-{% include terminal/commands/tags.html %}
-{% include terminal/commands/stats.html %}
-{% include terminal/commands/theme.html %}
-{% include terminal/commands/certs.html %}
-{% include terminal/commands/colophon.html %}
-{% include terminal/commands/cd.html %}
-{% include terminal/commands/pwd.html %}
-{% include terminal/commands/pace.html %}
-{% include terminal/commands/coffee.html %}
-{% include terminal/commands/f1.html %}
-{% include terminal/commands/random.html %}
-{% include terminal/commands/latest.html %}
-{% include terminal/commands/share.html %}
-{% include terminal/commands/home.html %}
-{% include terminal/commands/whoami.html %}
-{% include terminal/commands/hello.html %}
-{% include terminal/commands/sudo.html %}
-{% include terminal/commands/clear.html %}
-{% include terminal/commands/exit.html %}
-{% include terminal/commands/help.html %}
+<script src="{{ '/assets/js/terminal.js' | relative_url }}?v={{ v }}" defer></script>

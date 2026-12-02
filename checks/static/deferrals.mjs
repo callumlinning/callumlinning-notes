@@ -15,6 +15,7 @@ const CODE = [
   "_layouts",
   "_plugins",
   "assets/css",
+  "assets/js",
   "404.html",
   "index.html",
   "Gemfile",
@@ -24,7 +25,7 @@ const CODE = [
 
 export default function check() {
   const found = [];
-  for (const path of files(CODE, [".html", ".css", ".rb", ".yml", "Gemfile"])) {
+  for (const path of files(CODE, [".html", ".css", ".js", ".rb", ".yml", "Gemfile"])) {
     for (const comment of comments(path)) {
       const m = comment.text.match(DEFERRAL);
       if (m && !TRACKED.test(comment.text)) {

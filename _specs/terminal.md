@@ -353,9 +353,13 @@ Rules:
 ## How it's built
 
 - `_includes/terminal.html`, added to `_layouts/default.html` before
-  `</body>`, holds the markup and includes the rest, so it all lands in the
-  page. No files in `assets/`, no libraries, no build step beyond Jekyll's
-  own. The one plugin, `_plugins/f1.rb`, runs as part of the Jekyll build.
+  `</body>`, holds the markup, which is all of the terminal that's in the
+  page. Its styles and code are in `_includes/terminal/code.html`, which
+  Jekyll turns into `assets/css/terminal.css` and `assets/js/terminal.js`
+  (through `_includes/tag-contents.html`), so a browser fetches them once
+  rather than with every page. No libraries and no build step beyond
+  Jekyll's own. The one plugin, `_plugins/f1.rb`, runs as part of the
+  Jekyll build.
 - The panel's parts, in `_includes/terminal/`: `style.css.html` (shared
   styles), `core.js.html` (where you are, output, lists, the command
   registry and the tools commands get), `panel.js.html` (opening, closing
@@ -364,7 +368,7 @@ Rules:
 - **Commands are one file each** in `_includes/terminal/commands/`. A file
   holds everything the command needs: its own `<style>` if it has rows of
   its own, any data written in at build time, and a `<script>` that calls
-  `terminal.add()`. The include lines at the end of `terminal.html` are the
+  `terminal.add()`. The include lines at the end of `code.html` are the
   order `help` and `hidden` list them in. Removing a command is deleting its
   file and its line; nothing else refers to it, except `scroll.spec.mjs`,
   which lists every command.

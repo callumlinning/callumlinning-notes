@@ -22,18 +22,18 @@ const ALLOWED = [
     why: "coffee's frames: one every COFFEE_TICK while the cup fills",
   },
   {
-    file: "_layouts/default.html",
+    file: "assets/js/post.js",
     match: /setTimeout\(\(\) => \{\s*button\.innerHTML = copyIcon;/,
     why: "how long a code block's Copy button shows its tick after copying",
   },
 ];
 
-const SCRIPTS = ["_includes", "_layouts", "404.html", "index.html"];
+const SCRIPTS = ["_includes", "_layouts", "assets/js", "404.html", "index.html"];
 
 export default function check() {
   const errors = [];
   const seen = new Set();
-  for (const path of files(SCRIPTS, [".html"])) {
+  for (const path of files(SCRIPTS, [".html", ".js"])) {
     const text = read(path);
     for (const m of text.matchAll(/\b(setTimeout|setInterval)\s*\(/g)) {
       const line = lineAt(text, m.index);

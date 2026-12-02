@@ -1,0 +1,16 @@
+{%- comment -%}
+  What's inside every <tag>…</tag> in include.html, in order: the build
+  takes a set of includes that mix <style> and <script> and makes one file
+  of each. With wrap, each script is run apart, so a command that throws
+  doesn't stop the ones after it, as with separate script tags.
+{%- endcomment -%}
+{%- assign open = "<" | append: include.tag | append: ">" -%}
+{%- assign close = "</" | append: include.tag | append: ">" -%}
+{%- assign parts = include.html | split: open -%}
+{%- for part in parts offset: 1 %}
+{% if include.wrap %}try {
+{% endif %}{{ part | split: close | first }}{% if include.wrap %}
+} catch (error) {
+  console.error(error);
+}{% endif %}
+{%- endfor %}
