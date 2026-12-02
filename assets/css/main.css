@@ -246,8 +246,23 @@ a {
   margin-bottom: 56px;
 }
 
-.back-button {
-  margin-bottom: 40px;
+/* the bar sticks below the status bar strip; its 12px padding is taken
+   back out of the margins, so at rest the button sits where it always did
+   with the same 40px to the title */
+.back-bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 800;
+  margin: -12px 0 28px;
+  padding: 12px 0;
+  background: var(--background);
+  /* the hairline is a shadow, so it takes no room at rest */
+  box-shadow: 0 1px 0 transparent;
+  transition: box-shadow 120ms ease;
+}
+
+.back-bar.is-stuck {
+  box-shadow: 0 1px 0 var(--hairline);
 }
 
 .post-header h1 {
@@ -686,8 +701,9 @@ a {
 
 .post-content h2[id],
 .post-content h3[id] {
-  /* jumping to a section leaves a little room above it */
-  scroll-margin-top: 24px;
+  /* jumping to a section lands it below the stuck back bar (up to 69px
+     tall with the 44px touch button), with a little room to spare */
+  scroll-margin-top: calc(96px + env(safe-area-inset-top, 0px));
 }
 
 .post-content .heading-link {
@@ -946,8 +962,8 @@ a {
     margin-bottom: 44px;
   }
 
-  .back-button {
-    margin-bottom: 32px;
+  .back-bar {
+    margin-bottom: 20px;
   }
 
   .site-footer {

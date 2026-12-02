@@ -136,6 +136,11 @@ Built alongside the dark theme, and the same in both:
 - The `← Notes` text link above a post's title (and on the 404 page) is
   now an icon-only back button: the footer's grey square (`.icon-button`)
   with a left arrow, `aria-label="Back to notes"`.
+- It sits in a bar that sticks to the top of the screen for the whole note
+  (and the 404 page), just below the status bar's safe area. The bar is the
+  page background, so text scrolls out of sight under it; a `--hairline`
+  line shows under it only while it is stuck. At rest it sits exactly where
+  the button did. Heading links land below it.
 - The date and the tags share one row, date first. Each tag is a small
   grey box (`--hover` fill, `--muted` text, no border, 4px radius) in the
   site's font. They are plain text for now and will become links later.
