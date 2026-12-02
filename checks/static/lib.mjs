@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 
-export const ROOT = join(import.meta.dirname, "..", "..");
+const ROOT = join(import.meta.dirname, "..", "..");
 
 export const read = (path) => readFileSync(join(ROOT, path), "utf8");
 
@@ -33,7 +33,7 @@ export function files(entries, extensions) {
 
 // the CSS in a file: the whole file for .css, the <style> blocks for .html.
 // Returns [{ css, offset }] so line numbers can point back into the file
-export function styleBlocks(path) {
+function styleBlocks(path) {
   const text = read(path);
   if (path.endsWith(".css")) return [{ css: text, offset: 0 }];
   return [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => ({
@@ -85,17 +85,6 @@ export function rules(path) {
 export function declaration(body, property) {
   const m = body.match(new RegExp(`(?:^|[;\\s])${property}\\s*:\\s*([^;]+)`));
   return m ? m[1].trim() : null;
-}
-
-// the longest duration + delay in a `transition` value, in ms; 0 for none
-export function longestTransition(value) {
-  if (!value || value === "none") return 0;
-  let longest = 0;
-  for (const part of value.split(/,(?![^(]*\))/)) {
-    const times = [...part.matchAll(/(\d*\.?\d+)(ms|s)\b/g)].map(([, n, unit]) => Number(n) * (unit === "s" ? 1000 : 1));
-    longest = Math.max(longest, (times[0] || 0) + (times[1] || 0));
-  }
-  return longest;
 }
 
 /* ---- comments --------------------------------------------------------- */
