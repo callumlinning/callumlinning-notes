@@ -222,10 +222,44 @@
   }
 
   .term-line {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 8px;
     margin: 8px 0 0;
+  }
+
+  /* the block cursor: computers only. A phone keeps its own thin caret,
+     which its keyboard and text selection are built around */
+  .term-cursor {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    /* .term-line for weight: .term-input's own rule comes later */
+    .term-line .term-input {
+      caret-color: transparent;
+    }
+
+    /* placed over the character it sits on by placeCursor(), which also
+       copies that character in so it shows through in the page colour */
+    .term-cursor.is-on {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      background: var(--text);
+      color: var(--surface);
+      white-space: pre;
+      pointer-events: none;
+      animation: term-blink 1.06s steps(1) infinite;
+    }
+  }
+
+  @keyframes term-blink {
+    50% {
+      opacity: 0;
+    }
   }
 
   /* while the help or ls list is active the prompt is hidden, but the input keeps
@@ -358,6 +392,11 @@
       filter: none;
       transition: opacity 150ms linear;
     }
+
+    /* the block cursor stays lit */
+    .term-cursor.is-on {
+      animation: none;
+    }
   }
 </style>
 
@@ -370,8 +409,9 @@
   <div class="term-body">
     <div class="term-out" aria-live="polite"></div>
     <form class="term-line" autocomplete="off">
-      <span class="term-m" aria-hidden="true">~ $</span>
+      <span class="term-m term-prompt" aria-hidden="true">~ $</span>
       <input class="term-input" type="text" aria-label="Command" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <span class="term-cursor" aria-hidden="true"></span>
     </form>
   </div>
 </div>
@@ -413,6 +453,8 @@
 
   // the hidden list, in order, shown by `hidden` (itself unlisted)
   const HIDDEN = [
+    ["cd", "move between notes"],
+    ["pwd", "where you are"],
     ["pace", "race predictions"],
     ["coffee", "make a coffee"],
     ["random", "open a random note"],
@@ -457,12 +499,26 @@
     ["scripts", "There's a little JavaScript, mostly on notes: image zoom, copy buttons on code blocks and links to section headings. Every page also says hello in the browser console, and has this terminal. Everything still reads fine without it."],
   ];
 
+  /* ---- where you are ----------------------------------------------------- */
+
+  // each note is treated as a folder under ~, named by its slug, so on a
+  // note the prompt reads ~/calruns-numbers $. Anywhere else (the home
+  // page, the 404 page) is ~
+  const HOME = {{ '/' | relative_url | jsonify }};
+  const slugOf = (url) => url.split("/").filter(Boolean).pop() || "";
+  const samePath = (a, b) => a.replace(/\/+$/, "") === b.replace(/\/+$/, "");
+  const HERE = NOTES.find((note) => samePath(note.url, location.pathname));
+  const CWD = HERE ? "~/" + slugOf(HERE.url) : "~";
+  const PROMPT = CWD + " $";
+
   /* ---- state ----------------------------------------------------------- */
 
   const term = document.getElementById("term");
   const out = term.querySelector(".term-out");
   const form = term.querySelector(".term-line");
   const input = term.querySelector(".term-input");
+  const cursor = term.querySelector(".term-cursor");
+  term.querySelector(".term-prompt").textContent = PROMPT;
   // the footer's terminal button; it starts hidden so it never shows
   // without this script
   const openButton = document.getElementById("terminal-button");
@@ -480,6 +536,7 @@
   let coffeeTimer = 0;
   let picker = null; // the help or ls list while it has the arrow keys
   let listCount = 0;
+  let lastTab = null; // the input at the last Tab, so a second Tab lists the matches
 
   /* ---- output ---------------------------------------------------------- */
 
@@ -511,19 +568,68 @@
   // so the list's keys keep working and a phone keyboard doesn't open or close
   const keepFocus = (event) => event.preventDefault();
 
+  // a command in an inline-code box that runs it when clicked
+  function commandButton(command) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "term-help";
+    button.textContent = command;
+    button.addEventListener("mousedown", keepFocus);
+    button.addEventListener("click", () => runCommand(command));
+    return button;
+  }
+
   // the first line on every open; help in it runs help as if typed
   function hint() {
-    const help = document.createElement("button");
-    help.type = "button";
-    help.className = "term-help";
-    help.textContent = "help";
-    help.addEventListener("mousedown", keepFocus);
-    help.addEventListener("click", () => runCommand("help"));
-
     const row = line([["type ", true]]);
-    row.append(help);
+    row.append(commandButton("help"));
     fill(row, [[" to see what it can do", true]]);
   }
+
+  // "did you mean tags?", with the guess as a button that runs it
+  function suggest(command) {
+    const row = line([["did you mean ", true]]);
+    row.append(commandButton(command));
+    fill(row, [["?", true]]);
+  }
+
+  // edits between two words, where swapping two neighbouring letters
+  // ("tgas") counts as one
+  function distance(a, b) {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+          d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+        }
+      }
+    }
+    return d[a.length][b.length];
+  }
+
+  // the name most like a mistyped word, or null when nothing is close:
+  // the start of exactly one name ("colo"), or one or two edits away
+  // (one for short words, where two would match almost anything)
+  function closest(word, names) {
+    const starts = names.filter((name) => word.length >= 3 && name.startsWith(word));
+    if (starts.length === 1) return starts[0];
+
+    let best = null;
+    let bestDistance = word.length <= 4 ? 2 : 3;
+    for (const name of names) {
+      const d = distance(word, name);
+      if (d < bestDistance) {
+        best = name;
+        bestDistance = d;
+      }
+    }
+    return best;
+  }
+
+  // every command a typo could have meant: the listed ones and the hidden ones
+  const COMMAND_NAMES = HELP.concat(HIDDEN).map(([name]) => name).concat("help", "hidden");
 
   /* ---- commands -------------------------------------------------------- */
 
@@ -627,7 +733,26 @@
       }
     },
     home() {
-      location.href = {{ '/' | relative_url | jsonify }};
+      location.href = HOME;
+    },
+    cd(args) {
+      // cd, cd ~, cd /, cd .. and cd ../ all go home; ./, ~/ and slashes
+      // around a note's name are dropped, so cd ~/calruns-numbers/ works too
+      const target = (args[0] || "~").replace(/^(\.\/|~\/|\/)+/, "").replace(/\/+$/, "");
+      if (target === ".") return;
+      if (!target || target === "~" || target === "..") return go(HOME);
+
+      const slugs = NOTES.map((note) => slugOf(note.url));
+      const note = NOTES[slugs.indexOf(target)];
+      if (note) return go(note.url);
+
+      line("cd: no such note: " + args[0]);
+      const guess = closest(target, slugs);
+      if (guess) suggest("cd " + guess);
+      else line([["try ls", true]]);
+    },
+    pwd() {
+      line(CWD);
     },
     sudo() {
       line("nice try.");
@@ -697,13 +822,20 @@
     historyAt = history.length;
 
     leavePicker();
-    line([["~ $", true], " " + raw], "term-gap");
+    line([[PROMPT, true], " " + raw], "term-gap");
     const [command, ...args] = raw.toLowerCase().split(/\s+/);
     if (!command) return;
 
     if (Object.hasOwn(actions, command)) return actions[command](args);
     line("command not found: " + command);
-    line([["try help", true]]);
+    const guess = closest(command, COMMAND_NAMES);
+    if (guess) suggest([guess, ...args].join(" "));
+    else line([["try help", true]]);
+  }
+
+  // like cd in a shell: going where you already are does nothing
+  function go(url) {
+    if (!samePath(url, location.pathname)) location.href = url;
   }
 
   /* ---- lists you can choose from: help, ls and tags -------------------- */
@@ -900,7 +1032,7 @@
     const busy = isBusy();
     if (term.classList.contains("is-busy") === busy) return;
     term.classList.toggle("is-busy", busy);
-    input.value = "";
+    setInput("");
     if (!busy) out.scrollTop = out.scrollHeight;
   }
 
@@ -975,7 +1107,7 @@
     // the close animation plays.
     leavePicker();
     out.textContent = "";
-    input.value = "";
+    setInput("");
     history = [];
     historyAt = 0;
     hint();
@@ -1044,7 +1176,7 @@
     if (picker && !input.value) return picker.choose(picker.index);
 
     const value = input.value;
-    input.value = "";
+    setInput("");
     runCommand(value);
   });
 
@@ -1077,27 +1209,136 @@
       return pick(Math.max(0, Math.min(picker.rows.length - 1, picker.index + step)));
     }
 
+    // shell shortcuts. Ctrl, not Cmd, as in a real terminal on a Mac too
+    if (event.ctrlKey && !event.altKey && !event.metaKey) {
+      const letter = key.toLowerCase();
+
+      // Ctrl+L clears the screen and keeps what's typed
+      if (letter === "l") {
+        event.preventDefault();
+        leavePicker();
+        out.textContent = "";
+        return;
+      }
+
+      // Ctrl+U deletes from the cursor back to the start of the line
+      if (letter === "u") {
+        event.preventDefault();
+        setInput(input.value.slice(input.selectionEnd), 0);
+        return;
+      }
+
+      // Ctrl+C abandons the line, unless there's a selection to copy
+      if (letter === "c" && input.selectionStart === input.selectionEnd) {
+        event.preventDefault();
+        leavePicker();
+        line([[PROMPT, true], " " + input.value, ["^C", true]], "term-gap");
+        setInput("");
+        return;
+      }
+    }
+
     // otherwise up/down step through the commands typed since opening
     if ((key === "ArrowUp" || key === "ArrowDown") && history.length) {
       event.preventDefault();
       historyAt = Math.max(0, Math.min(history.length, historyAt + (key === "ArrowUp" ? -1 : 1)));
-      input.value = history[historyAt] || "";
+      setInput(history[historyAt] || "");
       return;
     }
 
-    // Tab completes a listed command once only one matches
-    if (key === "Tab" && input.value) {
-      const typed = input.value.trim().toLowerCase();
-      const matches = HELP.map(([name]) => name).concat("help").filter((name) => name.startsWith(typed));
-      if (matches.length === 1) {
-        event.preventDefault();
-        input.value = matches[0];
-      }
+    if (key === "Tab" && input.value && !shiftKey) {
+      event.preventDefault();
+      complete();
     }
   });
 
+  // Tab, as in bash: one match is filled in; several fill in the part they
+  // share, and a second Tab lists them. It completes the listed commands
+  // (hidden ones stay hidden), note names after cd and tags after tags
+  function complete() {
+    const value = input.value;
+    const words = value.toLowerCase().split(" ");
+    let options;
+    if (words.length === 1) options = HELP.map(([name]) => name).concat("help");
+    else if (words.length === 2 && words[0] === "cd") options = NOTES.map((note) => slugOf(note.url));
+    else if (words.length === 2 && words[0] === "tags") options = tagCounts().map(([tag]) => tag);
+    else return;
+
+    const word = words[words.length - 1];
+    const matches = options.filter((option) => option.startsWith(word));
+    if (!matches.length) return;
+
+    const before = value.slice(0, value.length - word.length);
+    if (matches.length === 1) {
+      lastTab = null;
+      return setInput(before + matches[0]);
+    }
+
+    let shared = matches[0];
+    for (const match of matches) while (!match.startsWith(shared)) shared = shared.slice(0, -1);
+    if (shared.length > word.length) {
+      setInput(before + shared);
+      lastTab = input.value;
+      return;
+    }
+
+    if (lastTab === value) {
+      line([[PROMPT, true], " " + value], "term-gap");
+      line(matches.join("  "));
+    }
+    lastTab = value;
+  }
+
+  // sets the line, with the cursor at `at` (the end by default)
+  function setInput(value, at = value.length) {
+    input.value = value;
+    input.setSelectionRange(at, at);
+    placeCursor();
+  }
+
   // typing anything leaves the list, so the arrows go back to the history
-  input.addEventListener("input", leavePicker);
+  input.addEventListener("input", () => {
+    lastTab = null;
+    leavePicker();
+  });
+
+  /* ---- the block cursor (computers only; see the CSS) ------------------ */
+
+  const measure = document.createElement("canvas").getContext("2d");
+
+  // over the character the caret is before, or after the last one. Hidden
+  // while text is selected (the selection shows instead) and when the line
+  // doesn't have focus. The font is monospace, so every character is as
+  // wide as a 0
+  function placeCursor() {
+    const on = isOpen && document.activeElement === input && input.selectionStart === input.selectionEnd;
+    cursor.classList.toggle("is-on", on);
+    if (!on) return;
+
+    const style = getComputedStyle(input);
+    measure.font = style.fontSize + " " + style.fontFamily;
+    const width = measure.measureText("0").width;
+    const at = input.selectionStart;
+    const x = input.offsetLeft + at * width - input.scrollLeft;
+
+    cursor.textContent = input.value[at] || " ";
+    cursor.style.width = width + "px";
+    cursor.style.height = input.offsetHeight + "px";
+    cursor.style.lineHeight = input.offsetHeight + "px";
+    cursor.style.transform = `translate(${x}px, ${input.offsetTop}px)`;
+
+    // solid while it moves, blinking again once it settles
+    cursor.style.animation = "none";
+    void cursor.offsetWidth;
+    cursor.style.animation = "";
+  }
+
+  for (const name of ["input", "keyup", "mouseup", "select", "focus", "blur", "scroll"]) {
+    input.addEventListener(name, placeCursor);
+  }
+  document.addEventListener("selectionchange", () => {
+    if (document.activeElement === input) placeCursor();
+  });
 
   term.querySelector(".term-close").addEventListener("click", close);
 

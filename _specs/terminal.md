@@ -84,8 +84,18 @@ A quiet panel that floats over the page, not a dark IDE window.
   the bottom.
 - Type: `var(--mono)` at 13px, line-height 1.6. Commands and output in
   `var(--text)`, the prompt and hints in `var(--muted)`.
-- Prompt: `~ $` in muted, then the input. Use the browser's own caret with
-  `caret-color: var(--text)`; no custom block caret.
+- Prompt: where you are, then `$`, in muted, then the input. Each note is
+  treated as a folder named by its slug, so on a note it reads
+  `~/calruns-numbers $`; everywhere else (the home page, the 404 page) it is
+  `~ $`. Lines echoed into the output use the same prompt.
+- Cursor, on computers (`(hover: hover) and (pointer: fine)`): a block the
+  width of one character, in `var(--text)`, over the character it sits
+  before, which shows through in `var(--surface)`. It blinks (1.06s, on/off,
+  no fade), goes solid again whenever it moves, and stays solid under
+  reduced motion. It hides while text is selected and when the input
+  doesn't have focus. The browser's caret is made transparent. On phones
+  and tablets there is no block: the browser's own thin caret, which the
+  keyboard and text selection are built around.
 - One muted hint line at the top on every open, the same on every device:
   `type help to see what it can do`. The word `help` is a `<button>` styled like
   inline code: `var(--text)`, a 1px `var(--border)` box with a 4px radius
@@ -139,7 +149,13 @@ the bottom of the screen.
 ## Commands
 
 A handful, all lower case. Anything else prints
-`command not found: <word>` and a muted `try help`.
+`command not found: <word>`, then a muted `did you mean <command>?` when a
+command is close, with the guess as a button (styled like `help` in the hint)
+that runs it with the same arguments. Close means the start of exactly one
+command (`colo`), or one edit away for words of up to 4 letters and two for
+longer ones, where swapping two neighbouring letters (`tgas`) counts as one
+edit. Hidden commands count, since whoever typed `cofee` was already looking
+for one. With no close command it prints a muted `try help`.
 
 | Command | Output |
 | --- | --- |
@@ -159,6 +175,8 @@ A handful, all lower case. Anything else prints
 | `share` | Copies the current page's link (no `?query`, `#section` or trailing slash) and prints a muted `copied` and the link. If the clipboard can't be used, it prints just the link to copy by hand. Hidden |
 | `random` | Prints `opening <title>` and opens a random note, never the one you are on (unless it is the only note). Hidden: not in `help` and not offered by Tab completion |
 | `home` | Goes to the home page. Hidden: not in `help` and not offered by Tab completion |
+| `cd [note]` | Opens a note by its slug, as if it were a folder: `cd calruns-numbers`. `./`, `~/` and slashes around the name are fine. `cd` on its own, `cd ~`, `cd /` and `cd ..` go to the home page. Going where you already are, or `cd .`, does nothing, as in a shell. An unknown name prints `cd: no such note: <name>`, then `did you mean cd <slug>?` when one is close, or a muted `try ls`. Tab completes the note's name. Hidden |
+| `pwd` | Prints where you are, as the prompt shows it: `~/calruns-numbers` or `~`. Hidden |
 | `sudo …` | Any `sudo` command prints `nice try.` Hidden |
 | `hello` | Prints `hello.` and a muted `thanks for finding the terminal.`, matching the hello in the browser console. Hidden |
 | `coffee` | Prints a muted `brewing…`, then a small text cup that fills with `~` from the bottom, one row at a time, then steams for a couple of seconds (the steam sways), then `enjoy.`. About 3.5 seconds in all, 150ms a frame. The cup is `aria-hidden`; the two lines of text are what a screen reader hears. With reduced motion it shows the full, steaming cup at once. While it brews the terminal is busy, as during `run`: the prompt hides and typing does nothing; Ctrl+C or closing the terminal stops it. Hidden |
@@ -167,12 +185,12 @@ A handful, all lower case. Anything else prints
 
 Commands are matched on their first word, so `pace 25:00` runs `pace` with
 `25:00` as its argument. The `help` list, in order: `run`, `ls`, `tags`, `stats`,
-`theme`, `certs`, `colophon`. The hidden commands are `clear`, `exit`,
-`pace`, `whoami`, `random`, `latest`, `share`, `home`, `sudo`, `hello` and
-`coffee`, plus `start`,
+`theme`, `certs`, `colophon`. The hidden commands are `cd`, `pwd`, `clear`,
+`exit`, `pace`, `whoami`, `random`, `latest`, `share`, `home`, `sudo`,
+`hello` and `coffee`, plus `start`,
 `commands`, `menu` and `?`, which show the `help` list. `hidden` lists them
-all, in this order: `pace`, `coffee`, `random`, `latest`, `share`, `home`,
-`whoami`, `hello`, `sudo`, `clear`, `exit`. A new hidden command goes
+all, in this order: `cd`, `pwd`, `pace`, `coffee`, `random`, `latest`,
+`share`, `home`, `whoami`, `hello`, `sudo`, `clear`, `exit`. A new hidden command goes
 in both `actions` and the `HIDDEN` list.
 
 ### `pace`
@@ -195,9 +213,23 @@ marathon    3:59:47    5:41 /km
   `try pace 25:00, or pace 52:00 10k`.
 
 Up/down arrows step through this session's history, except while a list
-from `help` or `ls` is active (below). Outside a list, Tab completes a
-command name if there is one match. History lasts only until the terminal is
-closed and is not saved anywhere.
+from `help` or `ls` is active (below). History lasts only until the terminal
+is closed and is not saved anywhere.
+
+### Tab and shortcuts
+
+- Tab completes as bash does. One match is filled in. Several fill in the
+  part they all share (`cd ca` → `cd calruns-`), and a second Tab in a row
+  prints the line and then the matches on one line, two spaces apart. It
+  completes the `help` commands (hidden ones stay hidden), a note's slug
+  after `cd`, and a tag after `tags`. Tab with nothing typed, or Shift+Tab,
+  is left to the browser, so the keyboard can still leave the input.
+- Ctrl+L clears the screen and keeps what's typed.
+- Ctrl+U deletes from the cursor back to the start of the line.
+- Ctrl+C abandons the line: it prints the prompt, what was typed and a muted
+  `^C`, and empties the input. With text selected in the input it copies, as
+  usual. While `run` or `coffee` is going it stops them (below).
+- These are Ctrl, not Cmd, on a Mac as well, as in a real terminal.
 
 ### Choosing from `help`, `hidden`, `ls` and `tags`
 
@@ -291,7 +323,8 @@ Rules:
 
 ## Out of scope
 
-Navigation beyond opening a note from `ls` and `home` (no `cd` or `open`), more themes than light and dark, sound,
+Navigation beyond opening notes and going home (no `open`, and no folders
+inside notes), more themes than light and dark, sound,
 and anything that would make the terminal a way to use the site.
 
 ## Done when
