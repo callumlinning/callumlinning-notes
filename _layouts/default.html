@@ -73,7 +73,7 @@
 {% if page.layout == 'post' %}
   <div class="image-lightbox" id="image-lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" aria-hidden="true">
   <button class="lightbox-close" type="button" aria-label="Close image">×</button>
-  <img class="lightbox-image" src="" alt="">
+  <img class="lightbox-image" src="" alt="" draggable="false">
 </div>
 
 <script>
@@ -561,6 +561,10 @@
   }
 
   lightbox.addEventListener("wheel", onWheel, { passive: false });
+
+  // otherwise a mouse drag picks up a ghost copy of the picture and the
+  // browser cancels the pan
+  lightbox.addEventListener("dragstart", (event) => event.preventDefault());
 
   // a zoomed image would otherwise be left hanging off-centre on rotate
   window.addEventListener("resize", () => {
