@@ -57,6 +57,9 @@
   --callout-bg: #f7f7f6;
   --callout-strong: #484848;
   --image-shadow: rgba(0, 0, 0, 0.025);
+  --bar-track: #ececea;
+  --bar-fill: #a9a9a4;
+  --pill-bg: #efefed;
   /* the page background as rgb channels, for the lightbox's fading backdrop */
   --background-rgb: 250 250 250;
   color-scheme: light;
@@ -89,6 +92,9 @@
   --callout-bg: #121214;
   --callout-strong: #e4e0da;
   --image-shadow: rgba(0, 0, 0, 0.3);
+  --bar-track: #1f1f23;
+  --bar-fill: #6f6b64;
+  --pill-bg: #17171a;
   --background-rgb: 11 11 12;
   color-scheme: dark;
 }
@@ -395,6 +401,44 @@ a {
   font-size: 0.875em;
 }
 
+/* Prompts: a fenced block tagged prompt. Rouge doesn't know the language,
+   so it's a bare pre, styled here rather than by the .highlight rules. The
+   same box and copy button as code, but a prompt is prose, so it's in the
+   body font and wraps, under a "Prompt" label. Chosen over a plain code
+   block, which reads as code, and a box-less version between hairlines,
+   which reads as part of the note */
+
+.post-content pre:has(> code.language-prompt) {
+  position: relative;
+  margin: 32px 0;
+  padding: 46px 20px 20px;
+  color: var(--code-text);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.post-content pre > code.language-prompt {
+  font-family: inherit;
+}
+
+/* the label's middle is level with the copy button's (.copy-code) */
+.post-content pre:has(> code.language-prompt)::before {
+  content: "Prompt";
+  position: absolute;
+  top: calc(10px + 28px / 2 - 10px);
+  left: 20px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 20px;
+}
+
 /* Copy code button */
 
 .copy-code {
@@ -439,7 +483,8 @@ a {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .post-content .highlight:hover .copy-code {
+  .post-content .highlight:hover .copy-code,
+  .post-content pre:hover > .copy-code {
     opacity: 1;
   }
 
@@ -466,6 +511,199 @@ a {
 .copy-code:active {
   color: var(--text);
   background: var(--hairline);
+}
+
+/* Figures: diagrams made of text, not pictures. Rows split by hairlines,
+   secondary text muted, a short muted caption (.cap) instead of a title.
+   Each is a div with role="figure" and an aria-label that says what it
+   shows. Examples of every kind, and when to use each: _templates/post.md */
+
+.fig {
+  margin: 32px 0;
+  padding: 20px 22px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the default row: a number, the item, and a note on the right */
+.fig .row {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  gap: 2px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.fig .n,
+.fig .side,
+.fig small,
+.fig .cap {
+  color: var(--muted);
+}
+
+.fig .side {
+  text-align: right;
+  font-size: 0.9rem;
+}
+
+.fig small {
+  display: block;
+  font-size: 0.85rem;
+}
+
+.fig .cap {
+  margin-top: 12px;
+  font-size: 0.85rem;
+}
+
+.fig.steps .row:last-child,
+.fig.pairs .row:last-child,
+.fig.files .row:last-child {
+  border-bottom: 0;
+}
+
+/* pairs: a name, and what it is */
+.fig.pairs .row {
+  grid-template-columns: 10rem minmax(0, 1fr);
+}
+
+.fig.pairs .side,
+.fig.files .side {
+  text-align: left;
+}
+
+/* files: a number, a name, and when it's used */
+.fig.files .row {
+  grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* bars: a label and its value, with a thin bar under them. .bar.on picks
+   one out */
+.fig.bars .row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 12px 0;
+  border-bottom: 0;
+}
+
+.fig.bars .cap {
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+
+.fig.bars .bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  margin-top: 8px;
+  background: var(--bar-track);
+  border-radius: 999px;
+}
+
+.fig.bars .bar i {
+  display: block;
+  min-width: 4px;
+  height: 100%;
+  background: var(--bar-fill);
+  border-radius: 999px;
+}
+
+.fig.bars .bar.on i {
+  background: var(--text);
+}
+
+/* tree: parts inside parts, each level indented with a line beside it */
+.fig.tree .sub {
+  margin-left: 1.1rem;
+  padding-left: 1.1rem;
+  border-left: 1px solid var(--border);
+}
+
+.fig.tree .sub .sub {
+  margin-left: 0;
+}
+
+.fig.tree .line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7rem;
+  gap: 2px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.fig.tree .line b {
+  color: var(--text);
+  font-weight: 400;
+}
+
+.fig.tree .line span.d {
+  grid-column: 1;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.fig.tree .pill {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  align-self: center;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+/* swatches: colours, each with its name and value. The chip's colour is
+   inline on purpose, since it shows a fixed value in both themes */
+.fig.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 16px;
+}
+
+.fig.swatches .chip {
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.fig.swatches .sw span {
+  display: block;
+  margin-top: 8px;
+}
+
+.fig.swatches .cap {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+@media (max-width: 520px) {
+  .fig.pairs .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fig.files .row {
+    grid-template-columns: 2rem minmax(0, 1fr);
+  }
+
+  .fig.files .side {
+    grid-column: 2;
+  }
+
+  .fig.tree .line {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .fig.tree .line span.d {
+    grid-column: 1 / -1;
+  }
+
+  .fig.tree .pill {
+    grid-row: 1;
+  }
 }
 
 /* Images */

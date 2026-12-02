@@ -2,7 +2,7 @@
   "name": "callumlinning-notes-checks",
   "private": true,
   "type": "module",
-  "description": "Checks that run before every deploy. See _specs/cleanup-plan.md.",
+  "description": "Checks that run before every deploy. Each check says why it exists.",
   "scripts": {
     "check": "npm run check:static && npm run check:browser",
     "check:static": "node checks/static/run.mjs",

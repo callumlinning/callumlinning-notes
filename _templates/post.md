@@ -13,17 +13,35 @@ tags: [design, ai, vibe-coding]
 # social_image: "/assets/images/POST-SLUG/image.png"  # optional; omit for no share preview
 ---
 
+<!--
+  How to use this template: copy it to _posts/YYYY-MM-DD-SLUG.md and replace
+  the examples. Every kind of visual the site has is below, each with a note
+  on when to use it. Notes in HTML comments like this one don't show on the
+  site, but delete
+  them along with the sections you don't use.
+
+  The house style for visuals: plain and typographic. Hairlines, muted
+  secondary text, a short caption instead of a title. No coloured accents,
+  icons, cards or numbered circles. Everything must work in light and dark
+  (try `theme` in the terminal).
+-->
+
 Opening paragraph. Keep this relatively short and introduce the idea behind the note.
 
 ## First section
+
+<!-- Use it when: always. Short sections with plain headings; ## for
+     sections, ### only inside a long one. Headings get a link icon. -->
 
 Write normally using Markdown.
 
 You can use **bold text**, *italics*, and [links](https://example.com).
 
-## Code example
+## Code
 
-Use fenced code blocks and specify the language:
+<!-- Use it when: code, commands or config someone might copy or read
+     closely. Name the language for highlighting. Not for prompts (below)
+     or for one word, which is inline code. -->
 
 ```python
 def example():
@@ -32,7 +50,24 @@ def example():
 
 Inline code works like `bundle exec jekyll serve`.
 
+## Prompt
+
+<!-- Use it when: the words you gave an AI, so readers can see them and copy
+     them. One prompt per block, word for word. It shows under a "Prompt"
+     label with a copy button, exactly as typed: Markdown inside it isn't
+     formatted. Styles: "Prompts" in main.css -->
+
+```prompt
+The prompt, word for word.
+
+Blank lines between paragraphs are kept.
+```
+
 ## Callout
+
+<!-- Use it when: one thing the reader mustn't miss, like a warning or the
+     one line to remember. At most one or two in a note; if everything is
+     called out, nothing is. -->
 
 <div class="callout">
   <strong>Worth noting</strong>
@@ -41,7 +76,106 @@ Inline code works like `bundle exec jekyll serve`.
   </p>
 </div>
 
+## Table
+
+<!-- Use it when: a few things compared on the same few points, where the
+     reader reads across rows and down columns. Real values only. More than
+     about four columns won't fit a phone; use a figure instead. -->
+
+| Option | Reads as | Copy button |
+| --- | --- | --- |
+| Code block | code | yes |
+| Box with a label | a prompt | yes |
+| Hairlines | part of the note | yes |
+
+## Figures
+
+<!--
+  Diagrams made of text, styled by main.css (.fig). Each is a div with
+  role="figure" and an aria-label that says what it shows, in words, with
+  its numbers. Add a caption (.cap) instead of a title when it needs one.
+-->
+
+### Steps
+
+<!-- Use it when: a process in order, like a workflow or a loop. A number,
+     the step, and a muted line on what happens in it. -->
+
+<div class="fig steps" role="figure" aria-label="The three steps: write it, check it, publish it">
+  <div class="row"><span class="n">1</span><span>write it <small>one Markdown file per note</small></span></div>
+  <div class="row"><span class="n">2</span><span>check it <small>run the checks and read it in both themes</small></span></div>
+  <div class="row"><span class="n">3</span><span>publish it <small>push to main, and it's live a minute later</small></span></div>
+</div>
+
+### Pairs
+
+<!-- Use it when: a list of things and what each one is or does, like the
+     parts of a prompt or the fields in a form. The name on the left, its
+     explanation beside it (under it on a phone). -->
+
+<div class="fig pairs" role="figure" aria-label="What each part of a note is for: the title, the description and the tags">
+  <div class="row"><span>title</span><span class="side">what the note is about, in a few words</span></div>
+  <div class="row"><span>description</span><span class="side">one sentence, shown under the title on the home page</span></div>
+  <div class="row"><span>tags</span><span class="side">two or three, which the terminal's tags command lists</span></div>
+</div>
+
+### Files
+
+<!-- Use it when: a numbered set of things, each with a name and when it's
+     used, like a set of files or documents. -->
+
+<div class="fig files" role="figure" aria-label="The files and when each is read">
+  <div class="row"><span class="n">01</span><span>start here</span><span class="side">always read first</span></div>
+  <div class="row"><span class="n">02</span><span>decisions</span><span class="side">before changing scope</span></div>
+  <div class="row"><span class="n">03</span><span>design system</span><span class="side">any change to how it looks</span></div>
+</div>
+
+### Bars
+
+<!-- Use it when: comparing the size of a few numbers, where the gap between
+     them is the point. Each bar's width is its value as a percentage of the
+     largest. Give one bar the class "on" to pick it out. The values go in
+     the aria-label too. -->
+
+<div class="fig bars" role="figure" aria-label="Words in each note: the first 1,200, the second 2,400, this one 600">
+  <div class="row"><span>the first note</span><span class="side">1,200</span><div class="bar"><i style="width:50%"></i></div></div>
+  <div class="row"><span>the second note</span><span class="side">2,400</span><div class="bar"><i style="width:100%"></i></div></div>
+  <div class="row"><span>this note</span><span class="side">600</span><div class="bar on"><i style="width:25%"></i></div></div>
+  <div class="cap">A short caption: what the numbers are, and where they come from.</div>
+</div>
+
+### Tree
+
+<!-- Use it when: parts inside parts, like an app's architecture or a
+     folder. Each level is a .sub inside the one above. The small grey label
+     on the right (.pill) is optional: what a part is built with. -->
+
+<div class="fig tree" role="figure" aria-label="The site's parts: the pages, which contain the notes and the terminal">
+  <div class="line"><b>pages</b><span class="d">plain HTML, built by Jekyll</span></div>
+  <div class="sub">
+    <div class="line"><b>notes</b><span class="pill">Markdown</span><span class="d">one file each</span></div>
+    <div class="line"><b>terminal</b><span class="pill">JavaScript</span><span class="d">one file per command</span></div>
+  </div>
+</div>
+
+### Swatches
+
+<!-- Use it when: showing colours, like a palette or a design system. The
+     chip's colour is inline on purpose: it shows the same value in both
+     themes. Name each colour and give its value. -->
+
+<div class="fig swatches" role="figure" aria-label="The site's light colours: background #fafafa, text #333333, muted #6f6f6f, lines #e8e8e8">
+  <div class="sw"><div class="chip" style="background:#fafafa"></div><span>background <small>#fafafa</small></span></div>
+  <div class="sw"><div class="chip" style="background:#333333"></div><span>text <small>#333333</small></span></div>
+  <div class="sw"><div class="chip" style="background:#6f6f6f"></div><span>muted <small>#6f6f6f</small></span></div>
+  <div class="sw"><div class="chip" style="background:#e8e8e8"></div><span>lines <small>#e8e8e8</small></span></div>
+</div>
+
 ## Image
+
+<!-- Use it when: a screenshot or photo shows something words and figures
+     can't. Images open full screen when tapped. Alt text says what the
+     image shows; use a figure when it needs a caption. -->
 
 A normal image:
 
@@ -61,6 +195,10 @@ Or use a figure when you need a caption:
 
 ## Video
 
+<!-- Use it when: something moves and the movement is the point, like an
+     animation or a walkthrough. It loads from YouTube, so it's the one
+     thing on a note that isn't from this site: use it sparingly. -->
+
 <div class="video">
   <iframe
     src="https://www.youtube.com/embed/VIDEO_ID"
@@ -72,6 +210,11 @@ Or use a figure when you need a caption:
 ## App visual
 
 <!--
+  Use it when: the note is about an app you built and a screen says it
+  better than words (a card, a chart, a settings panel). It's a coded copy,
+  not a screenshot: sharper, smaller, and it follows the site's theme.
+  Keep it lean: a few entries, no buttons that do nothing.
+
   A coded copy of an app screen (like the calruns cards) must work in the
   site's light and dark themes:
   - declare every colour as a custom property on the figure's class, using

@@ -1,4 +1,4 @@
-// T4 in _specs/comment-audit.md: a list row's highlight reaches past the
+// A list row's highlight reaches past the
 // text, and the output is widened to match. Every highlighted row must sit
 // inside the output, which never scrolls sideways.
 

@@ -50,7 +50,7 @@ outside it.
   before the stylesheet, read the key and set `data-theme="dark"` on
   `<html>`. A dark page is dark from the first paint.
 
-## How it works
+## How it's built
 
 - `<html data-theme="dark">` switches everything. Every colour on the site
   comes from a CSS custom property, and `:root[data-theme="dark"]` gives
@@ -158,14 +158,22 @@ terminal and the footer button, more than two themes, and dark versions of image
 
 ## Done when
 
-- The site opens light on a phone and a computer set to dark mode.
+- The site opens light on a phone and a computer set to dark mode
+  (by hand).
 - `theme` switches to dark and back, prints the theme it is on, and is
-  listed in `help`.
+  listed in `help` (by hand).
 - After `theme`, going to another page or coming back tomorrow keeps dark,
-  with no white flash while it loads, in Chrome, Edge, Safari and Firefox.
-- Nothing on any page stays light in dark mode except the calruns colour
-  swatches and photos.
+  with no white flash while it loads, in Chrome, Edge, Safari and Firefox
+  (by hand).
+- Nothing on any page stays light in dark mode except colour swatches and
+  photos (by hand).
 - Body text, muted text, links and code all meet 4.5:1 contrast on
-  `#0b0b0c`.
-- The phone's status bar matches the page in both themes.
-- With storage blocked, `theme` still works for the current page.
+  `#0b0b0c` (by hand).
+- The phone's status bar matches the page in both themes: the colours it's
+  set to are each theme's background (checks/static/palette), and how it
+  looks on a phone (by hand).
+- On a note, the back button sits its usual gap above the title, and a
+  heading reached by its link sits below the stuck bar
+  (checks/browser/geometry).
+- With storage blocked, `theme` still works for the current page
+  (by hand).

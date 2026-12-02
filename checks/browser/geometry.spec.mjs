@@ -1,5 +1,6 @@
-// T3 in _specs/comment-audit.md: sizes that were worked out by hand in
-// comments, checked by measuring the page instead.
+// Sizes that depend on each other, checked by measuring the page: the
+// terminal's text lines up with the page's, the close button never covers
+// the output, and the back bar keeps its gap to the title.
 
 import { test, expect } from "@playwright/test";
 import { openTerminal, isPhone, settle } from "./terminal.mjs";

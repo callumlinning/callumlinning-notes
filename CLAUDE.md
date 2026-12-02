@@ -2,8 +2,26 @@
 
 A Jekyll site of notes, published to GitHub Pages by
 `.github/workflows/deploy.yml` on every push to `main` and daily at 06:00.
-Specs for its parts live in `_specs/`; read the relevant one before changing
-a part, and keep it in step with the change.
+Specs for its bigger parts (the terminal, the dark theme) live in
+`_specs/`; read the relevant one before changing a part, and keep it in
+step with the change. Small parts don't need one: their comments, and the
+examples in `_templates/post.md`, are enough.
+
+## Specs
+
+A spec is for a part with behaviour worth pinning down. Each one has the
+same shape, in this order (`checks/static/specs.mjs` fails the deploy
+otherwise):
+
+1. `# Name`, then a paragraph on what it is and why it exists.
+2. How it behaves, in whatever sections it needs (`## Commands`,
+   `## Look`…): what someone sees and does, not how it's coded.
+3. `## How it's built`: the files, where the data comes from, and anything
+   the code can't say for itself.
+4. `## Out of scope`: what it deliberately doesn't do.
+5. `## Done when`: one line per promise, each ending with how it's known
+   to be true: the check that proves it, like `(checks/browser/close)`, or
+   `(by hand)`. A line that's by hand is a candidate for a check.
 
 ## Checks
 
@@ -15,8 +33,7 @@ first, and a failure stops the deploy, so run it before pushing.
   in PowerShell first.
 - The browser checks build the site with `F1_FIXTURE=checks/fixtures/f1.json`,
   so they never depend on OpenF1.
-- Why each check exists: `_specs/comment-audit.md` (T1–T6) and
-  `_specs/cleanup-plan.md`.
+- Each check's opening comment says what it guards and why.
 
 ## Comments
 

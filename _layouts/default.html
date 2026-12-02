@@ -636,16 +636,22 @@
 </script>
 
 <script>
-  document.querySelectorAll(".post-content .highlight").forEach((block) => {
-    const pre = block.querySelector("pre");
+  // code blocks, and prompts (```prompt), which come out as a bare pre.
+  // Rouge puts .highlight on a code block's pre as well as around it; that
+  // inner pre has no pre of its own, so it's skipped
+  const PROMPT = "pre:has(> code.language-prompt)";
+  document.querySelectorAll(".post-content .highlight, .post-content " + PROMPT).forEach((block) => {
+    const isPrompt = block.matches(PROMPT);
+    const pre = isPrompt ? block : block.querySelector("pre");
 
     if (!pre) return;
 
+    const what = isPrompt ? "prompt" : "code";
     const button = document.createElement("button");
     button.type = "button";
     button.className = "copy-code";
-    button.setAttribute("aria-label", "Copy code");
-    button.title = "Copy code";
+    button.setAttribute("aria-label", "Copy " + what);
+    button.title = "Copy " + what;
 
     const copyIcon = `
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -665,16 +671,18 @@
 
     button.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(pre.innerText);
+        const text = pre.querySelector("code")?.innerText ?? pre.innerText;
+        // a prompt pasted into a chat box shouldn't bring a blank line with it
+        await navigator.clipboard.writeText(isPrompt ? text.trimEnd() : text);
 
         button.innerHTML = checkIcon;
-        button.setAttribute("aria-label", "Code copied");
+        button.setAttribute("aria-label", what === "code" ? "Code copied" : "Prompt copied");
         button.title = "Copied";
 
         setTimeout(() => {
           button.innerHTML = copyIcon;
-          button.setAttribute("aria-label", "Copy code");
-          button.title = "Copy code";
+          button.setAttribute("aria-label", "Copy " + what);
+          button.title = "Copy " + what;
         }, 1500);
       } catch {
         button.title = "Couldn't copy";

@@ -23,33 +23,6 @@ I started with a short list of things I wanted the app to do:
 
 calruns runs entirely on my device. It's a single [Python](https://www.python.org) process that serves the app in the browser, runs a few background jobs and stores everything in a local [SQLite](https://sqlite.org) database.
 
-<style>
-.fig{margin:32px 0;padding:20px 22px;border:1px solid var(--hairline);border-radius:6px;font-size:.95rem;line-height:1.5;font-variant-numeric:tabular-nums}
-.fig .row{display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:2px 16px;padding:10px 0;border-bottom:1px solid var(--border)}
-.fig .n,.fig .side,.fig small,.fig .cap{color:var(--muted)}
-.fig .side{text-align:right;font-size:.9rem}
-.fig small{display:block;font-size:.85rem}
-.fig .cap{font-size:.85rem;margin-top:12px}
-.fig.snap .row{grid-template-columns:10rem minmax(0,1fr)}
-.fig.snap .side{text-align:left}
-.fig.snap .row:last-child,.fig.loop .row:last-child,.fig.files .row:last-child{border-bottom:0}
-.fig.files .row{grid-template-columns:2rem minmax(0,1fr) minmax(0,1fr)}
-.fig.files .side{text-align:left}
-.fig.bars .row{grid-template-columns:minmax(0,1fr) auto;border-bottom:0;padding:12px 0}
-.fig.bars .cap{padding-top:12px;border-top:1px solid var(--hairline)}
-.fig.bars .bar{grid-column:1 / -1;height:4px;margin-top:8px;background:#ececea;border-radius:999px}
-.fig.bars .bar i{display:block;height:100%;background:#a9a9a4;border-radius:999px;min-width:4px}
-.fig.tree .sub{margin-left:1.1rem;padding-left:1.1rem;border-left:1px solid var(--border)}
-.fig.tree .sub .sub{margin-left:0}
-.fig.tree .pill{grid-column:2;grid-row:1 / span 2;justify-self:end;align-self:center;font-size:.72rem;line-height:1.4;padding:1px 9px;border-radius:999px;background:#efefed;color:var(--muted)}
-.fig.tree .line{display:grid;grid-template-columns:minmax(0,1fr) 7rem;gap:2px 16px;padding:10px 0;border-bottom:1px solid var(--border)}
-.fig.tree .line b{font-weight:400;color:var(--text)}
-.fig.tree .line span.d{color:var(--muted);font-size:.85rem;grid-column:1}
-@media (max-width:520px){.fig.snap .row{grid-template-columns:minmax(0,1fr)}.fig.tree .line span.d{grid-column:1 / -1}.fig.tree .pill{grid-row:1}.fig.tree .line{grid-template-columns:minmax(0,1fr) auto}.fig.files .row{grid-template-columns:2rem minmax(0,1fr)}.fig.files .side{grid-column:2}}
-[data-theme="dark"] .fig.bars .bar{background:var(--hover-strong)}
-[data-theme="dark"] .fig.bars .bar i{background:#6f6b64}
-[data-theme="dark"] .fig.tree .pill{background:var(--hover)}
-</style>
 
 <div class="fig tree" role="figure" aria-label="The parts of calruns, nested: the browser talks to the app on localhost; the app contains sync, metrics, the plan engine, the coach, backups and storage; sync reads from Garmin and the coach uses Ollama on the laptop">
   <div class="line"><b>browser</b><span class="d">localhost only; React and TypeScript, in the browser on the laptop</span></div>
@@ -78,7 +51,7 @@ The ai features run on [Ollama](https://ollama.com/), which runs open models on 
 
 When I ask the ai coach something, calruns puts a snapshot of my numbers into the prompt:
 
-<div class="fig snap" role="figure" aria-label="What calruns puts into the ai coach's prompt: today's date, load, next race, this week and next, how the plan changed, the last 10 runs, and the rules the model must follow">
+<div class="fig pairs" role="figure" aria-label="What calruns puts into the ai coach's prompt: today's date, load, next race, this week and next, how the plan changed, the last 10 runs, and the rules the model must follow">
   <div class="row"><span>today's date</span><span class="side">so "this week" means something</span></div>
   <div class="row"><span>load</span><span class="side">fitness, recent load, freshness and ramp rate</span></div>
   <div class="row"><span>next race</span><span class="side">date, distance, target time, estimated range and readiness</span></div>
@@ -139,7 +112,7 @@ The files are mostly short bullets and tables, with no padding. The workflow tel
 
 Every change to calruns goes through the same loop:
 
-<div class="fig loop" role="figure" aria-label="The development loop for each round of feedback">
+<div class="fig steps" role="figure" aria-label="The development loop for each round of feedback">
   <div class="row"><span class="n">1</span><span>use it and provide feedback <small>a handful of notes, sometimes with a screenshot</small></span></div>
   <div class="row"><span class="n">2</span><span>read the notes and the code <small>read the handover files first, then the code around the changes</small></span></div>
   <div class="row"><span class="n">3</span><span>make the change <small>backend, frontend and tests for any new logic</small></span></div>

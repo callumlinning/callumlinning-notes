@@ -1,4 +1,4 @@
-// T1 in _specs/comment-audit.md: after a command prints, the output shows
+// After a command prints, the output shows
 // what it printed. Most commands end scrolled to the bottom; certs and
 // colophon scroll back so reading starts at the command; the lists (help,
 // ls, tags) keep their highlighted row in view.

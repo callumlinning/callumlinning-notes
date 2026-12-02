@@ -6,7 +6,7 @@ timezone: Europe/London
 permalink: /:title/
 
 # kept out of the built site: the checks that run before each deploy
-# (_specs/cleanup-plan.md) and the files Jekyll leaves out by default
+# (checks/) and the files Jekyll leaves out by default
 exclude:
   - checks/
   - CLAUDE.md

@@ -1,4 +1,4 @@
-// T2 in _specs/comment-audit.md: the terminal stays on screen while its
+// The terminal stays on screen while its
 // close animation plays, hides once it's done, and stays open if it's
 // reopened before then. Runs with motion on, since that's when it matters;
 // each check runs inside the page, so no timing depends on Playwright.

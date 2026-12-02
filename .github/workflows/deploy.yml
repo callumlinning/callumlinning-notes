@@ -25,8 +25,8 @@ jobs:
         with:
           ruby-version: "3.3"
           bundler-cache: true
-      # the checks (checks/, _specs/cleanup-plan.md) run before the real
-      # build; if any fails, nothing is deployed
+      # the checks (checks/) run before the real build; if any fails,
+      # nothing is deployed
       - uses: actions/setup-node@v4
         with:
           node-version: "26"

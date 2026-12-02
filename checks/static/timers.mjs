@@ -1,4 +1,4 @@
-// T2 in _specs/comment-audit.md: nothing waits for a CSS transition with a
+// Nothing waits for a CSS transition with a
 // duration typed into the JS, which goes wrong as soon as the CSS changes.
 // Waits for transitions use the element's own animations instead
 // (afterTransitions in the terminal, getAnimations in the lightbox).

@@ -1,4 +1,4 @@
-// T5 in _specs/comment-audit.md: with a mouse, the terminal draws its own
+// With a mouse, the terminal draws its own
 // block cursor, so the browser's caret must be hidden. On a phone there's no
 // block cursor, so the browser's caret must show.
 

@@ -4,8 +4,9 @@
 import timers from "./timers.mjs";
 import deferrals from "./deferrals.mjs";
 import palette from "./palette.mjs";
+import specs from "./specs.mjs";
 
-const CHECKS = { timers, deferrals, palette };
+const CHECKS = { timers, deferrals, palette, specs };
 
 let failed = false;
 for (const [name, check] of Object.entries(CHECKS)) {

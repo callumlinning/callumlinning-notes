@@ -1,4 +1,4 @@
-// T6 in _specs/comment-audit.md: a comment mustn't put off work ("for now",
+// A comment mustn't put off work ("for now",
 // "TODO", "links later") unless it points to where that work is tracked: a
 // spec in _specs/ or an issue (#12).
 

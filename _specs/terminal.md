@@ -350,7 +350,7 @@ Rules:
   go to the `aria-live` region, so screen readers hear six short lines, not
   sixty updates.
 
-## Build notes
+## How it's built
 
 - `_includes/terminal.html`, added to `_layouts/default.html` before
   `</body>`, holds the markup and includes the rest, so it all lands in the
@@ -406,20 +406,36 @@ and anything that would make the terminal a way to use the site.
 
 ## Done when
 
-- Backtick opens and closes it on the home page and on a post, in Chrome,
-  Edge, Safari and Firefox.
+- Backtick opens and closes it on the home page and on a post
+  (checks/browser/close in Chrome; by hand in Edge, Safari and Firefox).
+- Closing plays its animation before the panel hides, and reopening it
+  mid-close keeps it open (checks/browser/close).
 - The × closes it with the same close animation as Esc, on desktop and on
-  phones.
+  phones (by hand).
 - The footer button opens and closes it and is 44px on a phone; the LinkedIn
-  button beside it matches it and opens the profile.
+  button beside it matches it and opens the profile (by hand).
 - Five taps on the name open it on an iPhone and an Android phone, the page
   does not zoom when the input is focused, and the prompt stays visible above
-  the keyboard.
+  the keyboard (by hand).
+- The prompt lines up with the page's text at every window width, and the
+  output never runs under the close button (checks/browser/geometry).
+- After a command, the output shows what it printed: the end, the command
+  for `certs` and `colophon`, or a list's highlighted row; every command is
+  in one of those groups (checks/browser/scroll).
+- A list's highlighted rows fit inside the output, which never scrolls
+  sideways (checks/browser/bleed).
+- With a mouse only the block cursor shows; on a phone, the browser's own
+  caret does (checks/browser/caret).
 - `run` shows five splits and a filling bar over about 6 seconds, the numbers
   change each time and always add up, and reduced motion prints the result
-  straight away.
+  straight away (by hand).
 - After `help` or `ls`, the arrows and Tab/Shift+Tab move the highlight,
   Enter runs the command or opens the note, a click or tap does the same for
-  any row, and after typing or Esc the arrows step through the history again.
+  any row, and after typing or Esc the arrows step through the history again
+  (by hand).
+- The colophon's colours are the stylesheet's light colours
+  (checks/static/palette).
+- Nothing waits for an animation with a duration typed into the script
+  (checks/static/timers).
 - With JavaScript disabled the site works as before and the footer shows
-  only the LinkedIn button.
+  only the LinkedIn button (by hand).
