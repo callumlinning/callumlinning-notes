@@ -229,8 +229,10 @@
   }
 
   /* while the help or ls list is active the prompt is hidden, but the input keeps
-     focus underneath so the arrows, Enter, Esc and typing still reach it */
-  .term.is-picking .term-line {
+     focus underneath so the arrows, Enter, Esc and typing still reach it.
+     While run or coffee is going it hides too, like a shell busy with a command */
+  .term.is-picking .term-line,
+  .term.is-busy .term-line {
     height: 0;
     margin: 0;
     overflow: hidden;
@@ -528,7 +530,6 @@
   const actions = {
     // in the help list, in its order
     run() {
-      if (runTimer) return line([["already running", true]]);
       startRun();
     },
     ls() {
@@ -635,7 +636,6 @@
       line([["thanks for finding the terminal.", true]]);
     },
     coffee() {
-      if (coffeeTimer) return line([["already brewing", true]]);
       startCoffee();
     },
 
@@ -690,6 +690,7 @@
 
   // run a command as if it had been typed at the prompt
   function runCommand(raw) {
+    if (isBusy()) return; // e.g. a click on an earlier help list mid-run
     raw = raw.trim();
     if (raw) history.push(raw);
     historyAt = history.length;
@@ -881,12 +882,25 @@
 
     const startedAt = performance.now();
     runTimer = setInterval(() => draw(Math.min(5, (performance.now() - startedAt) / KM_MS)), 100);
+    markBusy();
     draw(0);
   }
 
   function stopRun() {
     clearInterval(runTimer);
     runTimer = 0;
+    markBusy();
+  }
+
+  // run and coffee each hold the terminal until they finish: the prompt
+  // hides and nothing can be typed, so two can't draw over each other
+  const isBusy = () => Boolean(runTimer || coffeeTimer);
+  function markBusy() {
+    const busy = isBusy();
+    if (term.classList.contains("is-busy") === busy) return;
+    term.classList.toggle("is-busy", busy);
+    input.value = "";
+    if (!busy) out.scrollTop = out.scrollHeight;
   }
 
   /* ---- coffee: a cup fills, then steams --------------------------------- */
@@ -935,12 +949,14 @@
     }
 
     coffeeTimer = setInterval(draw, COFFEE_TICK);
+    markBusy();
     draw();
   }
 
   function stopCoffee() {
     clearInterval(coffeeTimer);
     coffeeTimer = 0;
+    markBusy();
   }
 
   /* ---- opening and closing --------------------------------------------- */
@@ -1023,6 +1039,7 @@
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (isBusy()) return;
     if (picker && !input.value) return picker.choose(picker.index);
 
     const value = input.value;
@@ -1030,8 +1047,27 @@
     runCommand(value);
   });
 
+  // while run or coffee is going, typing does nothing (beforeinput catches
+  // phone keyboards too, which don't always send key events)
+  input.addEventListener("beforeinput", (event) => {
+    if (isBusy()) event.preventDefault();
+  });
+
   input.addEventListener("keydown", (event) => {
     const { key, shiftKey } = event;
+
+    if (isBusy()) {
+      // Ctrl+C stops it, as in a real terminal; Esc still closes the panel
+      if (event.ctrlKey && key.toLowerCase() === "c") {
+        event.preventDefault();
+        stopRun();
+        stopCoffee();
+        line([["^C", true]]);
+      } else if (key !== "Escape") {
+        event.preventDefault();
+      }
+      return;
+    }
 
     // in a list, up/down and Tab/Shift+Tab move the highlight
     if (picker && !input.value && (key === "ArrowUp" || key === "ArrowDown" || key === "Tab")) {

@@ -161,7 +161,7 @@ A handful, all lower case. Anything else prints
 | `home` | Goes to the home page. Hidden: not in `help` and not offered by Tab completion |
 | `sudo …` | Any `sudo` command prints `nice try.` Hidden |
 | `hello` | Prints `hello.` and a muted `thanks for finding the terminal.`, matching the hello in the browser console. Hidden |
-| `coffee` | Prints a muted `brewing…`, then a small text cup that fills with `~` from the bottom, one row at a time, then steams for a couple of seconds (the steam sways), then `enjoy.`. About 3.5 seconds in all, 150ms a frame. The cup is `aria-hidden`; the two lines of text are what a screen reader hears. With reduced motion it shows the full, steaming cup at once. Typing `coffee` again while it brews prints a muted `already brewing`; `clear` and closing the terminal stop it. Hidden |
+| `coffee` | Prints a muted `brewing…`, then a small text cup that fills with `~` from the bottom, one row at a time, then steams for a couple of seconds (the steam sways), then `enjoy.`. About 3.5 seconds in all, 150ms a frame. The cup is `aria-hidden`; the two lines of text are what a screen reader hears. With reduced motion it shows the full, steaming cup at once. While it brews the terminal is busy, as during `run`: the prompt hides and typing does nothing; Ctrl+C or closing the terminal stops it. Hidden |
 | `start`, `commands`, `menu`, `?` | Other words people try for help: each shows the `help` list, exactly as `help` does. Hidden |
 | `hidden` | The hidden commands, laid out and chosen like `help`: name, then what it does in muted. `hidden` itself isn't in either list, and nor are the `help` aliases |
 
@@ -258,8 +258,10 @@ Everything happens inside the terminal; nothing is drawn on the page.
 
 Rules:
 
-- Typing `run` while a run is going prints `already running` and does nothing.
-  `clear` and `exit` stop it.
+- While a run is going the terminal is busy: the `~ $` prompt hides and
+  typing does nothing, so no other command can start and draw over it.
+  Ctrl+C stops it and prints a muted `^C`; Esc or the close button closes
+  the panel and stops it. The prompt comes back when it finishes.
 - Under `prefers-reduced-motion`, print all five splits, the full bar and the
   summary straight away.
 - The progress bar line is `aria-hidden`. Only the split lines and the summary
