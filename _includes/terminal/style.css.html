@@ -15,6 +15,8 @@
     --close-size: 32px;
     /* how far a list row's highlight reaches past its text */
     --row-bleed: 6px;
+    /* between the output and the input line */
+    --line-gap: 8px;
 
     width: var(--column);
     max-width: calc(100% - 2 * var(--term-inset));
@@ -83,7 +85,12 @@
     /* widened by the rows' bleed, so their highlight stays inside and the
        output never scrolls sideways (checked by checks/browser/bleed) */
     margin: 0 calc(-1 * var(--row-bleed));
-    padding: 0 var(--row-bleed);
+    /* the gap above the input line is the output's own padding, so the
+       help button's tap area fits inside it rather than making the output
+       scroll a few pixels (checked by checks/browser/drag). Text is still
+       cut off where the gap starts, as it was when the gap sat outside */
+    padding: 0 var(--row-bleed) var(--line-gap);
+    clip-path: inset(0 0 var(--line-gap));
     overflow-x: hidden;
     overflow-y: auto;
     touch-action: pan-y;
@@ -195,7 +202,7 @@
     .term-help::after {
       content: "";
       position: absolute;
-      inset: -9px -6px;
+      inset: -9px -6px calc(-1 * var(--line-gap));
     }
   }
 
@@ -213,7 +220,6 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    margin: 8px 0 0;
   }
 
   /* the block cursor: computers only. A phone keeps its own thin caret,
@@ -247,6 +253,12 @@
   /* while the help or ls list is active the prompt is hidden, but the input keeps
      focus underneath so the arrows, Enter, Esc and typing still reach it.
      While run or coffee is going it hides too, like a shell busy with a command */
+  .term.is-picking .term-out,
+  .term.is-busy .term-out {
+    padding-bottom: 0;
+    clip-path: none;
+  }
+
   .term.is-picking .term-line,
   .term.is-busy .term-line {
     height: 0;
@@ -347,7 +359,8 @@
   /* touch screens: while the terminal is open the page behind it stays
      put. Drags anywhere but the output do nothing (pinch-zoom still
      works); the output keeps its own up-and-down scroll, since it is its
-     own scroll container with touch-action: pan-y */
+     own scroll container with touch-action: pan-y. iOS ignores this once
+     the keyboard is up, so panel.js.html stops those drags too */
   html.term-locked {
     overflow: hidden;
   }

@@ -75,9 +75,32 @@
     }
   }
 
-  window.visualViewport?.addEventListener("resize", () => {
-    if (isOpen) fitToKeyboard();
-  });
+  // iOS also shifts the visible area to keep the input in view, which
+  // moves the panel with it unless it's fitted again
+  for (const name of ["resize", "scroll"]) {
+    window.visualViewport?.addEventListener(name, () => {
+      if (isOpen) fitToKeyboard();
+    });
+  }
+
+  // phones: once the keyboard is up, iOS scrolls the page behind an open
+  // terminal whatever its overflow, and a drag on output too short to
+  // scroll passes through to the page. So a one-finger drag only goes
+  // ahead where the output has further to scroll that way; pinch zoom
+  // still works (checked by checks/browser/drag)
+  let dragY = 0;
+  document.addEventListener("touchstart", (event) => {
+    if (event.touches.length === 1) dragY = event.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchmove", (event) => {
+    if (!isOpen || !touch.matches || event.touches.length !== 1 || !event.cancelable) return;
+    const y = event.touches[0].clientY;
+    const fingerUp = y < dragY;
+    dragY = y;
+    const out = event.target.closest?.(".term-out");
+    const canScroll = out && (fingerUp ? out.scrollTop + out.clientHeight < out.scrollHeight - 1 : out.scrollTop > 0);
+    if (!canScroll) event.preventDefault();
+  }, { passive: false });
 
   /* ---- ways in and out --------------------------------------------------- */
 

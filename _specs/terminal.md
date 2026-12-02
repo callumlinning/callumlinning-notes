@@ -150,7 +150,12 @@ the bottom of the screen.
 - Height 400px when the keyboard is down. When the keyboard is up, the
   terminal fills the visible space above it: size it from
   `window.visualViewport.height` and update on the `visualViewport` `resize`
-  event, so the prompt is never hidden behind the keyboard.
+  event, so the prompt is never hidden behind the keyboard. Fit it again on
+  the `visualViewport` `scroll` event too, since iOS shifts the visible
+  area to keep the input in view.
+- The page behind never moves while it's open, keyboard up or down. A
+  one-finger drag scrolls the output while it has further to go that way,
+  and does nothing anywhere else; pinch zoom still works.
 
 ## Commands
 
@@ -430,6 +435,9 @@ and anything that would make the terminal a way to use the site.
   sideways (checks/browser/bleed).
 - With a mouse only the block cursor shows; on a phone, the browser's own
   caret does (checks/browser/caret).
+- On a phone, dragging while it's open never moves the page behind it: a
+  drag only goes through where the output can scroll that way
+  (checks/browser/drag; on an iPhone with the keyboard up, by hand).
 - `run` shows five splits and a filling bar over about 6 seconds, the numbers
   change each time and always add up, and reduced motion prints the result
   straight away (by hand).
