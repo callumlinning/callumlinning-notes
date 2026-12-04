@@ -1,22 +1,24 @@
-<!-- help and hidden: the lists of commands, built from what the other
-     command files add -->
+<!-- help: every command worth using, a group at a time, built from the
+     groups the other command files give. Shell basics (cd, clear, exit)
+     and secrets aren't listed -->
 <script>
-terminal.add(({ listed, showCommands }) => [
-  {
+terminal.add(({ inGroup, showCommands }) => {
+  // what each group is for, in the order help shows them:
+  //   notes  finding and reading the notes
+  //   me     who I am and what I do, for anyone sizing me up for work
+  //   fun    things to play with
+  //   site   about the site itself and the page you're on
+  const GROUPS = ["notes", "me", "fun", "site"];
+
+  return {
     name: "help",
     // help isn't in its own list, but Tab still completes it
     tab: true,
-    // other words people try for help
-    aliases: ["start", "commands", "menu", "?"],
+    // ? is the other thing people type for help; did-you-mean covers typos
+    aliases: ["?"],
     run() {
-      showCommands("Commands", listed("help"));
+      showCommands("Commands", GROUPS.map((group) => [group, inGroup(group)]));
     },
-  },
-  {
-    name: "hidden",
-    run() {
-      showCommands("Hidden commands", listed("hidden"));
-    },
-  },
-]);
+  };
+});
 </script>

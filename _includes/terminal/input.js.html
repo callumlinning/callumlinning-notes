@@ -80,14 +80,14 @@
 
   // Tab, as in bash: one match is filled in; several fill in the part they
   // share, and a second Tab lists them. The first word completes the
-  // commands in help (hidden ones stay hidden); after that, whatever the
+  // commands in help and the shell basics (secrets stay secret); after that, whatever the
   // command's own complete() offers, such as note names after cd
   function complete() {
     const value = input.value;
     const words = value.toLowerCase().split(" ");
     const command = commands.get(words[0]);
     let options;
-    if (words.length === 1) options = everyCommand().filter((c) => c.list === "help" || c.tab).map((c) => c.name);
+    if (words.length === 1) options = everyCommand().filter((c) => c.group || c.tab).map((c) => c.name);
     else if (words.length === 2 && command?.complete) options = command.complete();
     else return;
 

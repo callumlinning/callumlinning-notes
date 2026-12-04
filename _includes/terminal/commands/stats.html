@@ -11,7 +11,7 @@ terminal.add(({ labelled }) => {
 
   return {
     name: "stats",
-    list: "help",
+    group: "site",
     about: "notes in numbers",
     run() {
       labelled("notes", String(STATS.notes));

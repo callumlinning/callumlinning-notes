@@ -1,50 +1,41 @@
 # Dark theme
 
-A dark version of the whole site, switched on and off from the terminal with
-`theme`. The site always opens in light; dark is something you choose, and
+A dark version of the whole site, switched on and off from a button in the
+footer. The site always opens in light; dark is something you choose, and
 once chosen it is remembered on that browser.
 
 (`_specs/` starts with an underscore, so Jekyll leaves it out of the built site.)
 
-## The command
-
-| Command | Result |
-| --- | --- |
-| `theme` | Switches between light and dark and prints the theme it is now on: `dark` or `light` |
-
-- Listed in `help` as `theme  switch themes`, after `stats`.
-  Tab completes it.
-- The terminal stays open, so you see the page change behind it. The whole
-  page crossfades to the new theme over 300ms (`ease`), using the browser's
-  View Transitions API: it snapshots the page before and after, so no
-  element gets its own colour transition (a fade on every element at once
-  looks muddy and costs frames). With reduced motion turned on, or in a
-  browser without View Transitions, the switch is instant. Loading a page
-  in dark never animates by itself; going from one page to another
-  crossfades the same way, whatever the theme (the fade's timing lives in
-  `main.css`, shared by both).
-- Arguments are ignored (`theme dark` just switches). One word, one job.
-
 ## The footer button
 
 A button in the footer (on every page), between the terminal and LinkedIn
-buttons, does the same switch with the same crossfade. It's the same grey
-`.icon-button` square with a sun icon (a circle with eight short rays, 1.5px
-stroke like the `>_`). It is a toggle button: `aria-label="Dark theme"` and
-`aria-pressed` true while dark. Like the terminal button it stays hidden
-until the terminal's script runs, so it never shows without JavaScript.
+buttons. It's the same grey `.icon-button` square with a sun icon (a circle
+with eight short rays, 1.5px stroke like the `>_`). It is a toggle button:
+`aria-label="Dark theme"` and `aria-pressed` true while dark. It stays
+hidden until its script runs, so it never shows without JavaScript.
 Clicking it while the terminal is open closes the terminal, like any click
 outside it.
+
+- The whole page crossfades to the new theme over 300ms (`ease`), using
+  the browser's View Transitions API: it snapshots the page before and
+  after, so no element gets its own colour transition (a fade on every
+  element at once looks muddy and costs frames). With reduced motion
+  turned on, or in a browser without View Transitions, the switch is
+  instant. Loading a page in dark never animates by itself; going from one
+  page to another crossfades the same way, whatever the theme (the fade's
+  timing lives in `main.css`, shared by both).
+- There is no `theme` command in the terminal. The button is on every
+  page and easy to see, so a command would only repeat it.
 
 ## Default and memory
 
 - **Light by default, on every device.** The site ignores the device's
-  dark-mode setting; dark only happens when someone runs `theme`.
-- The choice is saved in `localStorage` (`theme` = `dark`). Running `theme`
-  again removes the key rather than saving `light`, so a light visitor
+  dark-mode setting; dark only happens when someone presses the button.
+- The choice is saved in `localStorage` (`theme` = `dark`). Switching to light
+  removes the key rather than saving `light`, so a light visitor
   stores nothing at all.
 - Saving it never leaves the browser: still no cookies and no requests.
-  If storage is blocked (private windows, some settings), `theme` still
+  If storage is blocked (private windows, some settings), the button still
   switches the page you are on; it just won't be remembered.
 - **No flash.** A few lines of inline script at the very top of `<head>`,
   before the stylesheet, read the key and set `data-theme="dark"` on
@@ -57,7 +48,7 @@ outside it.
   each one its dark value.
 - `<meta name="theme-color">` (the phone's status bar) and
   `<meta name="color-scheme">` (scrollbars, form controls) are updated by
-  the same script so the browser chrome matches.
+  `assets/js/theme.js`, the button's script, so the browser chrome matches.
 
 ### The site's colours
 
@@ -154,15 +145,15 @@ in both themes rather than a dark copy.
 ## Out of scope
 
 Following the device's dark-mode setting, a toggle anywhere but the
-terminal and the footer button, more than two themes, and dark versions of images.
+footer button (including a terminal command), more than two themes, and dark versions of images.
 
 ## Done when
 
 - The site opens light on a phone and a computer set to dark mode
   (by hand).
-- `theme` switches to dark and back, prints the theme it is on, and is
-  listed in `help` (by hand).
-- After `theme`, going to another page or coming back tomorrow keeps dark,
+- The footer button switches to dark and back, and `aria-pressed` follows
+  it (by hand).
+- After switching to dark, going to another page or coming back tomorrow keeps dark,
   with no white flash while it loads, in Chrome, Edge, Safari and Firefox
   (by hand).
 - Nothing on any page stays light in dark mode except colour swatches and
@@ -175,5 +166,5 @@ terminal and the footer button, more than two themes, and dark versions of image
 - On a note, the back button sits its usual gap above the title, and a
   heading reached by its link sits below the stuck bar
   (checks/browser/geometry).
-- With storage blocked, `theme` still works for the current page
+- With storage blocked, the button still works for the current page
   (by hand).

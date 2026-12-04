@@ -14,7 +14,7 @@ terminal.add(({ notes, line, showList, showNotes, runCommand }) => {
 
   return {
     name: "tags",
-    list: "help",
+    group: "notes",
     about: "notes by tag",
     complete: () => tagCounts().map(([tag]) => tag),
     run(args) {

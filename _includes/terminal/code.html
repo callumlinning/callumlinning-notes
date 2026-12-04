@@ -16,28 +16,25 @@
 
 <!-- The commands, one file each in _includes/terminal/commands/. Each one
      holds its own styles, build-time data and code, and adds itself with
-     terminal.add() (what it can say is in core.js.html). This order is the
-     order help and hidden list them in. To add a command, add its file and
-     a line here; to remove one, delete both -->
-{% include terminal/commands/run.html %}
+     terminal.add() (what it can say is in core.js.html). Within a group,
+     this order is the order help lists them in; help.html orders the
+     groups. To add a command, add its file and a line here; to remove one,
+     delete both -->
 {% include terminal/commands/ls.html %}
 {% include terminal/commands/tags.html %}
-{% include terminal/commands/stats.html %}
-{% include terminal/commands/theme.html %}
+{% include terminal/commands/latest.html %}
+{% include terminal/commands/random.html %}
+{% include terminal/commands/whoami.html %}
 {% include terminal/commands/certs.html %}
-{% include terminal/commands/colophon.html %}
-{% include terminal/commands/cd.html %}
-{% include terminal/commands/pwd.html %}
-{% include terminal/commands/pace.html %}
+{% include terminal/commands/run.html %}
 {% include terminal/commands/coffee.html %}
 {% include terminal/commands/f1.html %}
-{% include terminal/commands/random.html %}
-{% include terminal/commands/latest.html %}
+{% include terminal/commands/stats.html %}
+{% include terminal/commands/colophon.html %}
 {% include terminal/commands/share.html %}
-{% include terminal/commands/home.html %}
-{% include terminal/commands/whoami.html %}
-{% include terminal/commands/hello.html %}
-{% include terminal/commands/sudo.html %}
+{% include terminal/commands/cd.html %}
 {% include terminal/commands/clear.html %}
 {% include terminal/commands/exit.html %}
+{% include terminal/commands/hello.html %}
+{% include terminal/commands/sudo.html %}
 {% include terminal/commands/help.html %}

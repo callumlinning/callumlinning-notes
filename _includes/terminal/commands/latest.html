@@ -1,7 +1,7 @@
 <script>
 terminal.add(({ notes, line }) => ({
   name: "latest",
-  list: "hidden",
+  group: "notes",
   about: "open the newest note",
   run() {
     const note = notes[0]; // newest first, as ls lists them

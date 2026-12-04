@@ -79,7 +79,7 @@
   }
 
   // a muted label and its value, lined up with the rows around it
-  const labelled = (label, value) => line([[label, true], value], "term-cols term-kv");
+  const labelled = (label, value, className = "") => line([[label, true], value], "term-cols term-kv " + className);
 
   // a name with a muted line under it, for one cell of a row
   const nameWithSub = (name, sub) => {
@@ -150,16 +150,17 @@
   /* ---- commands: one file each, in _includes/terminal/commands/ -------- */
 
   // name -> command, aliases included, in the order the files added them,
-  // which is the order help and hidden list them in
+  // which is the order help lists them in
   const commands = new Map();
 
   // a command file calls terminal.add(make). make gets the tools at the end
   // of this file and returns a command, or an array of them:
   //   name      what's typed
   //   run(args) runs it, given the words typed after the name
-  //   list      "help" to list it in help and let Tab complete it, "hidden"
-  //             for the hidden list, or left out for neither
-  //   about     what it does, for that list
+  //   group     the heading help lists it under ("notes", "me", "fun",
+  //             "site"), which also lets Tab complete it. Left out, it
+  //             isn't listed: a shell basic (with tab) or a secret
+  //   about     what it does, for help
   //   aliases   other names that run it; typos never suggest these
   //   tab       true to let Tab complete it without listing it in help
   //   complete  returns what Tab can fill in for the word after the name
@@ -171,7 +172,7 @@
 
   // each command once, without its aliases
   const everyCommand = () => [...commands].filter(([name, command]) => name === command.name).map(([, command]) => command);
-  const listed = (list) => everyCommand().filter((command) => command.list === list);
+  const inGroup = (group) => everyCommand().filter((command) => command.group === group);
 
   function runCommand(raw) {
     if (isBusy()) return; // e.g. a click on an earlier help list mid-run
@@ -219,13 +220,17 @@
 
   /* ---- lists you can choose from: help, ls and tags -------------------- */
 
-  // commands as help shows them: name, then what it does in muted;
-  // choosing one runs it as if it had been typed
-  function showCommands(label, commands) {
+  // commands as help shows them, a group at a time under its name: each
+  // name, then what it does in muted; choosing one runs it as if it had
+  // been typed. groups: [name, commands] pairs, in order
+  function showCommands(label, groups) {
+    const commands = groups.flatMap(([, list]) => list);
     showList(
       label,
       commands.map((command) => [command.name, [command.about, true]]),
-      (i) => runCommand(commands[i].name)
+      (i) => runCommand(commands[i].name),
+      "",
+      groups.map(([group, list]) => [group, list.length])
     );
   }
 
@@ -241,7 +246,9 @@
 
   // rows: one array of parts per row, in the shape fill() takes.
   // choose(i) runs for Enter on the highlighted row or a click on any row.
-  function showList(label, rows, choose, className = "") {
+  // groups, if given: [name, count] pairs that wrap the rows, in order, in
+  // a role="group" each under a muted heading, as help's are
+  function showList(label, rows, choose, className = "", groups = null) {
     const list = document.createElement("div");
     list.id = "term-list-" + ++listCount;
     list.setAttribute("role", "listbox");
@@ -256,7 +263,23 @@
       row.addEventListener("click", () => choose(i));
       return row;
     });
-    list.append(...options);
+    if (groups) {
+      let at = 0;
+      for (const [name, count] of groups) {
+        const group = document.createElement("div");
+        group.className = "term-group";
+        group.setAttribute("role", "group");
+        group.setAttribute("aria-label", name);
+        // a screen reader hears the name from the group's label, not this
+        const heading = fill(document.createElement("div"), [[name, true]]);
+        heading.className = "term-group-name";
+        heading.setAttribute("aria-hidden", "true");
+        group.append(heading, ...options.slice(at, (at += count)));
+        list.append(group);
+      }
+    } else {
+      list.append(...options);
+    }
     out.append(list);
     // show the whole list; pick(0) below then scrolls back up to the first
     // row only when the list is taller than the panel
@@ -282,6 +305,9 @@
     picker.index = index;
     const row = picker.rows[index];
     mark(row, true);
+    // the first row of a group brings its heading into view too
+    const heading = row.previousElementSibling;
+    if (heading?.classList.contains("term-group-name")) heading.scrollIntoView({ block: "nearest" });
     row.scrollIntoView({ block: "nearest" });
     input.setAttribute("aria-activedescendant", row.id);
   }
@@ -296,15 +322,7 @@
     }
   }
 
-  /* ---- times: shared by pace and run ------------------------------------ */
-
-  // "25:00" or "1:55:17" to seconds; NaN if it can't be read
-  function seconds(text) {
-    if (!/^\d{1,2}(:\d{2}){1,2}$/.test(text || "")) return NaN;
-    const parts = text.split(":").map(Number);
-    if (parts.slice(1).some((part) => part > 59)) return NaN;
-    return parts.reduce((total, part) => total * 60 + part, 0);
-  }
+  /* ---- times, for run --------------------------------------------------- */
 
   // seconds to "4:52" or "1:55:17"
   function duration(total) {
@@ -336,7 +354,7 @@
     showList,
     showNotes,
     showCommands,
-    listed,
+    inGroup,
     // other commands, and the panel
     runCommand,
     closest,
@@ -345,7 +363,6 @@
     hold,
     release,
     reduceMotion,
-    // times, for pace and run
-    seconds,
+    // times, for run
     duration,
   };

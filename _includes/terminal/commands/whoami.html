@@ -1,10 +1,17 @@
+<!-- whoami: a short introduction for anyone looking at me for work. Kept
+     general: what I do, not my life story -->
 <script>
-terminal.add(({ line }) => ({
+terminal.add(({ line, labelled, readFromCommand }) => ({
   name: "whoami",
-  list: "hidden",
-  about: "who runs this site",
+  group: "me",
+  about: "about me",
   run() {
-    line("Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.");
+    readFromCommand();
+    line("Callum Linning. Microsoft 365 consultant.");
+    line("I help organisations get more out of Microsoft 365, mostly in how their people work together in it. I've done this for clients across a range of industries, on projects that changed how they work day to day.", "term-gap");
+    labelled("focus", "SharePoint, Teams, Viva and Copilot", "term-gap");
+    labelled("approach", "Start from how a team already works, then shape Microsoft 365 around it");
+    labelled("outside", "Building things with Claude, like this site");
   },
 }));
 </script>

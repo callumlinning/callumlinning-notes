@@ -159,71 +159,58 @@ the bottom of the screen.
 
 ## Commands
 
-A handful, all lower case. Anything else prints
-`command not found: <word>`, then a muted `did you mean <command>?` when a
-command is close, with the guess as a button (styled like `help` in the hint)
-that runs it with the same arguments. Close means the start of exactly one
-command (`colo`), or one edit away for words of up to 4 letters and two for
-longer ones, where swapping two neighbouring letters (`tgas`) counts as one
-edit. Hidden commands count, since whoever typed `cofee` was already looking
-for one. The 404 page guesses the note you meant with the same edit distance
-(`_includes/edit-distance.js.html`), so it forgives the same typos. With no close command it prints a muted `try help`.
+A handful, all lower case, in three kinds:
 
-| Command | Output |
-| --- | --- |
-| `help` | The list of commands, name in text colour, one-line description in muted. The list can be moved through and run (below) |
-| `run` | Runs a 5K in the console (below) |
-| `ls` | The notes, newest first: the title, then the date in muted. The list can be moved through and opened (below) |
-| `tags [tag]` | On its own: every tag used on a note, most used first (then a to z), with how many notes use it in muted (`2 notes`). Choosing a tag runs `tags <tag>`. With a tag: the notes with that tag, laid out and opened like `ls`. `tags vibe coding` and `tags vibe-coding` both work; tags show as words, as on a note. An unknown tag prints `no notes tagged <tag>` and a muted `try tags`. Tags come from each note's front matter when the site builds |
-| `whoami` | `Callum Linning. Microsoft 365 consultant. I like to build and experiment with things.` Hidden: not in `help` and not offered by Tab completion |
-| `certs` | My certifications, newest first: the name in text colour with the issuer muted under it, and the month earned (`Nov 2026`) muted on the right, like `ls`. Starts reading from the command, like `colophon`. Read at build time from `_data/certifications.csv`: LinkedIn's Certifications export trimmed to its `Name`, `Authority` and `Started On` columns (links and licence numbers stay out of the repo). To update it, replace the rows with a fresh export's, keeping those three columns |
-| `colophon` | How the site is made: an intro line, then type and build as label/value rows (label in muted), then a line on scripts. This replaced the old `/colophon/` page, so it is the only place this lives |
-| `clear` | Empties the output. Hidden: not in `help` and not offered by Tab completion |
-| `exit` | Closes the terminal. Hidden, like `clear`; the close button, Esc and the footer button close it too |
-| `pace <time> [distance]` | Works out the pace for a race time and predicts the other distances (below). Hidden: not in `help` and not offered by Tab completion |
-| `stats` | Numbers about the notes as label/value rows: how many notes, total words, roughly how long they take to read (`≈ 15 minutes for everything`, at 230 words a minute), and the dates the first and latest notes went up. All counted when the site builds |
-| `theme` | Switches the site between light and dark and prints `dark` or `light`. Arguments are ignored. Spec: `_specs/dark-theme.md` |
-| `latest` | Prints `opening <title>` and opens the newest note. Hidden |
-| `share` | Copies the current page's link (no `?query`, `#section` or trailing slash) and prints a muted `copied` and the link. If the clipboard can't be used, it prints just the link to copy by hand. Hidden |
-| `random` | Prints `opening <title>` and opens a random note, never the one you are on (unless it is the only note). Hidden: not in `help` and not offered by Tab completion |
-| `home` | Goes to the home page. Hidden: not in `help` and not offered by Tab completion |
-| `cd [note]` | Opens a note by its slug, as if it were a folder: `cd calruns-numbers`. `./`, `~/` and slashes around the name are fine. `cd` on its own, `cd ~`, `cd /` and `cd ..` go to the home page. Going where you already are, or `cd .`, does nothing, as in a shell. An unknown name prints `cd: no such note: <name>`, then `did you mean cd <slug>?` when one is close, or a muted `try ls`. Tab completes the note's name. Hidden |
-| `pwd` | Prints where you are, as the prompt shows it: `~/calruns-numbers` or `~`. Hidden |
-| `sudo …` | Any `sudo` command prints `nice try.` Hidden |
-| `hello` | Prints `hello.` and a muted `thanks for finding the terminal.`, matching the hello in the browser console. Hidden |
-| `coffee` | Prints a muted `brewing…`, then a small text cup that fills with `~` from the bottom, one row at a time, then steams for a couple of seconds (the steam sways), then `enjoy.`. About 3.5 seconds in all, 150ms a frame. The cup is `aria-hidden`; the two lines of text are what a screen reader hears. With reduced motion it shows the full, steaming cup at once. While it brews the terminal is busy, as during `run`: the prompt hides and typing does nothing; Ctrl+C or closing the terminal stops it. Hidden |
-| `f1` | The podium of the last Formula 1 race that has finished, from [OpenF1](https://openf1.org), fetched when the site builds (below). Hidden |
-| `start`, `commands`, `menu`, `?` | Other words people try for help: each shows the `help` list, exactly as `help` does. Hidden |
-| `hidden` | The hidden commands, laid out and chosen like `help`: name, then what it does in muted. `hidden` itself isn't in either list, and nor are the `help` aliases |
+- **Listed:** everything worth using, shown by `help` in four groups, each
+  with a job. Tab completes them.
+  - `notes`: finding and reading the notes.
+  - `me`: who I am and what I do, for anyone looking at me for work. Kept
+    general, nothing personal.
+  - `fun`: things to play with.
+  - `site`: about the site itself and the page you're on.
+- **Shell basics** (`cd`, `clear`, `exit`): not listed, since anyone who
+  knows a terminal types them anyway, but Tab completes them.
+- **Secrets** (`hello`, `sudo`): not listed and not completed. They are
+  there to be found.
 
-Commands are matched on their first word, so `pace 25:00` runs `pace` with
-`25:00` as its argument. The `help` list, in order: `run`, `ls`, `tags`, `stats`,
-`theme`, `certs`, `colophon`. The hidden commands are `cd`, `pwd`, `clear`,
-`exit`, `pace`, `whoami`, `random`, `latest`, `share`, `home`, `sudo`,
-`hello`, `coffee` and `f1`, plus `start`,
-`commands`, `menu` and `?`, which show the `help` list. `hidden` lists them
-all, in this order: `cd`, `pwd`, `pace`, `coffee`, `f1`, `random`, `latest`,
-`share`, `home`, `whoami`, `hello`, `sudo`, `clear`, `exit`. A new hidden command goes
-in both `actions` and the `HIDDEN` list.
+A new group is a new name in a command file and in `help`'s list of
+groups, with a line here on what it's for.
 
-### `pace`
+Anything else prints `command not found: <word>`, then a muted
+`did you mean <command>?` when a command is close, with the guess as a
+button (styled like `help` in the hint) that runs it with the same
+arguments. Close means the start of exactly one command (`colo`), or one
+edit away for words of up to 4 letters and two for longer ones, where
+swapping two neighbouring letters (`tgas`) counts as one edit. Secrets
+count, since whoever typed `helo` was already looking for one. The 404 page
+guesses the note you meant with the same edit distance
+(`_includes/edit-distance.js.html`), so it forgives the same typos. With no
+close command it prints a muted `try help`.
 
-```
-~ $ pace 25:00
-5k          25:00      5:00 /km
-10k         52:07      5:13 /km
-half        1:55:00    5:27 /km
-marathon    3:59:47    5:41 /km
-```
+| Command | Kind | Output |
+| --- | --- | --- |
+| `help` | | The listed commands, a group at a time: the group's name on a muted line of its own, then each command's name in text colour and what it does in muted. The list can be moved through and run (below). `?` does the same |
+| `ls` | notes | The notes, newest first: the title, then the date in muted. The list can be moved through and opened (below) |
+| `tags [tag]` | notes | On its own: every tag used on a note, most used first (then a to z), with how many notes use it in muted (`2 notes`). Choosing a tag runs `tags <tag>`. With a tag: the notes with that tag, laid out and opened like `ls`. `tags vibe coding` and `tags vibe-coding` both work; tags show as words, as on a note. An unknown tag prints `no notes tagged <tag>` and a muted `try tags`. Tags come from each note's front matter when the site builds |
+| `latest` | notes | Prints `opening <title>` and opens the newest note |
+| `random` | notes | Prints `opening <title>` and opens a random note, never the one you are on (unless it is the only note) |
+| `whoami` | me | A short introduction: name and role, a paragraph on the work, then `focus`, `approach` and `outside` as label/value rows. Starts reading from the command, like `colophon` |
+| `certs` | me | My certifications, newest first: the name in text colour with the issuer muted under it, and the month earned (`Nov 2026`) muted on the right, like `ls`. Starts reading from the command, like `colophon`. Read at build time from `_data/certifications.csv`: LinkedIn's Certifications export trimmed to its `Name`, `Authority` and `Started On` columns (links and licence numbers stay out of the repo). To update it, replace the rows with a fresh export's, keeping those three columns |
+| `run` | fun | Runs a 5K in the console (below) |
+| `coffee` | fun | Prints a muted `brewing…`, then a small text cup that fills with `~` from the bottom, one row at a time, then steams for a couple of seconds (the steam sways), then `enjoy.`. About 3.5 seconds in all, 150ms a frame. The cup is `aria-hidden`; the two lines of text are what a screen reader hears. With reduced motion it shows the full, steaming cup at once. While it brews the terminal is busy, as during `run`: the prompt hides and typing does nothing; Ctrl+C or closing the terminal stops it |
+| `f1` | fun | The podium of the last Formula 1 race that has finished, from [OpenF1](https://openf1.org), fetched when the site builds (below) |
+| `stats` | site | Numbers about the notes as label/value rows: how many notes, total words, roughly how long they take to read (`≈ 15 minutes for everything`, at 230 words a minute), and the dates the first and latest notes went up. All counted when the site builds |
+| `colophon` | site | How the site is made: an intro line, then type and build as label/value rows (label in muted), then a line on scripts. This replaced the old `/colophon/` page, so it is the only place this lives |
+| `share` | site | Copies the current page's link (no `?query`, `#section` or trailing slash) and prints a muted `copied` and the link. If the clipboard can't be used, it prints just the link to copy by hand |
+| `cd [note]` | basic | Opens a note by its slug, as if it were a folder: `cd calruns-numbers`. `./`, `~/` and slashes around the name are fine. `cd` on its own, `cd ~`, `cd /` and `cd ..` go to the home page. Going where you already are, or `cd .`, does nothing, as in a shell. An unknown name prints `cd: no such note: <name>`, then `did you mean cd <slug>?` when one is close, or a muted `try ls`. Tab completes the note's name |
+| `clear` | basic | Empties the output |
+| `exit` | basic | Closes the terminal; the close button, Esc and the footer button close it too |
+| `hello` | secret | Prints `hello.` and a muted `thanks for finding the terminal.`, matching the hello in the browser console |
+| `sudo …` | secret | Any `sudo` command prints `nice try.` |
 
-- The time is `m:ss` or `h:mm:ss`. The optional distance is `5k` (the
-  default), `10k`, `half` or `marathon`, and says which race the time is for.
-- The other distances are predicted with Riegel's formula,
-  `T2 = T1 × (D2 / D1)^1.06`, using 5, 10, 21.0975 and 42.195 km. The row for
-  the distance that was given is in text colour; the predictions' times are
-  too, with the distance labels and paces in muted.
-- No time, or one that can't be read, prints a muted usage line:
-  `try pace 25:00, or pace 52:00 10k`.
+Commands are matched on their first word, so `cd calruns-numbers` runs `cd`
+with `calruns-numbers` as its argument. `help` shows the groups in the order `notes`, `me`,
+`fun`, `site`, and the commands in each in the order of the table above.
 
 ### `f1`
 
@@ -276,8 +263,8 @@ is closed and is not saved anywhere.
 - Tab completes as bash does. One match is filled in. Several fill in the
   part they all share (`cd ca` → `cd calruns-`), and a second Tab in a row
   prints the line and then the matches on one line, two spaces apart. It
-  completes the `help` commands (hidden ones stay hidden), a note's slug
-  after `cd`, and a tag after `tags`. Tab with nothing typed, or Shift+Tab,
+  completes the listed commands, `help` and the shell basics (secrets stay
+  secret), a note's slug after `cd`, and a tag after `tags`. Tab with nothing typed, or Shift+Tab,
   is left to the browser, so the keyboard can still leave the input.
 - Ctrl+L clears the screen and keeps what's typed.
 - Ctrl+U deletes from the cursor back to the start of the line.
@@ -286,20 +273,21 @@ is closed and is not saved anywhere.
   usual. While `run` or `coffee` is going it stops them (below).
 - These are Ctrl, not Cmd, on a Mac as well, as in a real terminal.
 
-### Choosing from `help`, `hidden`, `ls` and `tags`
+### Choosing from `help`, `ls` and `tags`
 
-`help`, `hidden`, `ls` and `tags` all print a list you can choose from, and all
+`help`, `ls` and `tags` all print a list you can choose from, and all
 work the same way (one shared piece of code drives them).
 
 - The list takes over the terminal: the `~ $` prompt line hides, so the list
   is the last thing in the panel, and its first row is highlighted straight
-  away (`run` in `help`, the newest note in `ls`).
+  away (`ls` in `help`, the newest note in `ls`). In `help` the
+  highlight moves straight from one group into the next, skipping the
+  group names, and a group's first row brings its name into view with it.
 - Up/down and Tab/Shift+Tab move the highlight. It stops at the ends rather
   than wrapping.
 - Enter chooses the highlighted row:
   - in `help`, it runs that command as if it had been typed: `~ $ run` is
-    echoed, added to the history, and the command runs. Choosing `exit`
-    closes the terminal and `clear` empties it, as typing them would;
+    echoed, added to the history, and the command runs;
   - in `ls`, it opens that note in the same tab.
 - Clicking or tapping a row chooses it too (the only way on phones). On a
   fine pointer, rows show the hover background.
@@ -311,8 +299,10 @@ work the same way (one shared piece of code drives them).
   by typing, the typed character is already in it. While a list is active,
   the first Esc only leaves it; the next one closes the terminal.
 - Accessibility: the list is `role="listbox"` (labelled "Commands" or
-  "Notes") with each row a `role="option"`. While it is active the input is
-  `role="combobox"` with `aria-controls` pointing at the list and
+  "Notes") with each row a `role="option"`. In `help` each group is a
+  `role="group"` labelled with its name; the name shown above its
+  commands is `aria-hidden`, so it isn't read twice. While a list is active
+  the input is `role="combobox"` with `aria-controls` pointing at the list and
   `aria-activedescendant` at the highlighted row, so screen readers announce
   each row as it is reached.
 - The highlighted row is scrolled into view if the output has scrolled.
@@ -374,9 +364,10 @@ Rules:
   holds everything the command needs: its own `<style>` if it has rows of
   its own, any data written in at build time, and a `<script>` that calls
   `terminal.add()`. The include lines at the end of `code.html` are the
-  order `help` and `hidden` list them in. Removing a command is deleting its
-  file and its line; nothing else refers to it, except `scroll.spec.mjs`,
-  which lists every command.
+  order `help` lists them in within each group; the order of the groups is
+  `GROUPS` in `help.html`. Removing a command is deleting its file and its
+  line; nothing else refers to it, except `scroll.spec.mjs`, which puts
+  every command in a scroll group.
 - The terminal markup is a `<div role="dialog" aria-label="Terminal"
   aria-modal="false" hidden>` with an `aria-label="Command"` on the input and
   an `aria-live="polite"` output region.
@@ -384,9 +375,10 @@ Rules:
   the core as `NOTES`; commands that need their own data (`stats`, `certs`,
   `f1`) write it in themselves.
 - **Adding a command:** copy a small file in `commands/` (`sudo.html`), and
-  add its include line where it should sit in its list. It returns
-  `{ name, list, about, run(args) }`: `list` is `"help"` (listed, and Tab
-  completes it), `"hidden"`, or left out; `run` gets the words after the
+  add its include line where it should sit in its group. It returns
+  `{ name, group, about, run(args) }`: `group` is the group `help` lists
+  it under (and Tab completes it), or left out for a secret, with
+  `tab: true` instead for a shell basic; `run` gets the words after the
   name. It can also give `aliases`, and `complete()` for what Tab fills in
   after the name. Print with `line(parts, className)`, where parts are
   strings or `[text, true]` for muted text, `labelled(label, value)` for
@@ -399,10 +391,11 @@ Rules:
   commands, attach a `keydown` listener and `click` listeners on the `h1`
   and the footer buttons.
 - No analytics and no network requests (`f1`'s data is fetched when the
-  site builds). The only storage is `theme` remembering dark.
+  site builds). The only storage is the footer's theme button remembering
+  dark (`_specs/dark-theme.md`).
 - **Checks:** `npm run check` runs the checks in `checks/` before every
-  deploy, and a failure stops the deploy. A new command must go in a group
-  in `checks/browser/scroll.spec.mjs`, or that check fails.
+  deploy, and a failure stops the deploy. A new command file must go in a
+  scroll group in `checks/browser/scroll.spec.mjs`, or that check fails.
 - **Comments** follow the rules in `CLAUDE.md`: they say why, keep sums in
   the CSS, name the check that guards a workaround, and point to a spec or
   issue for anything put off.
@@ -429,7 +422,7 @@ and anything that would make the terminal a way to use the site.
 - The prompt lines up with the page's text at every window width, and the
   output never runs under the close button (checks/browser/geometry).
 - After a command, the output shows what it printed: the end, the command
-  for `certs` and `colophon`, or a list's highlighted row; every command is
+  for `whoami`, `certs` and `colophon`, or a list's highlighted row; every command is
   in one of those groups (checks/browser/scroll).
 - A list's highlighted rows fit inside the output, which never scrolls
   sideways (checks/browser/bleed).
@@ -449,3 +442,5 @@ and anything that would make the terminal a way to use the site.
   (checks/static/timers).
 - With JavaScript disabled the site works as before and the footer shows
   only the LinkedIn button (by hand).
+- `help` lists every command that has a group, under its group's name,
+  and none that hasn't (by hand).

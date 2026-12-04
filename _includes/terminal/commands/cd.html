@@ -2,8 +2,7 @@
 <script>
 terminal.add(({ notes, home, slugOf, go, line, suggest, closest }) => ({
   name: "cd",
-  list: "hidden",
-  about: "move between notes",
+  tab: true,
   complete: () => notes.map((note) => slugOf(note.url)),
   run(args) {
     // cd, cd ~, cd /, cd .. and cd ../ all go home; ./, ~/ and slashes

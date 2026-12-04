@@ -1,7 +1,7 @@
 <script>
 terminal.add(({ notes, line }) => ({
   name: "random",
-  list: "hidden",
+  group: "notes",
   about: "open a random note",
   run() {
     const others = notes.filter((note) => note.url !== location.pathname);

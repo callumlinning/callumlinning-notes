@@ -1,37 +1,32 @@
 // After a command prints, the output shows
-// what it printed. Most commands end scrolled to the bottom; certs and
-// colophon scroll back so reading starts at the command; the lists (help,
-// ls, tags) keep their highlighted row in view.
+// what it printed. Most commands end scrolled to the bottom; whoami, certs
+// and colophon scroll back so reading starts at the command; the lists
+// (help, ls, tags) keep their highlighted row in view.
 //
-// Every command has to be in one of the groups below, so a new command
-// fails this check until someone decides how it should scroll.
+// Every command file has to be in one of the groups below, listed or not,
+// so a new command fails this check until someone decides how it should
+// scroll.
 
+import { readdirSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import { openTerminal, run, settle, outputScroll } from "./terminal.mjs";
 
 // end scrolled to the bottom
 const TO_END = [
-  "stats", "theme", "whoami", "pwd", "f1", "hello", "sudo rm -rf", "pace 25:00", "pace soon",
+  "stats", "f1", "hello", "sudo rm -rf",
   "share", "run", "coffee", "tags nothing-tagged-this", "cd nowhere", "notacommand",
 ];
 // scroll back to the command (readFromCommand)
-const FROM_COMMAND = ["certs", "colophon"];
+const FROM_COMMAND = ["whoami", "certs", "colophon"];
 // a list you can choose from
-const LISTS = ["help", "hidden", "ls", "tags", "start", "commands", "menu", "?"];
+const LISTS = ["help", "?", "ls", "tags"];
 // change page, close the terminal or empty it, so there's nothing to scroll
-const NOT_CHECKED = ["random", "latest", "home", "cd", "exit", "clear"];
+const NOT_CHECKED = ["random", "latest", "cd", "exit", "clear"];
 
 const GROUPED = new Set([...TO_END, ...FROM_COMMAND, ...LISTS, ...NOT_CHECKED].map((c) => c.split(" ")[0]));
 
-// the command names the help and hidden lists show
-async function listedCommands(page) {
-  const names = [];
-  for (const list of ["help", "hidden"]) {
-    await run(page, list);
-    names.push(...(await page.locator('.term-out [role="listbox"]').last().locator('[role="option"] > :first-child').allTextContents()));
-  }
-  return names.map((n) => n.trim().split(" ")[0]);
-}
+// every command, by its file in _includes/terminal/commands/
+const COMMANDS = readdirSync("_includes/terminal/commands").map((file) => file.replace(/\.html$/, ""));
 
 test.beforeEach(async ({ page }, testInfo) => {
   await page.goto("/");
@@ -41,8 +36,8 @@ test.beforeEach(async ({ page }, testInfo) => {
   expect((await outputScroll(page)).overflows).toBe(true);
 });
 
-test("every command is in a scroll group", async ({ page }) => {
-  const missing = (await listedCommands(page)).filter((name) => !GROUPED.has(name));
+test("every command is in a scroll group", async () => {
+  const missing = COMMANDS.filter((name) => !GROUPED.has(name));
   expect(missing, "add these to a group in checks/browser/scroll.spec.mjs").toEqual([]);
 });
 
