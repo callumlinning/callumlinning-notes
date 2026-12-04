@@ -28,8 +28,8 @@ title: Callum Linning
         {{ post.description }}
       </div>
 
-      <time datetime="{{ post.date | date_to_xmlschema }}">
-        {{ post.date | date: "%-d %b %Y" }}
+      <time datetime="{{ post.date | date: '%Y-%m' }}">
+        {{ post.date | date: "%B %Y" }}
       </time>
     </a>
   {% endfor %}

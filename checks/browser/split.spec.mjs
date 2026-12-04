@@ -116,8 +116,11 @@ test("long note: text scrolls out of sight just below the back button", async ({
   expect(await hit(button.top / 2)).toBe("strip");
   expect(await hit(button.bottom - 1)).toBe("strip");
   // a point just below can land between paragraphs, so the strip's own
-  // height says where it ends
-  const strip = await page.locator(".post-content").evaluate((el) => parseFloat(getComputedStyle(el, "::before").height));
+  // height says where it ends: solid to the button's foot, then its fade
+  const strip = await page.locator(".post-content").evaluate((el) => {
+    const style = getComputedStyle(el, "::before");
+    return parseFloat(style.height) - parseFloat(style.getPropertyValue("--strip-fade"));
+  });
   expect(Math.abs(strip - button.bottom)).toBeLessThanOrEqual(0.5);
 });
 

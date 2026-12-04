@@ -41,14 +41,16 @@ in view all the way down. Short notes and phones keep the single column.
   there. It never gets a scrollbar of its own.
 - The back bar doesn't stick or show its hairline in the split, since the
   whole column already stays put.
-- The text keeps a gap at the top: as it scrolls, it disappears just
-  below the back button rather than at the window's edge. There's no line
-  there, just page.
+- The text keeps a gap at the top: as it scrolls, it fades out over a
+  short stretch (24px) and is gone by the foot of the back button, rather
+  than running to the window's edge or being cut off sharply. There's no
+  line there, just page.
 
 ## The date
 
 Every note's date is the month and year ("November 2026"), not the day,
-in both layouts.
+in both layouts and in the home page's list. The terminal's `ls` and
+`stats` keep the day, as a shell listing would.
 
 ## Following the reader
 
@@ -82,7 +84,8 @@ in both layouts.
   the long note is a flex column and the footer is ordered after the
   text.
 - The gap over the text is a sticky `::before` on `.post-content`, the
-  page's background, reaching down to the back button's foot, given back as negative margin so
+  page's background down to the back button's foot, then a gradient to
+  transparent over `--strip-fade`, given back as negative margin so
   it takes no room.
 - The column sticks at `--side-top`, `min(--page-top, 100vh -
   --side-height)`, and the strip over the text reaches the back button's

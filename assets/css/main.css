@@ -1132,9 +1132,10 @@ a {
 
   /* a strip of page over the top of the text column, so the text scrolls
      out of sight just below the back button rather than at the window's
-     edge. It takes no room (its own height comes back off as margin), and
-     sits under the image viewer, which covers the whole window (checked
-     by checks/browser/split) */
+     edge, fading out over the last stretch rather than cut off. It takes
+     no room (its own height comes back off as margin), and sits under the
+     image viewer, which covers the whole window (checked by
+     checks/browser/split) */
   .post--split .post-content::before {
     content: "";
     display: block;
@@ -1142,9 +1143,13 @@ a {
     top: 0;
     z-index: 700;
     --strip: max(0px, var(--side-top) + var(--icon-button-size));
-    height: var(--strip);
-    margin-top: calc(-1 * var(--strip));
-    background: var(--background);
+    --strip-fade: 24px;
+    height: calc(var(--strip) + var(--strip-fade));
+    margin-top: calc(-1 * (var(--strip) + var(--strip-fade)));
+    background: linear-gradient(
+      var(--background) var(--strip),
+      rgb(var(--background-rgb) / 0)
+    );
   }
 
   .post--split .post-content h2[id],
