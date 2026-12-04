@@ -45,9 +45,16 @@ jobs:
           path: .f1
           key: f1-${{ github.run_id }}
           restore-keys: f1-
+      # the same for Chelsea's last result (_plugins/chelsea.rb)
+      - uses: actions/cache@v4
+        with:
+          path: .chelsea
+          key: chelsea-${{ github.run_id }}
+          restore-keys: chelsea-
       - run: bundle exec jekyll build
         env:
           JEKYLL_ENV: production
+          FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
       - uses: actions/upload-pages-artifact@v3
 
   deploy:

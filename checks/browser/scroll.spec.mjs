@@ -13,7 +13,7 @@ import { openTerminal, run, settle, outputScroll } from "./terminal.mjs";
 
 // end scrolled to the bottom
 const TO_END = [
-  "stats", "f1", "hello", "sudo rm -rf",
+  "stats", "f1", "chelsea", "hello", "sudo rm -rf",
   "share", "run", "coffee", "tags nothing-tagged-this", "cd nowhere", "notacommand",
 ];
 // scroll back to the command (readFromCommand)

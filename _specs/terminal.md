@@ -199,6 +199,7 @@ close command it prints a muted `try help`.
 | `run` | fun | Runs a 5K in the console (below) |
 | `coffee` | fun | Prints a muted `brewing…`, then a small text cup that fills with `~` from the bottom, one row at a time, then steams for a couple of seconds (the steam sways), then `enjoy.`. About 3.5 seconds in all, 150ms a frame. The cup is `aria-hidden`; the two lines of text are what a screen reader hears. With reduced motion it shows the full, steaming cup at once. While it brews the terminal is busy, as during `run`: the prompt hides and typing does nothing; Ctrl+C or closing the terminal stops it |
 | `f1` | fun | The podium of the last Formula 1 race that has finished, from [OpenF1](https://openf1.org), fetched when the site builds, run as a short race to the finish line (below) |
+| `chelsea` | fun | Chelsea's last result, from [football-data.org](https://www.football-data.org), fetched when the site builds (below) |
 | `stats` | site | Numbers about the notes as label/value rows: how many notes, total words, roughly how long they take to read (`≈ 15 minutes for everything`, at 230 words a minute), and the dates the first and latest notes went up. All counted when the site builds |
 | `colophon` | site | How the site is made: an intro line, then type and build as label/value rows (label in muted), then a line on scripts. This replaced the old `/colophon/` page, so it is the only place this lives |
 | `share` | site | Copies the current page's link (no `?query`, `#section` or trailing slash) and prints a muted `copied` and the link. If the clipboard can't be used, it prints just the link to copy by hand |
@@ -282,6 +283,41 @@ PIA  ···············                  |  +33.017s
 Up/down arrows step through this session's history, except while a list
 from `help` or `ls` is active (below). History lasts only until the terminal
 is closed and is not saved anywhere.
+
+### `chelsea`
+
+```
+~ $ chelsea
+Chelsea 2–1 Crystal Palace           2 Dec 2026
+Premier League · Stamford Bridge
+```
+
+- The score line names both teams, home team first, as football writes
+  it, with the date in muted on the right (as `f1` and `ls` do). Under it,
+  in muted, the competition and where it was played: `Stamford Bridge`
+  for a home match, `away` otherwise. A
+  match settled on penalties shows the score after extra time and adds
+  `· won 4–3 on penalties` (or `lost`). No badges or club colours.
+- Like `f1`, the result is fetched when the site builds, so the command
+  prints straight away and makes no requests. `_plugins/chelsea.rb` puts
+  it in `site.data.chelsea`, and `_includes/terminal/commands/chelsea.html`
+  writes it into the script. A match played on a Saturday shows from the
+  Sunday morning rebuild.
+- Data comes from football-data.org's v4 API: one request,
+  `teams/61/matches?status=FINISHED` (61 is Chelsea), and the newest match
+  in it is the one shown. It needs a free API key, sent as the
+  `X-Auth-Token` header. The deploy reads it from the repository secret
+  `FOOTBALL_DATA_KEY`; a local build reads the same environment variable.
+  The free plan allows 10 requests a minute, so one a build is nowhere
+  near it. It covers league competitions (the Premier League and the
+  Champions League among them) but not the domestic cups, so after an FA
+  Cup or League Cup tie it shows the last league match instead.
+- **The last result is kept**, as `f1` keeps its podium: each result is
+  saved in `.chelsea/result.json`, and only a newer match replaces it. A
+  build without the key, or that football-data.org turns away, still
+  succeeds (with a warning) and uses the saved result. The deploy keeps
+  `.chelsea/` in the Actions cache. With nothing saved, `chelsea` prints
+  `no result right now` and a muted `try again tomorrow`.
 
 ### Tab and shortcuts
 
@@ -378,8 +414,8 @@ Rules:
   Jekyll turns into `assets/css/terminal.css` and `assets/js/terminal.js`
   (through `_includes/tag-contents.html`), so a browser fetches them once
   rather than with every page. No libraries and no build step beyond
-  Jekyll's own. The one plugin, `_plugins/f1.rb`, runs as part of the
-  Jekyll build.
+  Jekyll's own. The two plugins, `_plugins/f1.rb` and
+  `_plugins/chelsea.rb`, run as part of the Jekyll build.
 - The panel's parts, in `_includes/terminal/`: `style.css.html` (shared
   styles), `core.js.html` (where you are, output, lists, the command
   registry and the tools commands get), `panel.js.html` (opening, closing
@@ -398,7 +434,7 @@ Rules:
   an `aria-live="polite"` output region.
 - The notes come from Liquid at build time (`site.posts`), written into
   the core as `NOTES`; commands that need their own data (`stats`, `certs`,
-  `f1`) write it in themselves.
+  `f1`, `chelsea`) write it in themselves.
 - **Adding a command:** copy a small file in `commands/` (`sudo.html`), and
   add its include line where it should sit in its group. It returns
   `{ name, group, about, run(args) }`: `group` is the group `help` lists
@@ -415,8 +451,8 @@ Rules:
 - Until the first key press or click it does nothing except build its
   commands, attach a `keydown` listener and `click` listeners on the `h1`
   and the footer buttons.
-- No analytics and no network requests (`f1`'s data is fetched when the
-  site builds). The only storage is the footer's theme button remembering
+- No analytics and no network requests (`f1`'s and `chelsea`'s data is
+  fetched when the site builds). The only storage is the footer's theme button remembering
   dark (`_specs/dark-theme.md`).
 - **Checks:** `npm run check` runs the checks in `checks/` before every
   deploy, and a failure stops the deploy. A new command file must go in a
@@ -461,6 +497,10 @@ and anything that would make the terminal a way to use the site.
 - `f1`'s dots finish in podium order, spaced by their gaps, on one line
   each with the finish lines lined up, on a computer and a phone
   (checks/browser/f1).
+- `chelsea` prints the fixture's result: the score line with its date, and
+  the competition and venue under it (checks/browser/chelsea).
+- A build with no `FOOTBALL_DATA_KEY` still has the last result it got
+  (by hand).
 - `f1` shows its times only once the dots have stopped
   (checks/browser/f1).
 - `run` shows five splits and a filling bar over about 6 seconds, the numbers

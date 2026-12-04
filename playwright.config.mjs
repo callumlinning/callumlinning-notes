@@ -1,5 +1,6 @@
-// Browser checks (checks/browser). Builds the site with the saved F1 podium,
-// so every run reads the same data, and serves it on a spare port.
+// Browser checks (checks/browser). Builds the site with a fixed F1 podium
+// and Chelsea result, so every run reads the same data, and serves it on a
+// spare port.
 // Reduced motion is on, so nothing waits on an animation.
 
 import { defineConfig, devices } from "@playwright/test";
@@ -38,7 +39,7 @@ export default defineConfig({
   webServer: {
     command: `bundle exec jekyll serve --no-watch --port ${PORT} --host 127.0.0.1 --destination .check-site`,
     url: `http://127.0.0.1:${PORT}/`,
-    env: { F1_FIXTURE: "checks/fixtures/f1.json" },
+    env: { F1_FIXTURE: "checks/fixtures/f1.json", CHELSEA_FIXTURE: "checks/fixtures/chelsea.json" },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     stdout: "ignore",

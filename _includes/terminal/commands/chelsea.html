@@ -1,0 +1,24 @@
+<!-- chelsea: Chelsea's last result. Spec: "chelsea" in _specs/terminal.md -->
+<script>
+terminal.add(({ line }) => {
+  // fetched from football-data.org when the site builds (_plugins/chelsea.rb),
+  // so running chelsea makes no requests. null when nothing could be got
+  const RESULT = {{ site.data.chelsea | jsonify }};
+
+  return {
+    name: "chelsea",
+    group: "fun",
+    about: "chelsea's last result",
+    run() {
+      if (!RESULT) {
+        line("no result right now");
+        return line([["try again tomorrow", true]]);
+      }
+
+      // the date sits on the right, as f1 and ls put their dates
+      line([`${RESULT.home} ${RESULT.score} ${RESULT.away}`, [RESULT.date, true]], "term-cols term-notes");
+      line([[[RESULT.competition, RESULT.venue, RESULT.penalties].filter(Boolean).join(" · "), true]]);
+    },
+  };
+});
+</script>
