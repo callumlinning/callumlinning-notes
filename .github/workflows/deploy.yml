@@ -37,6 +37,14 @@ jobs:
         env:
           CI: "true"
       - uses: actions/configure-pages@v5
+      # the last F1 podium the build got (_plugins/f1.rb), for when OpenF1
+      # turns it away. A cache entry can't be overwritten, so each run saves
+      # its own and the next restores the newest
+      - uses: actions/cache@v4
+        with:
+          path: .f1
+          key: f1-${{ github.run_id }}
+          restore-keys: f1-
       - run: bundle exec jekyll build
         env:
           JEKYLL_ENV: production

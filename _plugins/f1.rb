@@ -4,11 +4,16 @@
 # _includes/terminal/commands/f1.html writes it into the page.
 #
 # The site rebuilds on every push and daily at 06:00, so the podium is at
-# most a day old. If OpenF1 can't be reached, the build carries on and
-# site.data["f1"] is nil, which f1 reports as "no results right now".
+# most a day old. Each podium it gets is saved in .f1/podium.json, and only
+# a newer race replaces it. OpenF1 turns away everyone without a paid key
+# while any session is live, so a build then (or when OpenF1 is down) uses
+# the saved podium. Only with nothing saved is site.data["f1"] nil, which
+# f1 reports as "no results right now". The deploy keeps .f1/ between runs
+# in the Actions cache (.github/workflows/deploy.yml).
 #
 # With F1_FIXTURE set to a JSON file, that file is used instead of OpenF1.
 
+require "fileutils"
 require "json"
 require "net/http"
 require "time"
@@ -22,21 +27,50 @@ module F1Podium
   @cached = nil
   @cached_at = nil
 
-  def self.podium
-    # the checks build with a saved podium, so they give the same result on
+  def self.podium(source)
+    # the checks build with a fixed podium, so they give the same result on
     # every run whatever OpenF1 says (checks/fixtures/f1.json)
     fixture = ENV["F1_FIXTURE"]
     return JSON.parse(File.read(fixture)) if fixture && !fixture.empty?
 
     return @cached if @cached_at && Time.now - @cached_at < CACHE_SECONDS
 
-    @cached = fetch
-    @cached_at = Time.now
+    @cached = latest(File.join(source, ".f1", "podium.json"))
+    @cached_at = Time.now # don't ask again on every rebuild, even after a failure
     @cached
+  end
+
+  # the newer of what OpenF1 gives now and what was saved, saving it if
+  # it's new. The saved file wraps the podium with when its race ended, to
+  # tell which is newer
+  def self.latest(path)
+    saved = read_saved(path)
+    begin
+      fresh = fetch
+    rescue StandardError => e
+      note = saved ? "using the saved #{saved['podium']['name']}" : "nothing saved, so f1 will say so"
+      Jekyll.logger.warn "F1:", "couldn't get the last race (#{e.message}); #{note}"
+      return saved&.dig("podium")
+    end
+
+    if saved.nil? || Time.parse(fresh["ended"]) > Time.parse(saved["ended"])
+      FileUtils.mkdir_p(File.dirname(path))
+      File.write(path, JSON.pretty_generate(fresh))
+      return fresh["podium"]
+    end
+    saved["podium"]
+  end
+
+  # the saved file, or nil when there's none or it can't be used, so a bad
+  # file is replaced by the next podium rather than failing the build
+  def self.read_saved(path)
+    return nil unless File.exist?(path)
+
+    saved = JSON.parse(File.read(path))
+    Time.parse(saved["ended"]) && saved["podium"]["name"] && saved
   rescue StandardError => e
-    Jekyll.logger.warn "F1:", "couldn't get the last race (#{e.message}); f1 will say so"
-    @cached_at = Time.now # don't retry on every rebuild while it's down
-    @cached = nil
+    Jekyll.logger.warn "F1:", "ignoring #{path} (#{e.message})"
+    nil
   end
 
   # OpenF1's free tier allows about 3 requests a second, so these go one at
@@ -110,9 +144,12 @@ module F1Podium
     end
 
     {
-      "name" => meeting&.dig("meeting_name") || "#{race['location']} Grand Prix",
-      "date" => Time.parse(race["date_start"]).utc.strftime("%-d %b %Y"),
-      "podium" => podium,
+      "ended" => race["date_end"],
+      "podium" => {
+        "name" => meeting&.dig("meeting_name") || "#{race['location']} Grand Prix",
+        "date" => Time.parse(race["date_start"]).utc.strftime("%-d %b %Y"),
+        "podium" => podium,
+      },
     }
   end
 
@@ -120,7 +157,7 @@ module F1Podium
     priority :highest
 
     def generate(site)
-      site.data["f1"] = F1Podium.podium
+      site.data["f1"] = F1Podium.podium(site.source)
     end
   end
 end

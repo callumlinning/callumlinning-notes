@@ -232,7 +232,9 @@ Qatar Grand Prix          29 Nov 2026
   every push and daily at 06:00, so it is at most a day old: a race that
   ends on a Sunday shows from the Monday morning rebuild.
 - Data comes from the OpenF1 API (`api.openf1.org/v1`), which is free and
-  needs no key.
+  needs no key, except while any F1 session (practice, qualifying or a
+  race) is live: then it turns away everyone without a paid key, past
+  races included.
   1. `sessions?session_name=Race&year=<this year>`, and last year's too
      only when fewer than two races have finished this year (so it still
      works before the first race of a season). The newest race whose
@@ -250,8 +252,14 @@ Qatar Grand Prix          29 Nov 2026
   row is the position in muted, the driver with their team muted under it
   (like `certs`), and on the right the winner's race time, or for the others
   their gap to the winner in muted. No team colours.
-- If OpenF1 can't be reached during the build, the build still succeeds
-  (with a warning in its log), and `f1` prints `no results right now` and a
+- **The last podium is kept.** Each podium the build gets is saved in
+  `.f1/podium.json` with when its race ended, and only a newer race
+  replaces it. When OpenF1 can't be reached or turns the build away, the
+  build still succeeds (with a warning in its log) and uses the saved
+  podium, so `f1` never goes blank because of when a build ran. The deploy
+  keeps `.f1/` between runs in the GitHub Actions cache; it isn't in the
+  repo. Only with nothing saved (the first build, or after the cache has
+  gone unused for 7 days) does `f1` print `no results right now` and a
   muted `try again tomorrow`.
 
 Up/down arrows step through this session's history, except while a list
@@ -431,6 +439,8 @@ and anything that would make the terminal a way to use the site.
 - On a phone, dragging while it's open never moves the page behind it: a
   drag only goes through where the output can scroll that way
   (checks/browser/drag; on an iPhone with the keyboard up, by hand).
+- A build that OpenF1 turns away still has the last podium it got
+  (by hand).
 - `run` shows five splits and a filling bar over about 6 seconds, the numbers
   change each time and always add up, and reduced motion prints the result
   straight away (by hand).

@@ -9,3 +9,4 @@ node_modules/
 .check-site/
 test-results/
 playwright-report/
+.f1/
