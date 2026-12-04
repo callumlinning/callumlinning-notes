@@ -68,11 +68,20 @@ test("note: the back button lines up with the title, at its usual gap", async ({
   expect(Math.abs(title.top - button.bottom - gap)).toBeLessThanOrEqual(0.5);
 });
 
+// in a long note on a wide screen the bar sits in the side column, clear of
+// the text, so there the heading lines up with where the title starts (a
+// tall side column may since have scrolled the title itself up)
 test("note: a heading reached by its link sits below the stuck back bar", async ({ page }) => {
   const { href, id } = await noteWithHeadings(page);
+  await page.goto(href);
+  const title = await rect(page, ".post-header h1");
   await page.goto(`${href}#${id}`);
   await settle(page);
   const bar = await rect(page, ".back-bar");
   const heading = await rect(page, `[id="${id}"]`);
-  expect(heading.top).toBeGreaterThanOrEqual(bar.bottom);
+  if (bar.right <= heading.left) {
+    expect(Math.abs(heading.top - title.top)).toBeLessThanOrEqual(0.5);
+  } else {
+    expect(heading.top).toBeGreaterThanOrEqual(bar.bottom);
+  }
 });

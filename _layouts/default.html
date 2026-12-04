@@ -65,7 +65,8 @@
 <body>
   <main>
     {{ content }}
-    {% include footer.html %}
+    {%- comment -%} a note places its own, so a long note can put it in its side column {%- endcomment -%}
+    {% unless page.layout == 'post' %}{% include footer.html %}{% endunless %}
   </main>
 
 {% if page.layout == 'post' %}

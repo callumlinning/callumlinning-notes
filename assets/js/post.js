@@ -549,6 +549,78 @@
 }
 
 {
+  // the side column's height, for main.css to stick it no higher than
+  // keeps its foot in view. Set on the article, so the strip over the text
+  // can follow the back button too
+  const side = document.querySelector(".post--split .post-side");
+  if (side) {
+    const note = side.parentElement;
+    new ResizeObserver(() => note.style.setProperty("--side-height", side.offsetHeight + "px")).observe(side);
+  }
+}
+
+{
+  // the contents list beside a long note marks the section being read: the
+  // last one whose heading has reached the line a heading's link lands on
+  const links = [...document.querySelectorAll(".post-contents a")];
+  const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
+
+  if (links.length) {
+    // the section last picked from the contents, until the reader scrolls
+    // for themselves
+    let chosen = -1;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      // a little below the landing line, so a heading jumped to counts
+      const line = parseFloat(getComputedStyle(sections[0]).scrollMarginTop) + 8;
+      let current = -1;
+      sections.forEach((heading, i) => {
+        if (heading && heading.getBoundingClientRect().top <= line) current = i;
+      });
+      // the last sections can't scroll up to the line, so at the very
+      // bottom it's the one picked, or else the last
+      const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 1;
+      if (atBottom) current = chosen > current ? chosen : sections.length - 1;
+      links.forEach((link, i) => {
+        if (i === current) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+    };
+    const queue = () => {
+      if (!queued) requestAnimationFrame(update);
+      queued = true;
+    };
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    for (const type of ["wheel", "touchstart", "keydown"]) {
+      addEventListener(type, () => (chosen = -1), { passive: true });
+    }
+    update();
+
+    // a section chosen from the contents glides there rather than jumping,
+    // unless motion is turned down. Only here: smooth scrolling for the whole
+    // page would also animate the lightbox putting the page back on close
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    links.forEach((link, i) => {
+      const heading = sections[i];
+      if (!heading) return;
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        chosen = i;
+        // already at the bottom, there may be no scroll to update it
+        queue();
+        heading.scrollIntoView({ behavior: reduceMotion.matches ? "instant" : "smooth" });
+        history.pushState(null, "", link.hash);
+        // where Tab carries on from, as a jump to #id would leave it
+        heading.setAttribute("tabindex", "-1");
+        heading.focus({ preventScroll: true });
+      });
+    });
+  }
+}
+
+{
   // code blocks, and prompts (```prompt), which come out as a bare pre.
   // Rouge puts .highlight on a code block's pre as well as around it; that
   // inner pre has no pre of its own, so it's skipped

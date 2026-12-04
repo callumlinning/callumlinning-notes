@@ -2,30 +2,64 @@
 layout: default
 ---
 
-<article class="post">
+{%- comment -%}
+  The note's sections, read from the h2s kramdown wrote (each comes out as
+  <h2 id="…">…</h2>). Three or more make it a long note: on a wide screen
+  its header and a list of these sections sit in a column beside the text
+  (_specs/split-note.md).
+{%- endcomment -%}
+{%- assign chunks = content | split: '<h2 id="' -%}
+{%- assign section_count = chunks.size | minus: 1 -%}
+{%- assign is_long = false -%}
+{%- if section_count >= 3 -%}{%- assign is_long = true -%}{%- endif -%}
 
-  <!-- outside the header, so it can stay stuck for the whole note -->
-  {% include back-button.html %}
+<article class="post{% if is_long %} post--split{% endif %}">
 
-  <header class="post-header">
-    <h1>{{ page.title }}</h1>
+  <!-- the back button, header and contents. One column on its own only in
+       a long note on a wide screen; otherwise it gives way to its children,
+       so the back bar stays stuck for the whole note -->
+  <div class="post-side">
+    {% include back-button.html %}
 
-    {% if page.description %}
-      <p class="post-intro">{{ page.description }}</p>
-    {% endif %}
+    <header class="post-header">
+      <h1>{{ page.title }}</h1>
 
-    <div class="post-meta">
-      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>
-      {% if page.tags.size > 0 %}
-        <ul class="post-tags" aria-label="Tags">
-          {% for tag in page.tags %}<li class="post-tag">{{ tag | replace: "-", " " }}</li>{% endfor %}
-        </ul>
+      {% if page.description %}
+        <p class="post-intro">{{ page.description }}</p>
       {% endif %}
-    </div>
-  </header>
+
+      <div class="post-meta">
+        <time datetime="{{ page.date | date: '%Y-%m' }}">{{ page.date | date: "%B %Y" }}</time>
+        {% if page.tags.size > 0 %}
+          <ul class="post-tags" aria-label="Tags">
+            {% for tag in page.tags %}<li class="post-tag">{{ tag | replace: "-", " " }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    </header>
+
+    {% if is_long %}
+      <nav class="post-contents" aria-label="Contents">
+        <p class="post-contents-label">contents</p>
+        <ol>
+          {%- for chunk in chunks offset: 1 -%}
+            {%- assign id = chunk | split: '"' | first -%}
+            {%- assign title = chunk | split: '</h2>' | first | remove_first: id | remove_first: '">' | strip_html | strip -%}
+            <li><a href="#{{ id }}">{{ title }}</a></li>
+          {%- endfor -%}
+        </ol>
+      </nav>
+
+      <!-- under the contents, so it stays in view the whole way down; where
+           the side column gives way, it moves below the text -->
+      {% include footer.html %}
+    {% endif %}
+  </div>
 
   <div class="post-content">
     {{ content }}
   </div>
 
 </article>
+
+{% unless is_long %}{% include footer.html %}{% endunless %}

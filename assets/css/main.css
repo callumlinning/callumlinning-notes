@@ -10,6 +10,12 @@
   /* the back bar's padding, and the gap from its button to a note's title */
   --back-bar-pad: 12px;
   --back-gap: 40px;
+  /* the space above the page's first line, which a heading reached by its
+     link keeps too */
+  --page-top: 96px;
+  /* a long note on a wide screen: the side column and its gap to the text */
+  --side-column: 280px;
+  --side-gap: 80px;
 }
 
 @media (max-width: 640px) {
@@ -161,7 +167,7 @@ main {
   width: 100%;
   max-width: var(--column);
   margin: 0 auto;
-  padding: 96px var(--gutter) 64px;
+  padding: var(--page-top) var(--gutter) 64px;
   padding-right: calc(var(--gutter) + env(safe-area-inset-right, 0px));
   padding-left: calc(var(--gutter) + env(safe-area-inset-left, 0px));
   padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
@@ -965,7 +971,7 @@ a {
 .post-content h3[id] {
   /* jumping to a section lands it below the stuck back bar, with a little
      room to spare (checked by checks/browser/geometry) */
-  scroll-margin-top: calc(96px + env(safe-area-inset-top, 0px));
+  scroll-margin-top: calc(var(--page-top) + env(safe-area-inset-top, 0px));
 }
 
 .post-content .heading-link {
@@ -1039,6 +1045,167 @@ a {
   color: var(--muted);
   font-size: 0.75rem;
   line-height: 1;
+}
+
+/* A long note on a wide screen (_specs/split-note.md): the back button,
+   header and contents stay put in a column on the left while the text
+   scrolls on the right. Everywhere else the side column gives way to its
+   children, and the note is the usual single column */
+
+.post-side {
+  display: contents;
+}
+
+.post-contents {
+  display: none;
+}
+
+/* a long note's footer is in its side column; without the split it goes
+   back below the text */
+.post--split {
+  display: flex;
+  flex-direction: column;
+}
+
+.post--split .site-footer {
+  order: 1;
+}
+
+/* a flex item keeps its last child's margin inside it, so it would add
+   to the footer's own */
+.post--split .post-content > :last-child {
+  margin-bottom: 0;
+}
+
+@media (min-width: 960px) {
+  main:has(> .post--split) {
+    max-width: calc(var(--side-column) + var(--side-gap) + var(--column));
+  }
+
+  .post--split {
+    /* from the back button's top down to the title's: the text starts level
+       with the title, and a heading reached by its link lands there too */
+    --title-drop: calc(var(--icon-button-size) + var(--back-gap));
+    /* where the side column sticks: where it starts, or higher if it's
+       taller than the window, so its foot stays in view. post.js keeps
+       --side-height up to date */
+    --side-top: min(var(--page-top), 100vh - var(--side-height, 0px));
+    display: grid;
+    grid-template-columns: var(--side-column) minmax(0, 1fr);
+    column-gap: var(--side-gap);
+    align-items: start;
+  }
+
+  .post--split .post-side {
+    display: block;
+    position: sticky;
+    top: var(--side-top);
+    padding-bottom: 32px;
+    box-sizing: border-box;
+  }
+
+  /* the column already stays put, so the bar has nothing to stick to */
+  .post--split .back-bar,
+  .post--split .back-bar.is-stuck {
+    position: static;
+    box-shadow: none;
+  }
+
+  .post--split .post-header {
+    margin-bottom: 0;
+  }
+
+  .post--split .post-header h1 {
+    font-size: 1.875rem;
+  }
+
+  /* each line keeps half its leading above its letters, and the text's
+     line-height is taller than the title's, so that difference comes off
+     to line the letters up rather than the boxes */
+  .post--split .post-content {
+    padding-top: calc(var(--title-drop) - (1.75em - 1em) / 2 + (1.15 - 1) * 1.875rem / 2);
+  }
+
+  .post--split .post-content > :first-child {
+    margin-top: 0;
+  }
+
+  /* a strip of page over the top of the text column, so the text scrolls
+     out of sight just below the back button rather than at the window's
+     edge. It takes no room (its own height comes back off as margin), and
+     sits under the image viewer, which covers the whole window (checked
+     by checks/browser/split) */
+  .post--split .post-content::before {
+    content: "";
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 700;
+    --strip: max(0px, var(--side-top) + var(--icon-button-size));
+    height: var(--strip);
+    margin-top: calc(-1 * var(--strip));
+    background: var(--background);
+  }
+
+  .post--split .post-content h2[id],
+  .post--split .post-content h3[id] {
+    scroll-margin-top: calc(var(--page-top) + var(--title-drop));
+  }
+
+  /* the contents' last hairline already closes the list above, so a
+     second one over the buttons would only double it */
+  .post--split .site-footer {
+    margin-top: 40px;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .post-contents {
+    display: block;
+    margin-top: 48px;
+    font-size: 0.875rem;
+  }
+
+  /* set like the site's headings, a step up from the rows below it */
+  .post-contents-label {
+    margin: 0 0 8px;
+    color: var(--heading);
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  .post-contents ol {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+    list-style: none;
+  }
+
+  .post-contents li {
+    margin: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .post-contents a {
+    display: block;
+    padding: 8px 0;
+    color: var(--muted);
+    line-height: 1.4;
+    text-decoration: none;
+    transition: color 120ms ease;
+  }
+
+  .post-contents a[aria-current="true"] {
+    color: var(--text);
+    font-weight: 400;
+  }
+}
+
+@media (min-width: 960px) and (hover: hover) and (pointer: fine) {
+  .post-contents a:hover {
+    color: var(--text);
+  }
 }
 
 /* Image lightbox */
