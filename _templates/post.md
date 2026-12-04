@@ -158,6 +158,43 @@ Blank lines between paragraphs are kept.
   </div>
 </div>
 
+### Shapes
+
+<!-- Use it when: a before and after whose point is its shape, like a
+     tangle against a tidy layout. Plain boxes and lines only, no labels
+     inside the drawing: say what each side is in the line under it. Class
+     "link" for a connecting line, "unused" for a dashed box. -->
+
+<div class="fig shapes" role="figure" aria-label="Before: a few boxes joined by lines that cross. After: the same boxes in a row, each joined once to a line under them">
+  <div>
+    <svg viewBox="0 0 200 100" aria-hidden="true">
+      <g class="link">
+        <line x1="40" y1="30" x2="150" y2="75"/>
+        <line x1="140" y1="25" x2="60" y2="75"/>
+      </g>
+      <rect x="20" y="15" width="40" height="25" rx="2"/>
+      <rect x="120" y="12" width="44" height="26" rx="2"/>
+      <rect x="40" y="62" width="40" height="25" rx="2"/>
+      <rect class="unused" x="130" y="62" width="40" height="25" rx="2"/>
+    </svg>
+    <small>before: what's wrong with it</small>
+  </div>
+  <div>
+    <svg viewBox="0 0 200 100" aria-hidden="true">
+      <g class="link">
+        <line x1="20" y1="80" x2="180" y2="80"/>
+        <line x1="45" y1="50" x2="45" y2="80"/>
+        <line x1="100" y1="50" x2="100" y2="80"/>
+        <line x1="155" y1="50" x2="155" y2="80"/>
+      </g>
+      <rect x="25" y="20" width="40" height="30" rx="2"/>
+      <rect x="80" y="20" width="40" height="30" rx="2"/>
+      <rect x="135" y="20" width="40" height="30" rx="2"/>
+    </svg>
+    <small>after: what changed</small>
+  </div>
+</div>
+
 ### Swatches
 
 <!-- Use it when: showing colours, like a palette or a design system. The

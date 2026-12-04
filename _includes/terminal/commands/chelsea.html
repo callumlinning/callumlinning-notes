@@ -17,7 +17,7 @@ terminal.add(({ line }) => {
 
       // the date sits on the right, as f1 and ls put their dates
       line([`${RESULT.home} ${RESULT.score} ${RESULT.away}`, [RESULT.date, true]], "term-cols term-notes");
-      line([[[RESULT.competition, RESULT.venue, RESULT.penalties].filter(Boolean).join(" · "), true]]);
+      line([[[RESULT.competition, RESULT.penalties].filter(Boolean).join(" · "), true]]);
     },
   };
 });

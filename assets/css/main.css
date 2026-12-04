@@ -686,6 +686,45 @@ a {
   margin-top: 0;
 }
 
+/* shapes: two plain line drawings side by side, each with a muted line
+   under it, for a before and after whose point is its shape. Boxes are
+   filled with the page colour so lines pass behind them, not through */
+.fig.shapes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.fig.shapes svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: var(--background);
+  stroke: var(--muted);
+}
+
+.fig.shapes svg * {
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.fig.shapes .link {
+  stroke: var(--bar-fill);
+}
+
+.fig.shapes .unused {
+  stroke-dasharray: 4 3;
+}
+
+.fig.shapes small {
+  margin-top: 8px;
+}
+
+.fig.shapes .cap {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
 @media (max-width: 520px) {
   .fig.pairs .row {
     grid-template-columns: minmax(0, 1fr);

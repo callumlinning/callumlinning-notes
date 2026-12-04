@@ -1,5 +1,5 @@
 // chelsea prints the result the build got:
-// the score line with its date, then the competition and venue, muted.
+// the score line with its date, then the competition, muted.
 // Reads the fixture result (checks/fixtures/chelsea.json), so it never
 // depends on football-data.org or its key.
 
@@ -15,5 +15,5 @@ test("prints the last result", async ({ page }, testInfo) => {
   const score = rows.nth(-2);
   await expect(score).toContainText("Chelsea 2–1 Crystal Palace");
   await expect(score.locator(".term-m")).toHaveText("2 Dec 2026");
-  await expect(rows.nth(-1).locator(".term-m")).toHaveText("Premier League · Stamford Bridge");
+  await expect(rows.nth(-1).locator(".term-m")).toHaveText("Premier League");
 });

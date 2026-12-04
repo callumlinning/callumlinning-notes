@@ -117,7 +117,6 @@ module ChelseaResult
       "score" => "#{home_goals}–#{away_goals}",
       "date" => Time.parse(match["utcDate"]).utc.strftime("%-d %b %Y"),
       "competition" => match["competition"]["name"],
-      "venue" => home ? "Stamford Bridge" : "away",
       "penalties" => penalties,
     }
   end

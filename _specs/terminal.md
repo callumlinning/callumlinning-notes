@@ -288,14 +288,13 @@ is closed and is not saved anywhere.
 ```
 ~ $ chelsea
 Chelsea 2–1 Crystal Palace           2 Dec 2026
-Premier League · Stamford Bridge
+Premier League
 ```
 
 - The score line names both teams, home team first, as football writes
   it, with the date in muted on the right (as `f1` and `ls` do). Under it,
-  in muted, the competition and where it was played: `Stamford Bridge`
-  for a home match, `away` otherwise. A
-  match settled on penalties shows the score after extra time and adds
+  in muted, the competition. Where it was played is left out: the order
+  of the teams already says whether it was at home. A match settled on penalties shows the score after extra time and adds
   `· won 4–3 on penalties` (or `lost`). No badges or club colours.
 - Like `f1`, the result is fetched when the site builds, so the command
   prints straight away and makes no requests. `_plugins/chelsea.rb` puts
@@ -497,7 +496,7 @@ and anything that would make the terminal a way to use the site.
   each with the finish lines lined up, on a computer and a phone
   (checks/browser/f1).
 - `chelsea` prints the fixture's result: the score line with its date, and
-  the competition and venue under it (checks/browser/chelsea).
+  the competition under it (checks/browser/chelsea).
 - A build with no `FOOTBALL_DATA_KEY` still has the last result it got
   (by hand).
 - `f1` shows its times only once the dots have stopped

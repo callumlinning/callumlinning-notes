@@ -7,6 +7,12 @@ Specs for its bigger parts (the terminal, the dark theme) live in
 step with the change. Small parts don't need one: their comments, and the
 examples in `_templates/post.md`, are enough.
 
+## Notes
+
+Drafting a note means following `_templates/voice.md`, so it sounds like
+me, and starting from `_templates/post.md`. Drafts go in `_drafts/`, which
+isn't published, until I move them into `_posts/`.
+
 ## Specs
 
 A spec is for a part with behaviour worth pinning down. Each one has the
@@ -31,8 +37,9 @@ first, and a failure stops the deploy, so run it before pushing.
 
 - Node comes from fnm on this machine: run `fnm env | Out-String | Invoke-Expression`
   in PowerShell first.
-- The browser checks build the site with `F1_FIXTURE=checks/fixtures/f1.json`,
-  so they never depend on OpenF1.
+- The browser checks build the site with `F1_FIXTURE=checks/fixtures/f1.json`
+  and `CHELSEA_FIXTURE=checks/fixtures/chelsea.json`, so they never depend
+  on OpenF1 or football-data.org.
 - Each check's opening comment says what it guards and why.
 
 ## Comments
