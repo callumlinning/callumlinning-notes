@@ -22,6 +22,11 @@ const ALLOWED = [
     why: "coffee's frames: one every COFFEE_TICK while the cup fills",
   },
   {
+    file: "_includes/terminal/commands/f1.html",
+    match: /raceTimer = setInterval\(/,
+    why: "f1's race: grows the dots every FRAME_MS until they reach their places",
+  },
+  {
     file: "assets/js/post.js",
     match: /setTimeout\(\(\) => \{\s*button\.innerHTML = copyIcon;/,
     why: "how long a code block's Copy button shows its tick after copying",

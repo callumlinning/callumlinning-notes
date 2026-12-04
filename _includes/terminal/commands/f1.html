@@ -1,36 +1,112 @@
-<!-- f1: the podium of the last Formula 1 race that has finished. Spec: "f1"
-     in _specs/terminal.md -->
+<!-- f1: the podium of the last Formula 1 race that has finished, run as a
+     short race to the finish line. Spec: "f1" in _specs/terminal.md -->
 <style>
-  /* position, driver (team under it), time */
-  .term-podium {
+  /* code, track, time. --f1-time is the longest time, the same on every
+     row, so every track is the same length and the finish lines line up */
+  .term-race {
     display: grid;
-    grid-template-columns: 24px minmax(0, 1fr) auto;
+    grid-template-columns: 3ch minmax(0, 1fr) var(--f1-time);
     column-gap: 16px;
+  }
+
+  .term-out .term-track {
+    white-space: pre;
+    overflow: hidden;
+  }
+
+  .term-race .is-waiting {
+    visibility: hidden;
   }
 </style>
 <script>
-terminal.add(({ line, nameWithSub }) => {
+terminal.add(({ line, scrollToEnd, hold, release, reduceMotion }) => {
   // fetched from OpenF1 when the site builds (_plugins/f1.rb), so running
   // f1 makes no requests. null when OpenF1 couldn't be reached at the build
   const F1 = {{ site.data.f1 | jsonify }};
 
-  return {
-    name: "f1",
-    group: "fun",
-    about: "latest f1 podium",
-    run() {
-      if (!F1) {
-        line("no results right now");
-        return line([["try again tomorrow", true]]);
-      }
+  const RACE_MS = 1500;
+  const FRAME_MS = 50;
+  const FINISH = " |";
+  const LAST_BACK = 0.6; // how far back the last driver stops, as a share of the winner's dots
 
-      // the date sits on the right, over the times, as ls puts its dates
-      line([F1.name, [F1.date, true]], "term-cols term-notes");
-      F1.podium.forEach((result, i) => {
-        // the winner's race time in text colour, the others' gaps muted
-        line([[String(result.position), true], nameWithSub(result.driver, result.team), [result.time, i > 0]], "term-podium term-gap");
-      });
-    },
-  };
+  // "Kimi Antonelli" → "ANT", as F1 writes it; an unknown driver stays "#12"
+  const code = (driver) =>
+    driver.startsWith("#") ? driver : driver.split(" ").at(-1).normalize("NFD").replace(/[̀-ͯ]/g, "").slice(0, 3).toUpperCase();
+
+  // seconds behind the winner, from "+31.476s"; Infinity when lapped ("+1 LAP")
+  const gap = (time, i) => (i === 0 ? 0 : /^\+[\d.]+s$/.test(time) ? parseFloat(time.slice(1)) : Infinity);
+
+  // fast at first, slowing as they arrive
+  const easeOut = (t) => 1 - (1 - t) ** 3;
+
+  function f1() {
+    if (!F1) {
+      line("no results right now");
+      return line([["try again tomorrow", true]]);
+    }
+
+    // the date sits on the right, over the times, as ls puts its dates
+    line([F1.name, [F1.date, true]], "term-cols term-notes");
+
+    const timeWidth = Math.max(...F1.podium.map((result) => result.time.length)) + "ch";
+    const drivers = F1.podium.map((result, i) => {
+      const name = document.createElement("span");
+      name.textContent = code(result.driver);
+      name.title = result.driver;
+
+      const track = document.createElement("span");
+      track.className = "term-track term-m";
+      track.setAttribute("aria-hidden", "true");
+
+      // the winner's time in text colour, the others' gaps muted
+      const row = line([name, track, [result.time, i > 0]], "term-race");
+      row.style.setProperty("--f1-time", timeWidth);
+      row.lastChild.classList.add("is-waiting");
+      return { track, time: row.lastChild, gap: gap(result.time, i) };
+    });
+
+    // as many characters as the track has room for, so it never wraps
+    const { track } = drivers[0];
+    track.innerHTML = "<span>" + "·".repeat(20) + "</span>";
+    const cells = Math.floor(track.clientWidth / (track.firstChild.getBoundingClientRect().width / 20));
+    const run = Math.max(1, cells - FINISH.length); // the winner's dots
+
+    // scale the gaps so the last driver stops LAST_BACK of the way back; a
+    // lapped driver goes behind everyone. Any gap, to the winner or to the
+    // driver ahead, shows as at least a character, so the order always reads
+    const lastBack = Math.round(run * LAST_BACK);
+    const finite = drivers.map((driver) => driver.gap).filter(Number.isFinite);
+    const slowest = Math.max(...finite);
+    const room = finite.length < drivers.length ? lastBack - 1 : lastBack;
+    let ahead = { gap: 0, back: 0 };
+    for (const driver of drivers) {
+      const scaled = driver.gap === 0 ? 0 : Number.isFinite(driver.gap) ? Math.round((driver.gap / slowest) * room) : lastBack;
+      const back = driver.gap > ahead.gap ? Math.max(scaled, ahead.back + 1) : ahead.back;
+      driver.dots = Math.max(0, run - back);
+      ahead = { gap: driver.gap, back };
+    }
+
+    function draw(t) {
+      for (const driver of drivers) {
+        const shown = Math.round(driver.dots * easeOut(t));
+        driver.track.textContent = "·".repeat(shown) + " ".repeat(run - shown) + FINISH;
+      }
+      scrollToEnd();
+
+      if (t >= 1) {
+        release();
+        for (const driver of drivers) driver.time.classList.remove("is-waiting");
+      }
+    }
+
+    if (reduceMotion.matches) return draw(1);
+
+    const startedAt = performance.now();
+    const raceTimer = setInterval(() => draw(Math.min(1, (performance.now() - startedAt) / RACE_MS)), FRAME_MS);
+    hold(() => clearInterval(raceTimer));
+    draw(0);
+  }
+
+  return { name: "f1", group: "fun", about: "latest f1 podium", run: f1 };
 });
 </script>

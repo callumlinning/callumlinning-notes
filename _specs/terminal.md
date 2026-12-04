@@ -198,7 +198,7 @@ close command it prints a muted `try help`.
 | `certs` | me | My certifications, newest first: the name in text colour with the issuer muted under it, and the month earned (`Nov 2026`) muted on the right, like `ls`. Starts reading from the command, like `colophon`. Read at build time from `_data/certifications.csv`: LinkedIn's Certifications export trimmed to its `Name`, `Authority` and `Started On` columns (links and licence numbers stay out of the repo). To update it, replace the rows with a fresh export's, keeping those three columns |
 | `run` | fun | Runs a 5K in the console (below) |
 | `coffee` | fun | Prints a muted `brewing…`, then a small text cup that fills with `~` from the bottom, one row at a time, then steams for a couple of seconds (the steam sways), then `enjoy.`. About 3.5 seconds in all, 150ms a frame. The cup is `aria-hidden`; the two lines of text are what a screen reader hears. With reduced motion it shows the full, steaming cup at once. While it brews the terminal is busy, as during `run`: the prompt hides and typing does nothing; Ctrl+C or closing the terminal stops it |
-| `f1` | fun | The podium of the last Formula 1 race that has finished, from [OpenF1](https://openf1.org), fetched when the site builds (below) |
+| `f1` | fun | The podium of the last Formula 1 race that has finished, from [OpenF1](https://openf1.org), fetched when the site builds, run as a short race to the finish line (below) |
 | `stats` | site | Numbers about the notes as label/value rows: how many notes, total words, roughly how long they take to read (`≈ 15 minutes for everything`, at 230 words a minute), and the dates the first and latest notes went up. All counted when the site builds |
 | `colophon` | site | How the site is made: an intro line, then type and build as label/value rows (label in muted), then a line on scripts. This replaced the old `/colophon/` page, so it is the only place this lives |
 | `share` | site | Copies the current page's link (no `?query`, `#section` or trailing slash) and prints a muted `copied` and the link. If the clipboard can't be used, it prints just the link to copy by hand |
@@ -216,13 +216,10 @@ with `calruns-numbers` as its argument. `help` shows the groups in the order `no
 
 ```
 ~ $ f1
-Qatar Grand Prix          29 Nov 2026
-1   Kimi Antonelli               1:23:58
-    Mercedes
-2   George Russell              +31.476s
-    Mercedes
-3   Oscar Piastri               +33.017s
-    McLaren
+Qatar Grand Prix                    29 Nov 2026
+ANT  ································ |  1:23:58
+RUS  ················                 |  +31.476s
+PIA  ···············                  |  +33.017s
 ```
 
 - The podium is fetched when the site builds, not when `f1` is run, so the
@@ -248,10 +245,30 @@ Qatar Grand Prix          29 Nov 2026
   all). Under `jekyll serve` the result is reused for an hour rather than
   fetched on every rebuild.
 - The heading is the Grand Prix's name, with the race date in muted on
-  the right, lined up with the times below (as `ls` puts its dates). Each
-  row is the position in muted, the driver with their team muted under it
-  (like `certs`), and on the right the winner's race time, or for the others
-  their gap to the winner in muted. No team colours.
+  the right, lined up with the end of the times below (as `ls` puts its
+  dates). Then one row per car on the podium, winner first: the driver's
+  three-letter code, a track, and their time. The code is the first three
+  letters of the surname, without accents, which is how F1 writes them.
+- **The track** shows the podium as a finish: a line of muted `·` dots
+  from the name, then a muted `|` finish line, lined up on every row. No
+  cars: the dots alone show the gaps. The winner's dots stop just short of
+  the line; the others stop behind it by their gap to the winner, scaled so
+  the one furthest back is a little over half a track behind. Any gap, to
+  the winner or to the car ahead, shows as at least one character, so the
+  order always reads, even on a phone.
+  A car that was lapped (a gap like `+1 LAP`) sits furthest back.
+- The track is as long as the row has room for, so it is shorter on a
+  phone, keeping its proportions. It never wraps.
+- **The race:** the codes show first, then the three lines of dots grow
+  from the left together and all stop at their places at the same moment,
+  the winner's growing fastest. They slow as they
+  arrive. It takes about 1.5 seconds. Then the times show: the winner's
+  race time in text colour, the others' gaps in muted. While it runs the
+  terminal is busy, as during `coffee`; Ctrl+C or closing stops it. With
+  reduced motion the finished race and the times show at once.
+- The track is `aria-hidden`; a screen reader hears each code and time.
+  Hovering a code shows the driver's full name. No team colours, and
+  teams aren't shown.
 - **The last podium is kept.** Each podium the build gets is saved in
   `.f1/podium.json` with when its race ended, and only a newer race
   replaces it. When OpenF1 can't be reached or turns the build away, the
@@ -441,6 +458,11 @@ and anything that would make the terminal a way to use the site.
   (checks/browser/drag; on an iPhone with the keyboard up, by hand).
 - A build that OpenF1 turns away still has the last podium it got
   (by hand).
+- `f1`'s dots finish in podium order, spaced by their gaps, on one line
+  each with the finish lines lined up, on a computer and a phone
+  (checks/browser/f1).
+- `f1` shows its times only once the dots have stopped
+  (checks/browser/f1).
 - `run` shows five splits and a filling bar over about 6 seconds, the numbers
   change each time and always add up, and reduced motion prints the result
   straight away (by hand).
