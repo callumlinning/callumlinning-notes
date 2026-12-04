@@ -88,10 +88,9 @@ A quiet panel that floats over the page, not a dark IDE window.
   the bottom.
 - Type: `var(--mono)` at 13px, line-height 1.6. Commands and output in
   `var(--text)`, the prompt and hints in `var(--muted)`.
-- Prompt: where you are, then `$`, in muted, then the input. Each note is
-  treated as a folder named by its slug, so on a note it reads
-  `~/calruns-numbers $`; everywhere else (the home page, the 404 page) it is
-  `~ $`. Lines echoed into the output use the same prompt.
+- Prompt: a plain `~ $`, in muted, then the input, the same on every
+  page. It doesn't say which note you're on (`~/calruns-numbers $`): the
+  plain prompt reads simpler. Lines echoed into the output use the same prompt.
 - Cursor, on computers (`(hover: hover) and (pointer: fine)`): a block the
   width of one character, in `var(--text)`, over the character it sits
   before, which shows through in `var(--surface)`. It blinks (1.06s, on/off,

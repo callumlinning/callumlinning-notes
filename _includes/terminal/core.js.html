@@ -5,15 +5,12 @@
     {% endfor %}
   ];
 
-  // each note is treated as a folder under ~, named by its slug, so on a
-  // note the prompt reads ~/calruns-numbers $. Anywhere else (the home
-  // page, the 404 page) is ~
+  // each note is treated as a folder under ~, named by its slug, for cd.
+  // The prompt is ~ on every page, so it stays plain
   const HOME = {{ '/' | relative_url | jsonify }};
   const slugOf = (url) => url.split("/").filter(Boolean).pop() || "";
   const samePath = (a, b) => a.replace(/\/+$/, "") === b.replace(/\/+$/, "");
-  const HERE = NOTES.find((note) => samePath(note.url, location.pathname));
-  const CWD = HERE ? "~/" + slugOf(HERE.url) : "~";
-  const PROMPT = CWD + " $";
+  const PROMPT = "~ $";
 
   // like cd in a shell: going where you already are does nothing
   function go(url) {
@@ -336,10 +333,9 @@
   /* ---- what a command file gets ------------------------------------------ */
 
   const tools = {
-    // where you are, and the notes
+    // the notes, and where home is
     notes: NOTES,
     home: HOME,
-    cwd: CWD,
     slugOf,
     go,
     // printing
