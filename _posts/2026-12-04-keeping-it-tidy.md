@@ -1,27 +1,25 @@
 ---
 layout: post
-title: "how i keep an ai-built codebase tidy"
+title: "how i keep an ai-built codebase maintainable"
 description: "specs, checks and a codebase that sets Claude up to do good work"
 date: 2026-12-04
 tags: [ai, vibe-coding]
 ---
-This is about how I keep the code behind this site in good shape, when I don't write it myself. I'm not a developer. I work with Claude more like a product manager with a developer. I decide what to build, and Claude writes the code.
-
-That split works well for getting things built. What it doesn't give me is a way to know the code is right, or that it'll still be easy to change in a few months. That became my job, and this note is about how I do that.
+This note is about how I keep the code behind this site in good shape when I don't write it myself. I'm not a developer, so I work with Claude more like a product manager with a developer. I decide what to build, and Claude writes the code. That gets things built, but it doesn't tell me whether the code is right, or whether it'll still be easy to change in a few months. Checking that became my job. Here are a few things I've learnt along the way.
 
 ## the problem with not reading the code
 
-When I first started building with Claude, it felt easy. I'd describe what I wanted, and a few minutes later it worked. I was making personal software and small utilities, things only I would use, so I judged them by whether they did the job. I never looked at the code behind them.
+When I first started building with Claude, it was easy. I'd describe what I wanted, and a few minutes later it was done. I've been building personal software and small utilities, things only I would use. I judged them by whether they did the job, and never looked at the code behind them.
 
 That held up for a while. Then changes started taking longer, and fixing one thing would break another. When I did start looking, the reasons were small. A workaround for a problem that had since been fixed. Something marked "for now" that nobody had come back to. None of it mattered on its own, but after a few weeks it had added up.
 
-Over time I understood that how the code is organised matters as much as what it does. A developer would spot most of this in review, but I don't read every line.
+Over time I understood that how the code is organised matters as much as what it does.
 
 ## learning what good looks like
 
-Knowing that structure mattered didn't tell me what good structure was. I could tell when an app had become hard to change, but not why, or what it should look like instead. Without that, the best I could ask Claude for was "tidy this up".
+Knowing that structure mattered didn't tell me what good was. I could tell when an app had become hard to change, but not why, or what it should look like instead.
 
-So I started learning it, the way a product manager learns enough about engineering to ask the right questions. I'd ask Claude why the code was laid out the way it was, what a developer would change, and what that change would make easier. I didn't need to be able to write it. I needed to recognise bad patterns, and what good looks like: small files that each do one thing, a written reason for anything unusual, and a way to prove a change hasn't broken something.
+So I started learning it, the way a product manager learns enough about engineering to ask the right questions. I'd ask Claude why the code was laid out the way it was and what changes would make it easier to manage. I needed to recognise bad patterns so I could correct them, for example a workaround explained in a comment, before Claude copied it.
 
 <div class="fig shapes" role="figure" aria-label="Two codebases drawn as boxes and lines. Tangled: parts of different sizes, joined by lines that cross each other, one of them no longer used. Tidy: six parts the same size in two rows, each joined once to a single line between them">
   <div>
@@ -65,7 +63,7 @@ So I started learning it, the way a product manager learns enough about engineer
   </div>
 </div>
 
-Once I knew what I was aiming for, I could ask for it. The first thing I learned was that Claude wouldn't aim for it by itself.
+The first thing I learned was that Claude wouldn't aim for a tidy codebase by itself, so I had to learn how to steer it.
 
 ## the codebase is the agent's workplace
 
@@ -79,7 +77,7 @@ So I started looking after the codebase like a workplace for the agent. I wrote 
 
 The comments were where mess built up fastest. Some repeated the line below. Some explained a workaround but not what it guarded against. Others promised a fix "for now" that never came. Claude reads comments as much as code, so each one taught it what was normal here.
 
-The rules live in `CLAUDE.md`, a file Claude reads at the start of every session. Most of them are about comments:
+The rules live in *CLAUDE.md*, a file Claude reads at the start of every session. Most of them are about comments:
 
 ```prompt
 - Say why, not what. If a selector, name or line of code already says it, leave the comment out.
@@ -111,8 +109,6 @@ Left to itself, Claude adds to what's there. The site has a small terminal with 
 
 Some of the most useful changes didn't add anything. They made the next change smaller. Now each command is its own file, holding everything it needs. Adding a command means copying a small one and adding a line. Removing one means deleting its file and its line. There's very little for Claude to get wrong, because there's very little to touch.
 
-I also had Claude find code nothing used any more, and remove it. Less code means less for Claude to read, and nothing stale for it to copy.
-
 ## checks that don't depend on luck
 
 Rules shape what Claude writes, but they don't prove it's right. At first, checking the work meant Claude checking its own. It would make a change, look at the page, and tell me it worked. When it didn't, I found out on my phone, days later. The agent that wrote the code can miss the same thing twice.
@@ -140,12 +136,8 @@ A recent bug on my phone shows how this works. With the keyboard up, dragging in
 
 Claude fixed both and added a check for drags. With the fix taken out, the check failed. With it back in, it passed. That check now runs before every deploy, so the bug can't quietly come back.
 
-The same idea works for bigger changes. When Claude split the terminal into one file per command, it saved the output of every command before and after, and compared them. When it changed spacing, it compared screenshots pixel by pixel. In each case the proof is something I can run again, not Claude's word that it's done.
-
 ## what it adds up to
 
 None of this changed how the site looks. The terminal is easier to change, and pages are between a tenth and a quarter of their old size, because the terminal's code is now a file the browser keeps instead of part of every page. And I can ask for a change and know whether it worked without reading the code.
-
-Some things are still checked by hand, like how it behaves on a real iPhone, or in Safari and Firefox. The specs say which, so I know where to look.
 
 Building with Claude is still as easy as when I started. I still judge the site by how it works. The difference is that I now spend as much time on the place Claude works in as on what it builds there.
