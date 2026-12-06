@@ -4,6 +4,7 @@ title: "how i keep an ai-built codebase maintainable"
 description: "specs, checks and a codebase that sets Claude up to do good work"
 date: 2026-12-04
 tags: [ai, vibe-coding]
+social_image: "/assets/images/keeping-it-tidy/social.jpg"
 ---
 This note is about how I keep the code behind this site in good shape when I don't write it myself. I'm not a developer, so I work with Claude more like a product manager with a developer. I decide what to build, and Claude writes the code. That gets things built, but it doesn't tell me whether the code is right, or whether it'll still be easy to change in a few months. Checking that became my job. Here are a few things I've learnt along the way.
 
