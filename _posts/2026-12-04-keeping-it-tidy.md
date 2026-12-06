@@ -78,7 +78,7 @@ So I started looking after the codebase like a workplace for the agent. I wrote 
 
 The comments were where mess built up fastest. Some repeated the line below. Some explained a workaround but not what it guarded against. Others promised a fix "for now" that never came. The agent reads comments as much as code, so each one taught it what was normal here.
 
-The rules live in *CLAUDE.md*, a file the agent reads at the start of every session. Most of them are about comments:
+The rules live in `CLAUDE.md`, a file the agent reads at the start of every session. Most of them are about comments:
 
 ```prompt
 - Say why, not what. If a selector, name or line of code already says it, leave the comment out.
