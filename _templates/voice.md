@@ -15,9 +15,9 @@ down to someone who does.
 
 ## Who's writing
 
-- I'm not a developer. I build with Claude the way a product manager works
-  with a team of developers: I decide what to build and how good it needs
-  to be, and Claude writes the code. I judge the work by how it
+- I'm not a developer. I build with an ai agent the way a product manager
+  works with a team of developers: I decide what to build and how good it
+  needs to be, and the agent writes the code. I judge the work by how it
   behaves, not by reading every line.
 - I have strong taste and I'm open about it: minimal, understated, no ai
   clichés. It's fine to admit to being picky ("I was pedantic about one
@@ -31,9 +31,12 @@ down to someone who does.
 - I share what worked for me and why. I don't tell readers what they
   should do, and I don't talk to them as "you". It's about my experience.
 - No product plugs. Name the tools I used and link to them, but don't
-  sell them, Claude included.
-- Claude is named, and the roles stay clear: I decide, Claude builds. "I
-  asked Claude to…", "Claude found…". Not "we", which blurs who did what.
+  sell them.
+- The agent isn't named. It's "ai" for building in general ("building
+  with ai") and "the agent" for what it did ("I asked the agent to…",
+  "the agent found…"). A real file name like *CLAUDE.md* stays as it is.
+- The roles stay clear: I decide, the agent builds. Not "we", which blurs
+  who did what.
 
 ## How it reads
 
@@ -57,7 +60,7 @@ down to someone who does.
 ## How a note is shaped
 
 - **Title, description and headings are all lower case**, including "ai".
-  Product and people names keep their capitals (Claude, Garmin, Riegel),
+  Product and people names keep their capitals (Garmin, Riegel),
   except calruns, which is always lower case.
 - **As long as it needs.** A short note and a long one are both fine. Cut
   anything that doesn't earn its place.
@@ -84,11 +87,11 @@ down to someone who does.
 
 ## Examples of the voice
 
-> calruns is a running app I built for myself with Claude as a personal
+> calruns is a running app I built for myself with ai as a personal
 > project.
 
 > Much of the design system is a list of things the app shouldn't do.
 
 > I still judge calruns by how it works, not by reading the code line by
-> line. The difference is that I now also engineer the process Claude
-> works within.
+> line. The difference is that I now also engineer the process the
+> agent works within.
