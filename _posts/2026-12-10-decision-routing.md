@@ -42,7 +42,6 @@ The router is [Decision-1.1](https://openrouter.ai/microsoft/microsoft-decision-
   <div class="row"><span>small model</span><span class="side">gpt-5.4-mini</span></div>
   <div class="row"><span>large model</span><span class="side">gpt-5.5</span></div>
   <div class="row"><span>a person</span><span class="side">sensitive questions, like HR or a possible breach</span></div>
-  <div class="cap">The four routes</div>
 </div>
 
 There's a second step for the small model. After it answers, Decision-1.1 checks whether the answer is good enough. If it isn't, the question goes on to the large model. If the check decides the question shouldn't be answered by ai at all, it goes to a person instead. This is called a cascade.
