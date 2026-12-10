@@ -195,6 +195,72 @@ Blank lines between paragraphs are kept.
   </div>
 </div>
 
+### Flow
+
+<!-- Use it when: something moves through a system, like a question
+     through an app, and a before and after shows what changed. One .lane
+     per version, top to bottom. A .split step fans out to one box per
+     path: set --n to how many. Mark the new part with .on. -->
+
+<div class="fig flow" role="figure" aria-label="Before: a note goes straight to the site. After: a note goes through a check, then to the site or back to me">
+  <div class="lane">
+    <span class="name">before</span>
+    <div class="step"><span class="box">note</span></div>
+    <div class="step"><span class="box">site</span></div>
+  </div>
+  <div class="lane">
+    <span class="name">after</span>
+    <div class="step"><span class="box">note</span></div>
+    <div class="step"><span class="box on">check <small>npm run check</small></span></div>
+    <div class="step split" style="--n:2"><span class="box">site <small>it passes</small></span><span class="box">me <small>it fails</small></span></div>
+  </div>
+</div>
+
+### Line
+
+<!-- Use it when: a few values change over time, like runs or weeks. One
+     small chart per measure, side by side, never two scales on one chart.
+     Give each point --x and --y in percent of the plot (0 is the top), and
+     the polyline the same numbers. Label every point if there are only a
+     few, and say in the caption when a chart doesn't start at zero. -->
+
+<div class="fig line" role="figure" aria-label="Words per note over three notes: 1,200, then 2,400, then 600">
+  <div>
+    <span>words per note <small>the last three notes</small></span>
+    <div class="plot">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="16.7,52 50,4 83.3,76"/></svg>
+      <span class="pt" style="--x:16.7;--y:52"><b>1,200</b></span>
+      <span class="pt" style="--x:50;--y:4"><b>2,400</b></span>
+      <span class="pt on" style="--x:83.3;--y:76"><b>600</b></span>
+    </div>
+    <div class="x" style="--n:3"><span>first</span><span>second</span><span>this one</span></div>
+  </div>
+</div>
+
+### Trace
+
+<!-- Use it when: one real example is worth reading in full, like a
+     question an app answered, shown as a record of what happened to it.
+     Leave out any part it doesn't need. Mark the option it chose with .on. -->
+
+<div class="fig trace" role="figure" aria-label="One example: it chose the first option, 80% sure, and the answer took 1.2 seconds">
+  <span class="meta">an id or where it's from</span>
+  <p class="q">The example itself</p>
+  <span class="label">the options</span>
+  <div class="probs">
+    <div class="row on"><span>first</span><div class="bar"><i style="width:80%"></i></div><span class="side">80%</span></div>
+    <div class="row"><span>second</span><div class="bar"><i style="width:20%"></i></div><span class="side">20%</span></div>
+  </div>
+  <span class="label">what happened</span>
+  <dl class="kv">
+    <div><dt>chose</dt><dd>first</dd></div>
+    <div><dt>time</dt><dd>1.2 s</dd></div>
+  </dl>
+  <p class="note">A short note on how it went.</p>
+  <span class="label">answer given</span>
+  <div class="answer"><p>The answer it got.</p></div>
+</div>
+
 ### Swatches
 
 <!-- Use it when: showing colours, like a palette or a design system. The
