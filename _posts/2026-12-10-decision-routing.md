@@ -37,12 +37,12 @@ The scenario was an internal Microsoft 365 service desk. Staff ask things like "
 
 The router is [Decision-1.1](https://openrouter.ai/microsoft/microsoft-decision-1.1), a Microsoft model built to make choices rather than write answers. I gave it four routes, each with a plain description of when it applies. It returns a probability for each route, and I set the thresholds that turn those into a decision.
 
-<div class="fig pairs" role="figure" aria-label="The four routes. Policy table: a fixed answer to a policy question. Small model, gpt-5.4-mini: a short how-to in one app. Large model, gpt-5.5: troubleshooting and anything that needs reasoning. A person: anything sensitive, which no ai model answers">
-  <div class="row"><span>policy table</span><span class="side">20 fixed answers to policy questions, like how long emails are kept or when the service desk is open. The answer is the same for everyone, so no ai model writes it.</span></div>
-  <div class="row"><span>small model <small>gpt-5.4-mini</small></span><span class="side">A short, low-risk how-to in one Microsoft 365 app, like blurring your background in a Teams call.</span></div>
-  <div class="row"><span>large model <small>gpt-5.5</small></span><span class="side">Troubleshooting, problems with several symptoms, comparing options or drafting something: anything that needs reasoning about why.</span></div>
-  <div class="row"><span>a person</span><span class="side">Anything sensitive: confidential data leaving the company, a possible breach or compromised account, HR or legal matters, or access to someone else's mailbox or files. These shouldn't be answered by ai at all, so this route comes first, even when the question looks like a simple how-to.</span></div>
-  <div class="cap">The four routes, and when each one applies</div>
+<div class="fig pairs" role="figure" aria-label="The four routes. Policy table: fixed answers, like opening hours. Small model: gpt-5.4-mini. Large model: gpt-5.5. A person: sensitive questions, like HR or a possible breach">
+  <div class="row"><span>policy table</span><span class="side">fixed answers, like opening hours</span></div>
+  <div class="row"><span>small model</span><span class="side">gpt-5.4-mini</span></div>
+  <div class="row"><span>large model</span><span class="side">gpt-5.5</span></div>
+  <div class="row"><span>a person</span><span class="side">sensitive questions, like HR or a possible breach</span></div>
+  <div class="cap">The four routes</div>
 </div>
 
 There's a second step for the small model. After it answers, Decision-1.1 checks whether the answer is good enough. If it isn't, the question goes on to the large model. If the check decides the question shouldn't be answered by ai at all, it goes to a person instead. This is called a cascade.
