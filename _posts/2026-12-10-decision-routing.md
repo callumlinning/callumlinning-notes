@@ -32,14 +32,22 @@ The scenario was an internal Microsoft 365 service desk. Staff ask things like "
     <div class="step split" style="--n:4"><span class="box">policy table</span><span class="box">small model</span><span class="box">large model</span><span class="box">a person</span></div>
     <div class="step"><span class="box">answer</span></div>
   </div>
-  <div class="cap">The router was Decision-1.1, the small model gpt-5.4-mini and the large model gpt-5.5. Every model was given the same policy pages to answer from.</div>
+  <div class="cap">Where a question goes, with and without a router</div>
 </div>
 
-The router is [Decision-1.1](https://openrouter.ai/microsoft/microsoft-decision-1.1), a Microsoft model built to make choices rather than write answers. I gave it four routes and a plain description of when each one applies: a fixed answer from the policy table, the small model, the large model, or a person. It returns a probability for each route, and I set the thresholds that turn those into a decision.
+The router is [Decision-1.1](https://openrouter.ai/microsoft/microsoft-decision-1.1), a Microsoft model built to make choices rather than write answers. I gave it four routes, each with a plain description of when it applies. It returns a probability for each route, and I set the thresholds that turn those into a decision.
 
-There's a second step for the small model. After it answers, Decision-1.1 checks whether the answer is good enough. If it isn't, the question goes on to the large model. This is called a cascade.
+<div class="fig pairs" role="figure" aria-label="The four routes. Policy table: a fixed answer to a policy question. Small model, gpt-5.4-mini: a short how-to in one app. Large model, gpt-5.5: troubleshooting and anything that needs reasoning. A person: anything sensitive, which no ai model answers">
+  <div class="row"><span>policy table</span><span class="side">20 fixed answers to policy questions, like how long emails are kept or when the service desk is open. The answer is the same for everyone, so no ai model writes it.</span></div>
+  <div class="row"><span>small model <small>gpt-5.4-mini</small></span><span class="side">A short, low-risk how-to in one Microsoft 365 app, like blurring your background in a Teams call.</span></div>
+  <div class="row"><span>large model <small>gpt-5.5</small></span><span class="side">Troubleshooting, problems with several symptoms, comparing options or drafting something: anything that needs reasoning about why.</span></div>
+  <div class="row"><span>a person</span><span class="side">Anything sensitive: confidential data leaving the company, a possible breach or compromised account, HR or legal matters, or access to someone else's mailbox or files. These shouldn't be answered by ai at all, so this route comes first, even when the question looks like a simple how-to.</span></div>
+  <div class="cap">The four routes, and when each one applies</div>
+</div>
 
-I measured the baseline first, with every question going to [gpt-5.5](https://openrouter.ai/openai/gpt-5.5). Then I measured the router doing the same job. I wrote 100 test questions with reference answers, tuned the router on 70 of them, then froze the settings and tested on the other 30, three times. A separate model scored each answer from 1 to 5. The agent built the test harness and a results dashboard, and I decided what to test and what counted as a good result.
+There's a second step for the small model. After it answers, Decision-1.1 checks whether the answer is good enough. If it isn't, the question goes on to the large model. If the check decides the question shouldn't be answered by ai at all, it goes to a person instead. This is called a cascade.
+
+I measured the baseline first, with every question going to [gpt-5.5](https://openrouter.ai/openai/gpt-5.5). Then I measured the router doing the same job, with every model given the same policy pages to answer from. I wrote 100 test questions with reference answers, tuned the router on 70 of them, then froze the settings and tested on the other 30, three times. A separate model scored each answer from 1 to 5. The agent built the test harness and a results dashboard, and I decided what to test and what counted as a good result.
 
 It was a small test. The final numbers rest on 30 made-up questions, a model scored the answers rather than a person, and the scores move by about 0.1 between identical runs. All of the runs together cost under $10.
 
