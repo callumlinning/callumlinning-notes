@@ -45,25 +45,31 @@ It was a small test. The final numbers rest on 30 made-up questions, a model sco
 
 ## what the router saved
 
+The router cut the cost per resolved ticket by **81%** and roughly halved the response time. Answer quality stayed the same, at 4.73 out of 5 against 4.70.
+
+Most of the saving is in cost. Averaged over three runs of the 30 test questions, each resolved ticket cost about a fifth of what it did with the large model alone.
+
 <div class="fig bars" role="figure" aria-label="Cost per resolved ticket: one large model $0.0135, the decision router $0.0026">
   <div class="row"><span>one large model</span><span class="side">$0.0135</span><div class="bar"><i style="width:100%"></i></div></div>
   <div class="row"><span>decision router</span><span class="side">$0.0026</span><div class="bar on"><i style="width:19%"></i></div></div>
-  <div class="cap">Cost per resolved ticket, in US dollars. The average of 3 runs on 30 test questions.</div>
+  <div class="cap">Cost per resolved ticket</div>
 </div>
+
+Answers also came back faster, because most questions never reached the large model. Half of them were answered in 2.3 seconds or less.
 
 <div class="fig bars" role="figure" aria-label="Median response time: one large model 4.4 seconds, the decision router 2.3 seconds">
   <div class="row"><span>one large model</span><span class="side">4.4 s</span><div class="bar"><i style="width:100%"></i></div></div>
   <div class="row"><span>decision router</span><span class="side">2.3 s</span><div class="bar on"><i style="width:52%"></i></div></div>
-  <div class="cap">Median time to an answer, in seconds.</div>
+  <div class="cap">Median time to answer</div>
 </div>
+
+None of that came at the expense of the answers. A separate model scored each one from 1 to 5, and the two set-ups scored almost the same.
 
 <div class="fig bars" role="figure" aria-label="Average answer quality out of 5: one large model 4.70, the decision router 4.73">
   <div class="row"><span>one large model</span><span class="side">4.70</span><div class="bar"><i style="width:94%"></i></div></div>
   <div class="row"><span>decision router</span><span class="side">4.73</span><div class="bar on"><i style="width:94.6%"></i></div></div>
-  <div class="cap">Average answer quality, scored from 1 to 5 by a separate model. The bars run to 5.</div>
+  <div class="cap">Average answer quality</div>
 </div>
-
-The router cut the cost per resolved ticket by **81%** and roughly halved the response time. Answer quality stayed the same, at 4.73 out of 5 against 4.70.
 
 ## where the saving comes from
 
