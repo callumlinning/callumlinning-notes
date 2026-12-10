@@ -11,8 +11,6 @@ Sending every question to one large ai model is the simple option, but it's slow
 
 The idea came from [The Two Frontiers of Intelligence](https://snscratchpad.com/posts/two-frontiers-of-intelligence/), an essay by Satya Nadella. It separates two kinds of progress: building more capable models, and building with them well. The second is about matching the amount of intelligence to the task, so each answer is worth what it costs. It also says a decision engine can choose when to call a large language model at all, and how much of one to use. One line stuck with me: "Route by difficulty. Spend intelligence where outcomes vary and stakes are high."
 
-Most ai assistants I come across in Microsoft 365 work do the opposite. Every question goes to the same large model, whether it's a password reset or a tricky permissions problem. That's simple to build, but every answer costs the same and takes the same time, however easy the question.
-
 I wanted to see whether the essay's idea held up on a realistic workload, and to prove two things. First, that a router could clearly cut the cost and time of answering without making the answers worse. Second, that it could follow a governance rule while it saved money: sensitive questions should never reach a general ai model. The essay doesn't name a particular model or give any costs, so the numbers here are my own test of the idea.
 
 ## one model against a router
